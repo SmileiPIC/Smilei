@@ -30,7 +30,7 @@ Papers involving Smilei
 ^^^^^^^^^^^^^^^^^^^^^^^^
 
 Only papers published in peer-reviewed journals are listed (for the complete list of citing papers see `Google Scholar <https://scholar.google.com/scholar?hl=fr&as_sdt=2005&sciodt=0,5&cites=17416460455672944837&scipsc=&q=&scisbd=1>`_).
-As of May 2024, at least 192 papers have been published covering a broad range of topics:
+As of May 2024, at least 193 papers have been published covering a broad range of topics:
 
 * laser-plasma interaction (LPI) / inertial fusion (FCI)
 * ultra-high intensity (UHI) applications
@@ -50,6 +50,12 @@ Following is the distribution of these topics in the listed publications up to N
    Use the python script doc/doi2publications.py to generate entries from a DOI number, and paste them here
    You can count the number of papers in the list with the vim command :%s/.. \[//gn. 
 
+
+.. [Marini2024]
+
+    S. Marini, D. F. G. Minenna, F. Massimo, L. Batista, V. Bencini, A. Chancé, N. Chauvin, S. Doebert, J. Farmer, E. Gschwendtner, I. Moulanier, P. Muggli, D. Uriot, B. Cros, and P. A. P. Nghiem,
+    `Beam physics studies for a high charge and high beam quality laser-plasma accelerator`,
+    `Physical Review Accelerators and Beams 27, 063401 (2024) <https://doi.org/10.1103/PhysRevAccelBeams.27.063401>`_
 
 .. [Sikorski2024]
 
@@ -507,7 +513,7 @@ Following is the distribution of these topics in the listed publications up to N
      `Injection of electron beams into two laser wakefields and generation of electron rings`,
      `Physical Review E 106, 055202 (2022) <https://doi.org/10.1103/PhysRevE.106.055202>`_
 
-.. [Kumar2022b]
+.. [Ku2022]
 
     S. Ku., R. Dhawan, D.K. Singh and H. K. Malik,
     `Diagnostic of laser wakefield acceleration with ultra – Short laser pulse by using SMILEI PIC code`,
