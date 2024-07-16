@@ -30,7 +30,7 @@ Papers involving Smilei
 ^^^^^^^^^^^^^^^^^^^^^^^^
 
 Only papers published in peer-reviewed journals are listed (for the complete list of citing papers see `Google Scholar <https://scholar.google.com/scholar?hl=fr&as_sdt=2005&sciodt=0,5&cites=17416460455672944837&scipsc=&q=&scisbd=1>`_).
-As of June 2024, at least 193 papers have been published covering a broad range of topics:
+As of June 2024, at least 194 papers have been published covering a broad range of topics:
 
 * laser-plasma interaction (LPI) / inertial fusion (FCI)
 * ultra-high intensity (UHI) applications
@@ -50,6 +50,12 @@ Following is the distribution of these topics in the listed publications up to N
    Use the python script doc/doi2publications.py to generate entries from a DOI number, and paste them here
    You can count the number of papers in the list with the vim command :%s/.. \[//gn. 
 
+
+.. [Zagidullin2024]
+
+    R. Zagidullin, V. Zorina, J. W. Wang, S. G. Rykovanov,
+    `Polarization control of attosecond pulses from laser-nanofoil interactions using an external magnetic field`,
+    `Physics of Plasmas 31, 073303 (2024) <https://doi.org/10.1063/5.0213592>`_
 
 .. [Marini2024]
 
