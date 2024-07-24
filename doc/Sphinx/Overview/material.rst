@@ -30,7 +30,7 @@ Papers involving Smilei
 ^^^^^^^^^^^^^^^^^^^^^^^^
 
 Only papers published in peer-reviewed journals are listed (for the complete list of citing papers see `Google Scholar <https://scholar.google.com/scholar?hl=fr&as_sdt=2005&sciodt=0,5&cites=17416460455672944837&scipsc=&q=&scisbd=1>`_).
-As of June 2024, at least 196 papers have been published covering a broad range of topics:
+As of June 2024, at least 197 papers have been published covering a broad range of topics:
 
 * laser-plasma interaction (LPI) / inertial fusion (FCI)
 * ultra-high intensity (UHI) applications
@@ -50,6 +50,13 @@ Following is the distribution of these topics in the listed publications up to N
    Use the python script doc/doi2publications.py to generate entries from a DOI number, and paste them here
    You can count the number of papers in the list with the vim command :%s/.. \[//gn. 
 
+
+.. [Kleij2024]
+
+    P. S. Kleij, S. Marini, M. Caetano de Sousa, M. Grech, C. Riconda, M. Raynaud,
+    `Photon emission and radiation reaction effects in surface plasma waves in ultra-high intensities`,
+    `Physics of Plasmas 31, 072111 (2024) <https://doi.org/10.1063/5.0209316>`_
+       
 .. [Ghizzo2024]
 
     A. Ghizzo, D. Del Sarto, H. Betar,
