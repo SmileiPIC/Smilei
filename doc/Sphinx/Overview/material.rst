@@ -51,6 +51,12 @@ Following is the distribution of these topics in the listed publications up to N
    You can count the number of papers in the list with the vim command :%s/.. \[//gn. 
 
 
+.. [Gonzalez-Izquierdo2024]
+
+    B. Gonzalez-Izquierdo, P. Fischer, M. Touati, J. Hartmann, M. Speicher, V. Scutelnic, G. Bodini, A. Fazzini, M. M. Guenther, A. K. Haerle, K. Kenney, E. Schork, S. Bruce, M. Spinks, H. J. Quevedo, A. Helal, M. Medina, E. Gaul, H. Ruhl, M. Schollmeier, S. Steinke, and G. Korn,
+    `Efficient laser-driven proton acceleration from a petawatt contrast-enhanced second harmonic mixed-glass laser system`,
+    `Physics of Plasmas 31, 083105 (2024) <https://doi.org/10.1063/5.0191366>`_
+       
 .. [Ma2024]
 
     Z. Ma, Y. Wang, Y. Yang, Y. Wang, K. Zhao, Y. Li, C. Fu, W. He, Y. Ma,
@@ -664,7 +670,7 @@ Following is the distribution of these topics in the listed publications up to N
   `Subcycle terahertz field waveforms clocked by attosecond high-harmonic pulses from relativistic laser plasmas`,
   `Journal of Applied Physics 131, 103104 (2022) <http://dx.doi.org/10.1063/5.0070670>`_
 
-.. [Umstadter2022]
+.. READ THIS 
 
    D. Umstadter
    `Controlled Injection of Electrons for Improved Performance of Laser-Wakefield Acceleration`,
