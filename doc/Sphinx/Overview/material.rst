@@ -30,7 +30,7 @@ Papers involving Smilei
 ^^^^^^^^^^^^^^^^^^^^^^^^
 
 Only papers published in peer-reviewed journals are listed (for the complete list of citing papers see `Google Scholar <https://scholar.google.com/scholar?hl=fr&as_sdt=2005&sciodt=0,5&cites=17416460455672944837&scipsc=&q=&scisbd=1>`_).
-As of August 2024, at least 199 papers have been published covering a broad range of topics:
+As of September 2024, at least 202 papers have been published covering a broad range of topics:
 
 * laser-plasma interaction (LPI) / inertial fusion (FCI)
 * ultra-high intensity (UHI) applications
@@ -50,6 +50,29 @@ Following is the distribution of these topics in the listed publications up to N
    Use the python script doc/doi2publications.py to generate entries from a DOI number, and paste them here
    You can count the number of papers in the list with the vim command :%s/.. \[//gn. 
 
+.. [Horny2024]
+
+    V. Horný, P. G. Bleotu, D. Ursescu, V. Malka, and P. Tomassini,
+    `Efficient laser wakefield accelerator in pump depletion dominated bubble regime`,
+    `Physical Review E 110, 035202 (2024) <https://doi.org/10.1103/PhysRevE.110.035202>`_
+       
+.. [DeAndres2024]
+
+    A. De Andres, S. Bhadoria, J. T. Marmolejo, A. Muschet, P. Fischer, H. R. Barzegar, T. Blackburn, A. Gonoskov, D. Hanstorp, M. Marklund and L. Veisz,
+    `Unforeseen advantage of looser focusing in vacuum laser acceleration`,
+    `Nature Communications Physics 7, 293 (2024) <https://doi.org/10.1038/s42005-024-01781-9>`_
+
+.. [Yoon2024]
+
+    Y. D. Yoon, M. Laishram, T. E. Moore, and G. S. Yun,
+    `Non-equilibrium formation and relaxation of magnetic flux ropes at kinetic scales`,
+    `Nature Communications Physics 7, 297 (2024) <https://doi.org/10.1038/s42005-024-01784-6>`_
+
+.. [Laishram2024]
+
+    M. Laishram, G. S. Yun, and Y. D. Yoon,
+    `Magnetogenesis via the canonical battery effect`,
+    `Physical Review Research 6, L032052 (2024) <https://doi.org/10.1103/PhysRevResearch.6.L032052>`_
 
 .. [Kang2024]
 
@@ -433,7 +456,7 @@ Following is the distribution of these topics in the listed publications up to N
 
   V. Istokskaia, M. Tosca, L. Giuffrida, J. Psikal, F. Grepl, V. Kantarelou, S. Stancek, S. Di Siena, A. Hadjikyriacou, A. McIlvenny, Y. Levy, J. Huynh, M. Cimrman, P. Pleskunov, D. Nikitin, A. Choukourov, F. Belloni, A. Picciotto, S. Kar, M. Borghesi, A. Lucianetti, T. Mocek and D. Margarone,
   `A multi-MeV alpha particle source via proton-boron fusion driven by a 10-GW tabletop laser`,
-  `Communications Physics 6, 27 (2023) <http://dx.doi.org/10.1038/s42005-023-01135-x>`_
+  `Nature Communications Physics 6, 27 (2023) <http://dx.doi.org/10.1038/s42005-023-01135-x>`_
 
 .. [Yoon2023]
 
@@ -567,7 +590,7 @@ Following is the distribution of these topics in the listed publications up to N
     `Comparative study of ultrashort single-pulse and multi-pulse driven laser wakefield acceleration`,
     `Laser Physics Letters 20, 026001 (2022) <http://dx.doi.org/10.1088/1612-202X/aca978>`_
 
-.. [Miloshevsky2022]
+.. READ THIS 
 
     G. Miloshevsky,
     `Pic Modeling of Omega Experiments on Ablation of Plasmas`,
@@ -675,12 +698,6 @@ Following is the distribution of these topics in the listed publications up to N
   P. B. Glek and A. M. Zheltikov,
   `Subcycle terahertz field waveforms clocked by attosecond high-harmonic pulses from relativistic laser plasmas`,
   `Journal of Applied Physics 131, 103104 (2022) <http://dx.doi.org/10.1063/5.0070670>`_
-
-.. READ THIS 
-
-   D. Umstadter
-   `Controlled Injection of Electrons for Improved Performance of Laser-Wakefield Acceleration`,
-   `United States Department of Energy Technical Report (2022) <http://dx.doi.org/10.2172/1838680>`_
 
 .. [Massimo2022]
 
@@ -928,7 +945,7 @@ Following is the distribution of these topics in the listed publications up to N
 
   W. Yao, A. Fazzini, S. N. Chen, K. Burdonov, P. Antici, J. Béard, S. Bolaños, A. Ciardi, R. Diab, E. D. Filippov, S. Kisyov, V. Lelasseux, M. Miceli, Q. Moreno, V. Nastasa, S. Orlando, S. Pikuz, D. C. Popescu, G. Revet, X. Ribeyre, E. d’Humières and J. Fuchs,
   `Laboratory evidence for proton energization by collisionless shock surfing`,
-  `Nat. Phys. 17, 1177-1182 (2021) <http://dx.doi.org/10.1038/s41567-021-01325-w>`_
+  `Nature Physics 17, 1177-1182 (2021) <http://dx.doi.org/10.1038/s41567-021-01325-w>`_
 
 .. [Gelfer2021]
 
