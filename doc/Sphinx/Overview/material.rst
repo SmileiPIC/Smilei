@@ -50,6 +50,12 @@ Following is the distribution of these topics in the listed publications up to N
    Use the python script doc/doi2publications.py to generate entries from a DOI number, and paste them here
    You can count the number of papers in the list with the vim command :%s/.. \[//gn. 
 
+.. [Martin2024]
+
+    H. Martin, R. W. Paddock, M. W. von der Leyen, V. Eliseev, R. T. Ruskov, R. Timmis, J. J. Lee, A. James, and P. A. Norreys,
+    `Electrothermal filamentation of igniting plasmas`,
+    `Physical Review E 110, 035205 (2024) <https://doi.org/10.1103/PhysRevE.110.035205>`_
+
 .. [Horny2024]
 
     V. Horný, P. G. Bleotu, D. Ursescu, V. Malka, and P. Tomassini,
