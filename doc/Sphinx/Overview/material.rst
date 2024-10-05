@@ -30,7 +30,7 @@ Papers involving Smilei
 ^^^^^^^^^^^^^^^^^^^^^^^^
 
 Only papers published in peer-reviewed journals are listed (for the complete list of citing papers see `Google Scholar <https://scholar.google.com/scholar?hl=fr&as_sdt=2005&sciodt=0,5&cites=17416460455672944837&scipsc=&q=&scisbd=1>`_).
-As of September 2024, at least 203 papers have been published covering a broad range of topics:
+As of October 2024, at least 204 papers have been published covering a broad range of topics:
 
 * laser-plasma interaction (LPI) / inertial fusion (FCI)
 * ultra-high intensity (UHI) applications
@@ -511,6 +511,12 @@ Following is the distribution of these topics in the listed publications up to N
     S. Marini, M. Grech, P. S. Kleij, M. Raynaud and C. Riconda,
     `Electron acceleration by laser plasma wedge interaction`,
     `Physical Review Research 5, 013115 (2023) <http://dx.doi.org/10.1103/PhysRevResearch.5.013115>`_
+  
+.. [Miloshevsky2023] 
+
+    G. Miloshevsky,
+    `Particle-in-Cell Modeling of Omega Experiments on Ablation of Plasmas`,
+    `IEEE Transactions on Plasma Science 51, 4 (2023) <https://doi.org/10.1109/TPS.2022.3220184>`_
 
 .. [Blackman2022]
 
@@ -601,12 +607,6 @@ Following is the distribution of these topics in the listed publications up to N
     S. Kumar, D. K. Singh and H. K. Malik,
     `Comparative study of ultrashort single-pulse and multi-pulse driven laser wakefield acceleration`,
     `Laser Physics Letters 20, 026001 (2022) <http://dx.doi.org/10.1088/1612-202X/aca978>`_
-
-.. READ THIS 
-
-    G. Miloshevsky,
-    `Pic Modeling of Omega Experiments on Ablation of Plasmas`,
-    `2022 IEEE International Conference on Plasma Science (ICOPS), ICOPS45751.2022.9813047 (2022) <http://dx.doi.org/10.1109/ICOPS45751.2022.9813047>`_
 
 .. [Zhang2022b]
 
