@@ -30,7 +30,7 @@ Papers involving Smilei
 ^^^^^^^^^^^^^^^^^^^^^^^^
 
 Only papers published in peer-reviewed journals are listed (for the complete list of citing papers see `Google Scholar <https://scholar.google.com/scholar?hl=fr&as_sdt=2005&sciodt=0,5&cites=17416460455672944837&scipsc=&q=&scisbd=1>`_).
-As of October 2024, at least 204 papers have been published covering a broad range of topics:
+As of October 2024, at least 211 papers have been published covering a broad range of topics:
 
 * laser-plasma interaction (LPI) / inertial fusion (FCI)
 * ultra-high intensity (UHI) applications
@@ -49,6 +49,44 @@ Following is the distribution of these topics in the listed publications up to N
    There is now a utility to add new entries to this list.
    Use the python script doc/doi2publications.py to generate entries from a DOI number, and paste them here
    You can count the number of papers in the list with the vim command :%s/.. \[//gn. 
+
+
+.. [Jirka2024]
+
+    M. Jirka and S. V. Bulanov,
+    `Effects of Colliding Laser Pulses Polarization on e- e+ Cascade Development in Extreme Focusing`,
+    `Physical Review Letters 133, 125001 (2024) <http://dx.doi.org/10.1103/PhysRevLett.133.125001>`_
+
+.. [Plotnikov2024]
+
+    I. Plotnikov, A. J. van Marle, C. Guépin, A. Marcowith and Pierrick Martin,
+    `Kinetic simulations of electron–positron induced streaming instability in the context of gamma-ray halos around pulsars`,
+    `Astronomy & Astrophysics 688, A134 (2024) <http://dx.doi.org/10.1051/0004-6361/202449661>`_
+
+.. [Mukherjee2024]
+
+    A. Mukherjee and Daniel Seipt,
+    `Laser polarization control of ionization-injected electron beams and x-ray radiation in laser wakefield accelerators`,
+    `Plasma Physics and Controlled Fusion 66, 085001 (2024) <http://dx.doi.org/10.1088/1361-6587/ad5379>`_
+
+.. [Yao2024]
+
+    W. Yao, R. Lelièvre, T. Waltenspiel, I. Cohen, A. Allaoua, P. Antici, A. Beck, E. Cohen, X. Davoine, E. d’Humières, Q. Ducasse, E. Filippov, C. Gautier, L. Gremillet, P. Koseoglou, D. Michaeli, D. Papadopoulos, S. Pikuz, I. Pomerantz, F. Trompier, Y. Yuan, F. Mathieu and Julien Fuchs,
+    `Enhanced Energy, Conversion Efficiency and Collimation of Protons Driven by High-Contrast and Ultrashort Laser Pulses`,
+    `Applied Sciences 14, 6101 (2024) <http://dx.doi.org/10.3390/app14146101>`_
+
+.. [Dmitriev2024]
+
+    E. Dmitriev and Ph. Korneev,
+    `Angular momentum gain by electrons under the action of intense structured light`,
+    `Physical Review A 110, 013514 (2024) <http://dx.doi.org/10.1103/PhysRevA.110.013514>`_
+
+.. [Yu2024]
+
+    H. Yu, Q. Xia and Jun Fang,
+    `Nonthermal Acceleration of Electrons, Positrons, and Protons at a Nonrelativistic Quasi-parallel Collisionless Shock`,
+    `The Astrophysical Journal 969, 13 (2024) <http://dx.doi.org/10.3847/1538-4357/ad5181>`_
+
 
 .. [Liu2024]
 
