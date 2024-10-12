@@ -30,7 +30,7 @@ Papers involving Smilei
 ^^^^^^^^^^^^^^^^^^^^^^^^
 
 Only papers published in peer-reviewed journals are listed (for the complete list of citing papers see `Google Scholar <https://scholar.google.com/scholar?hl=fr&as_sdt=2005&sciodt=0,5&cites=17416460455672944837&scipsc=&q=&scisbd=1>`_).
-As of October 2024, at least 211 papers have been published covering a broad range of topics:
+As of October 2024, at least 213 papers have been published covering a broad range of topics:
 
 * laser-plasma interaction (LPI) / inertial fusion (FCI)
 * ultra-high intensity (UHI) applications
@@ -50,6 +50,18 @@ Following is the distribution of these topics in the listed publications up to N
    Use the python script doc/doi2publications.py to generate entries from a DOI number, and paste them here
    You can count the number of papers in the list with the vim command :%s/.. \[//gn. 
 
+
+.. [Romansky2024]
+
+    V. I. Romansky, A. M. Bykov, S.M. Osipov,
+    `Cosmic ray acceleration and non-thermal emission from fast luminous optical transient sources`,
+    `Advances in Space Research 74, 9 (2024) <https://doi.org/10.1016/j.asr.2024.02.018>`_
+       
+.. [Guo2024]
+
+    A. Guo, Q. Lu, S. Lu, Z. Yang, and X. Gao,
+    `Electron Shock Drift Acceleration at a Low-Mach-number, Low-plasma-beta Quasi-perpendicular Shock`,
+    `The Astrophysical Journal 974, 57 (2024) <https://doi.org/10.3847/1538-4357/ad6c46>`_
 
 .. [Jirka2024]
 
@@ -86,7 +98,6 @@ Following is the distribution of these topics in the listed publications up to N
     H. Yu, Q. Xia and Jun Fang,
     `Nonthermal Acceleration of Electrons, Positrons, and Protons at a Nonrelativistic Quasi-parallel Collisionless Shock`,
     `The Astrophysical Journal 969, 13 (2024) <http://dx.doi.org/10.3847/1538-4357/ad5181>`_
-
 
 .. [Liu2024]
 
