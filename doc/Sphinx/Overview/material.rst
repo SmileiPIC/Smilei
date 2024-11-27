@@ -30,7 +30,7 @@ Papers involving Smilei
 ^^^^^^^^^^^^^^^^^^^^^^^^
 
 Only papers published in peer-reviewed journals are listed (for the complete list of citing papers see `Google Scholar <https://scholar.google.com/scholar?hl=fr&as_sdt=2005&sciodt=0,5&cites=17416460455672944837&scipsc=&q=&scisbd=1>`_).
-As of October 2024, at least 213 papers have been published covering a broad range of topics:
+As of November 2024, at least 214 papers have been published covering a broad range of topics:
 
 * laser-plasma interaction (LPI) / inertial fusion (FCI)
 * ultra-high intensity (UHI) applications
@@ -50,7 +50,12 @@ Following is the distribution of these topics in the listed publications up to N
    Use the python script doc/doi2publications.py to generate entries from a DOI number, and paste them here
    You can count the number of papers in the list with the vim command :%s/.. \[//gn. 
 
+.. [Yoon2024b]
 
+    Y. D. Yoon, T. E. Moore, D. E. Wendel , M. Laishram, and G. S. Yun,
+    `Enablement or Suppression of Collisionless Magnetic Reconnection by the Background Plasma Beta and Guide Field`,
+    `Geophysical Research Letters, 51, e2024GL112126 (2024) <https://doi.org/10.1029/2024GL112126>`_
+       
 .. [Romansky2024]
 
     V. I. Romansky, A. M. Bykov, S.M. Osipov,
@@ -123,7 +128,7 @@ Following is the distribution of these topics in the listed publications up to N
     `Unforeseen advantage of looser focusing in vacuum laser acceleration`,
     `Nature Communications Physics 7, 293 (2024) <https://doi.org/10.1038/s42005-024-01781-9>`_
 
-.. [Yoon2024]
+.. [Yoon2024a]
 
     Y. D. Yoon, M. Laishram, T. E. Moore, and G. S. Yun,
     `Non-equilibrium formation and relaxation of magnetic flux ropes at kinetic scales`,
@@ -601,7 +606,7 @@ Following is the distribution of these topics in the listed publications up to N
 
     X. Geng, L. Ji and B. Shen,
     `Quasimonochromatic Bright Gamma-ray Generation from Synchronized Compton Scattering via Azimuthal Spatial-Temporal Coupling`,
-    `Physical Review Applied 17, 024055 (2022) <https://doi.org/10.1063/5.0084870>`_
+    `Physical Review Applied 17, 024055 (2022) <https://doi.org/10.1103/PhysRevApplied.17.024055>`_
               
 .. [Yan2022]
 
