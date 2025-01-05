@@ -30,7 +30,7 @@ Papers involving Smilei
 ^^^^^^^^^^^^^^^^^^^^^^^^
 
 Only papers published in peer-reviewed journals are listed (for the complete list of citing papers see `Google Scholar <https://scholar.google.com/scholar?hl=fr&as_sdt=2005&sciodt=0,5&cites=17416460455672944837&scipsc=&q=&scisbd=1>`_).
-As of January 2025, at least 215 papers have been published covering a broad range of topics:
+As of January 2025, at least 216 papers have been published covering a broad range of topics:
 
 * laser-plasma interaction (LPI) / inertial fusion (FCI)
 * ultra-high intensity (UHI) applications
@@ -57,6 +57,12 @@ Following is the distribution of these topics in the listed publications up to N
     M. R. D. Rodrigues, D. Ramirez Chavez, F. Consoli, and D. Batani,
     `Experimental and computational evaluation of alpha particle production from laser-driven proton–boron nuclear reaction in hole-boring scheme`,
     `Physics of Plasmas 32, 013102 (2025) <https://doi.org/10.1063/5.0238029>`_
+    
+.. [Zhang2024]
+
+    J.-Y. Zhang, D. Wu, H.-Y. Lan, H.-G. Lu, J.-X. Liu, J.-F. Lv, M.-Z. Wang, and X.-Q. Yan,
+    `Generation of medical isotopes` :math:`~^{47}` `Sc,` :math:`^{67}` `Cu through laser-induced (` :math:`\gamma`, `p) reaction`,
+    `Nuclear Science and Techniques 35, 206, (2024) <https://link.springer.com/article/10.1007/s41365-024-01550-x>`_
        
 .. [Yoon2024b]
 
