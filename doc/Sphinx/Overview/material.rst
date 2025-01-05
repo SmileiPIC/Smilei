@@ -30,7 +30,7 @@ Papers involving Smilei
 ^^^^^^^^^^^^^^^^^^^^^^^^
 
 Only papers published in peer-reviewed journals are listed (for the complete list of citing papers see `Google Scholar <https://scholar.google.com/scholar?hl=fr&as_sdt=2005&sciodt=0,5&cites=17416460455672944837&scipsc=&q=&scisbd=1>`_).
-As of November 2024, at least 214 papers have been published covering a broad range of topics:
+As of January 2025, at least 215 papers have been published covering a broad range of topics:
 
 * laser-plasma interaction (LPI) / inertial fusion (FCI)
 * ultra-high intensity (UHI) applications
@@ -50,6 +50,14 @@ Following is the distribution of these topics in the listed publications up to N
    Use the python script doc/doi2publications.py to generate entries from a DOI number, and paste them here
    You can count the number of papers in the list with the vim command :%s/.. \[//gn. 
 
+.. [Huault2025]
+
+    M. Huault, T. Carrière;  H. Larreur, Ph. Nicolaï, D. Raffestin, D. Singappuli, E. D'Humieres, D. Dubresson, K. Batani, M. Cipriani, F. Filippi, 
+    M. Scisciò. C. Verona, L. Giuffrida, V. Kantarelou, S. Stancek, N. Boudjema, R. Lera, J. A. Pérez-Hernández, L. Volpe, M. D. Rodríguez Frías, A. Bonasera, 
+    M. R. D. Rodrigues, D. Ramirez Chavez, F. Consoli, and D. Batani,
+    `Experimental and computational evaluation of alpha particle production from laser-driven proton–boron nuclear reaction in hole-boring scheme`,
+    `Physics of Plasmas 32, 013102 (2025) <https://doi.org/10.1063/5.0238029>`_
+       
 .. [Yoon2024b]
 
     Y. D. Yoon, T. E. Moore, D. E. Wendel , M. Laishram, and G. S. Yun,
