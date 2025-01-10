@@ -30,7 +30,7 @@ Papers involving Smilei
 ^^^^^^^^^^^^^^^^^^^^^^^^
 
 Only papers published in peer-reviewed journals are listed (for the complete list of citing papers see `Google Scholar <https://scholar.google.com/scholar?hl=fr&as_sdt=2005&sciodt=0,5&cites=17416460455672944837&scipsc=&q=&scisbd=1>`_).
-As of January 2025, at least 217 papers have been published covering a broad range of topics:
+As of January 2025, at least 218 papers have been published covering a broad range of topics:
 
 * laser-plasma interaction (LPI) / inertial fusion (FCI)
 * ultra-high intensity (UHI) applications
@@ -50,11 +50,18 @@ Following is the distribution of these topics in the listed publications up to N
    Use the python script doc/doi2publications.py to generate entries from a DOI number, and paste them here
    You can count the number of papers in the list with the vim command :%s/.. \[//gn. 
 
+
+.. [Wu2024]
+
+     Y. Wu, J. Zhao, X. Tao, L. Dai,
+     `Particle Simulation Study of Obliquely Propagating Whistler Waves in Low‐Beta Plasmas`,
+     `Journal of Geophysical Research: Space Physics, 129, e2024JA033035 (2024) <https://doi-org.ezproxy.universite-paris-saclay.fr/10.1029/2024JA033035>`_
+     
 .. [Tang2024]
 
     X. Tang , J. Hao , and Y. Shi, 
     `Electron injection and acceleration in a twisted laser driven by the light fan`,
-    `High Power Laser Science and Engineering (2024) <https://doi.org/10.1017/hpl.2024.56>`_
+    `High Power Laser Science and Engineering 12, e86 (2024) <https://doi.org/10.1017/hpl.2024.56>`_
 
 .. [Huault2025]
 
