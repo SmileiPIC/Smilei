@@ -31,7 +31,7 @@ Papers involving Smilei
 ^^^^^^^^^^^^^^^^^^^^^^^^
 
 Only papers published in peer-reviewed journals are listed (for the complete list of citing papers see `Google Scholar <https://scholar.google.com/scholar?hl=fr&as_sdt=2005&sciodt=0,5&cites=17416460455672944837&scipsc=&q=&scisbd=1>`_).
-As of February 2025, at least 222 papers have been published covering a broad range of topics:
+As of February 2025, at least 224 papers have been published covering a broad range of topics:
 
 * laser-plasma interaction (LPI) / inertial fusion (FCI)
 * ultra-high intensity (UHI) applications
@@ -95,6 +95,18 @@ Following is the distribution of these topics in the listed publications up to N
     M. R. D. Rodrigues, D. Ramirez Chavez, F. Consoli, and D. Batani,
     `Experimental and computational evaluation of alpha particle production from laser-driven proton–boron nuclear reaction in hole-boring scheme`,
     `Physics of Plasmas 32, 013102 (2025) <https://doi.org/10.1063/5.0238029>`_
+
+.. [Blackman2024]
+
+    D. R. Blackman, V. Tikhonchuk, Ondrej Klimo and Stefan Weber,
+    `Impact of electron trapping on stimulated Raman scattering under incoherent broadband laser light in homogeneous plasma`,
+    `Physical Review E 110, 065207, (2024) <https://doi.org/10.1103/PhysRevE.110.065207>`_
+
+.. [Pouyez2024]
+
+    M. Pouyez, A. A. Mironov, T. Grismayer, A. Mercuri-Baron, F. Perez, M. Vranic, C. Riconda, and M. Grech,
+    `Multiplicity of electron- and photon-seeded electromagnetic showers at multipetawatt laser facilities`,
+    `Physical Review E 110, 065208, (2024) <https://doi.org/10.1103/PhysRevE.110.065208>`_
     
 .. [Zhang2024]
 
