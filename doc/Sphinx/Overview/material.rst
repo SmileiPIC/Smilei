@@ -52,9 +52,27 @@ Following is the distribution of these topics in the listed publications up to N
    You can count the number of papers in the list with the vim command :%s/.. \[//gn. 
 
 
+.. [Batani2025]
+
+    K. L. Batani, M. R. D. Rodrigues, A. Bonasera, M. Cipriani, F. Consoli, F. Filippi, M. Scisciò, L. Giuffrida, V. Kantarelou, S. Stancek, R. Lera, J.A. Pérez-Hernández, L. Volpe, E. TurcuX, M. Passoni, D. Vavassori, D. Dellasega, A. Maffini, M. Huault, H. Larreur, L. Sayo, T. Carriere, P. Nicolai, D. Raffestin, D. Singappuli and D. Batani, 
+    `Generation of radioisotopes for medical applications using high-repetition, high-intensity lasers`,
+    `High Power Laser Science and Engineering (2025)  <https://doi.org/10.1017/hpl.2024.92>`_
+
+.. [Vladisavlevici2025]
+
+    I.-M. Vladisavlevici, M. Ehret, E. Filippov, E. García-García, C. Mendez, M. O. Ruíz, Ó. Varela, L. Volpe, and J. A. Pérez-Hernández,
+    `Theoretical Study of the Pre-Plasma Density Scale Length’s Influence on the Absorption Efficiency in Laser–Solid Interaction at Relativistic Laser Intensities for PW-Class Lasers`,
+    `Photonics 12, 71 (2025)  <https:// doi.org/10.3390/photonics12010071>`_
+
+.. [Luo2025]
+
+    M. Luo, C. Riconda, A. Grassi, N. Wang, J.S. Wurtele, T. Fülöp, I. Pusztai,
+    `Evolution of autoresonant plasma wave excitation in two-dimensional particle-in-cell simulations`,
+    `Journal of Plasma Physics 91, E31 (2025) <https://doi.org/10.1017/S0022377824001582>`_
+
 .. [Tsymbalov2025]
 
-    I. Tsymbalov, D. Gorlova, K. Ivanov, E. Starodubtseva, R. Volkov1, I. Tsygvintsev, Yu. Kochetkov, Ph. Korneev, A. Polonski, and A. Savel’ev
+    I. Tsymbalov, D. Gorlova, K. Ivanov, E. Starodubtseva, R. Volkov1, I. Tsygvintsev, Yu. Kochetkov, Ph. Korneev, A. Polonski, and A. Savel’ev,
     `All-Optical Blast-Wave Control of Laser Wakefield Acceleration in a Near-Critical Plasma`,
     `Phys. Rev. Lett. 134, 025101 (2025) <https://doi.org/10.1103/PhysRevLett.134.025101>`_
 
