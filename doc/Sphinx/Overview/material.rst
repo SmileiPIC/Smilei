@@ -1,4 +1,5 @@
 
+
 .. rst-class:: bigcitation
 
 Publications
@@ -30,7 +31,7 @@ Papers involving Smilei
 ^^^^^^^^^^^^^^^^^^^^^^^^
 
 Only papers published in peer-reviewed journals are listed (for the complete list of citing papers see `Google Scholar <https://scholar.google.com/scholar?hl=fr&as_sdt=2005&sciodt=0,5&cites=17416460455672944837&scipsc=&q=&scisbd=1>`_).
-As of January 2025, at least 218 papers have been published covering a broad range of topics:
+As of February 2025, at least 219 papers have been published covering a broad range of topics:
 
 * laser-plasma interaction (LPI) / inertial fusion (FCI)
 * ultra-high intensity (UHI) applications
@@ -50,6 +51,12 @@ Following is the distribution of these topics in the listed publications up to N
    Use the python script doc/doi2publications.py to generate entries from a DOI number, and paste them here
    You can count the number of papers in the list with the vim command :%s/.. \[//gn. 
 
+
+.. [Tsymbalov2025]
+
+    I. Tsymbalov, D. Gorlova, K. Ivanov, E. Starodubtseva, R. Volkov1, I. Tsygvintsev, Yu. Kochetkov, Ph. Korneev, A. Polonski, and A. Savel’ev
+    `All-Optical Blast-Wave Control of Laser Wakefield Acceleration in a Near-Critical Plasma`,
+    `Phys. Rev. Lett. 134, 025101 (2025) <https://doi.org/10.1103/PhysRevLett.134.025101>`_
 
 .. [Wu2024]
 
