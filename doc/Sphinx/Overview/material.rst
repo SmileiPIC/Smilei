@@ -88,18 +88,6 @@ Following is the distribution of these topics in the listed publications up to N
     `All-Optical Blast-Wave Control of Laser Wakefield Acceleration in a Near-Critical Plasma`,
     `Phys. Rev. Lett. 134, 025101 (2025) <https://doi.org/10.1103/PhysRevLett.134.025101>`_
 
-.. [Wu2024]
-
-     Y. Wu, J. Zhao, X. Tao, L. Dai,
-     `Particle Simulation Study of Obliquely Propagating Whistler Waves in Low‐Beta Plasmas`,
-     `Journal of Geophysical Research: Space Physics, 129, e2024JA033035 (2024) <https://doi-org.ezproxy.universite-paris-saclay.fr/10.1029/2024JA033035>`_
-     
-.. [Tang2024]
-
-    X. Tang , J. Hao , and Y. Shi, 
-    `Electron injection and acceleration in a twisted laser driven by the light fan`,
-    `High Power Laser Science and Engineering 12, e86 (2024) <https://doi.org/10.1017/hpl.2024.56>`_
-
 .. [Huault2025]
 
     M. Huault, T. Carrière;  H. Larreur, Ph. Nicolaï, D. Raffestin, D. Singappuli, E. D'Humieres, D. Dubresson, K. Batani, M. Cipriani, F. Filippi, 
@@ -107,6 +95,18 @@ Following is the distribution of these topics in the listed publications up to N
     M. R. D. Rodrigues, D. Ramirez Chavez, F. Consoli, and D. Batani,
     `Experimental and computational evaluation of alpha particle production from laser-driven proton–boron nuclear reaction in hole-boring scheme`,
     `Physics of Plasmas 32, 013102 (2025) <https://doi.org/10.1063/5.0238029>`_
+
+.. [Wu2024]
+
+    Y. Wu, J. Zhao, X. Tao, L. Dai,
+    `Particle Simulation Study of Obliquely Propagating Whistler Waves in Low‐Beta Plasmas`,
+    `Journal of Geophysical Research: Space Physics, 129, e2024JA033035 (2024) <https://doi.org/10.1029/2024JA033035>`_
+    
+.. [Tang2024]
+
+    X. Tang , J. Hao , and Y. Shi, 
+    `Electron injection and acceleration in a twisted laser driven by the light fan`,
+    `High Power Laser Science and Engineering 12, e86 (2024) <https://doi.org/10.1017/hpl.2024.56>`_
 
 .. [Eckey2024]
 
