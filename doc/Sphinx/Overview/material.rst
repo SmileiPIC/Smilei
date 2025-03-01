@@ -31,7 +31,7 @@ Papers involving Smilei
 ^^^^^^^^^^^^^^^^^^^^^^^^
 
 Only papers published in peer-reviewed journals are listed (for the complete list of citing papers see `Google Scholar <https://scholar.google.com/scholar?hl=fr&as_sdt=2005&sciodt=0,5&cites=17416460455672944837&scipsc=&q=&scisbd=1>`_).
-As of February 2025, at least 228 papers have been published covering a broad range of topics:
+As of March 2025, at least 230 papers have been published covering a broad range of topics:
 
 * laser-plasma interaction (LPI) / inertial fusion (FCI)
 * ultra-high intensity (UHI) applications
@@ -52,13 +52,25 @@ Following is the distribution of these topics in the listed publications up to N
    You can count the number of papers in the list with the vim command :%s/.. \[//gn. 
 
 
+.. [Boudriga2025]
+
+    O. Budrigă, E. d'Humières, A. Budrigă and K. A. Tanaka, 
+    `Reaching extreme laser intensities using multi-petawatt lasers interacting with micro-cones`,
+    `Plasma Physics and Controlled Fusion 67 035027 (2025) <https://doi.org/10.1088/1361-6587/adb78a>`_
+
+.. [Kim2025a]
+
+    H. Kim, C. M. Kim, K. H. Pae and K. T. Kim, 
+    `Isolated attosecond pulses generated from a relativistic plasma mirror via noncollinear gating`,
+    `Physical Review Research 7, 013216 (2025) <https://doi.org/10.1103/PhysRevResearch.7.013216>`_
+
 .. [Ueyama2025]
 
     Y. Ueyama, H. Nagatomo, T. Johzaki, H. Sakagami, H. Habara, 
     `Fast electron collimation by self-generated magnetic fields at resistivity gradient in imploded plasma`,
     `High Energy Density Physics (2025) <https://doi.org/10.1016/j.hedp.2025.101176>`_
 
-.. [Kim2025]
+.. [Kim2025b]
 
     J. Kim , R. Rajawat , T. Wang and G. Shvets, 
     `Acceleration and focusing of multispecies ion beam using a converging laser-driven shock`,
