@@ -31,7 +31,7 @@ Papers involving Smilei
 ^^^^^^^^^^^^^^^^^^^^^^^^
 
 Only papers published in peer-reviewed journals are listed (for the complete list of citing papers see `Google Scholar <https://scholar.google.com/scholar?hl=fr&as_sdt=2005&sciodt=0,5&cites=17416460455672944837&scipsc=&q=&scisbd=1>`_).
-As of March 2025, at least 230 papers have been published covering a broad range of topics:
+As of March 2025, at least 231 papers have been published covering a broad range of topics:
 
 * laser-plasma interaction (LPI) / inertial fusion (FCI)
 * ultra-high intensity (UHI) applications
@@ -51,6 +51,12 @@ Following is the distribution of these topics in the listed publications up to N
    Use the python script doc/doi2publications.py to generate entries from a DOI number, and paste them here
    You can count the number of papers in the list with the vim command :%s/.. \[//gn. 
 
+
+.. [Yu2025]
+
+    Q. Yu, Y. Zhang, Q. Kong and S. Kawata, 
+    `Step-like concave retroreflector for single pulse Compton backscattering`,
+    `Optics Express  33, 5, 10660-10673 (2025) <https://doi.org/10.1364/OE.542382>`_
 
 .. [Boudriga2025]
 
