@@ -31,7 +31,7 @@ Papers involving Smilei
 ^^^^^^^^^^^^^^^^^^^^^^^^
 
 Only papers published in peer-reviewed journals are listed (for the complete list of citing papers see `Google Scholar <https://scholar.google.com/scholar?hl=fr&as_sdt=2005&sciodt=0,5&cites=17416460455672944837&scipsc=&q=&scisbd=1>`_).
-As of March 2025, at least 231 papers have been published covering a broad range of topics:
+As of March 2025, at least 232 papers have been published covering a broad range of topics:
 
 * laser-plasma interaction (LPI) / inertial fusion (FCI)
 * ultra-high intensity (UHI) applications
@@ -56,7 +56,7 @@ Following is the distribution of these topics in the listed publications up to N
 
     Q. Yu, Y. Zhang, Q. Kong and S. Kawata, 
     `Step-like concave retroreflector for single pulse Compton backscattering`,
-    `Optics Express  33, 5, 10660-10673 (2025) <https://doi.org/10.1364/OE.542382>`_
+    `Optics Express 33, 5, 10660-10673 (2025) <https://doi.org/10.1364/OE.542382>`_
 
 .. [Boudriga2025]
 
@@ -119,6 +119,12 @@ Following is the distribution of these topics in the listed publications up to N
     M. R. D. Rodrigues, D. Ramirez Chavez, F. Consoli, and D. Batani,
     `Experimental and computational evaluation of alpha particle production from laser-driven proton–boron nuclear reaction in hole-boring scheme`,
     `Physics of Plasmas 32, 013102 (2025) <https://doi.org/10.1063/5.0238029>`_
+
+.. [Ospina-Bohorquez2024]
+
+    Valeria Ospina-Bohórquez, Xavier Vaisseau,
+    `Scaling and Performance Analysis of Smilei in Hemispherical Foil Target Simulations for Inertial Fusion Energy`,
+    `Procedia Computer Science, 255, 112-121 (2024) <https://doi.org/10.1016/j.procs.2025.02.266>`_
 
 .. [Wu2024]
 
