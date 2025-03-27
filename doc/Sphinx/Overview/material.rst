@@ -31,7 +31,7 @@ Papers involving Smilei
 ^^^^^^^^^^^^^^^^^^^^^^^^
 
 Only papers published in peer-reviewed journals are listed (for the complete list of citing papers see `Google Scholar <https://scholar.google.com/scholar?hl=fr&as_sdt=2005&sciodt=0,5&cites=17416460455672944837&scipsc=&q=&scisbd=1>`_).
-As of March 2025, at least 237 papers have been published covering a broad range of topics:
+As of March 2025, at least 238 papers have been published covering a broad range of topics:
 
 * laser-plasma interaction (LPI) / inertial fusion (FCI)
 * ultra-high intensity (UHI) applications
@@ -51,6 +51,12 @@ Following is the distribution of these topics in the listed publications up to N
    Use the python script doc/doi2publications.py to generate entries from a DOI number, and paste them here
    You can count the number of papers in the list with the vim command :%s/.. \[//gn. 
 
+
+.. [Drobniak2025]
+
+    P. Drobniak, E. Baynard, A. Beck, J. Demailly, D. Douillet, A. Gonnin, G. Iaquaniello, G. Kane, S. Kazamias, V. Kubytskyi, M. Lenivenko, N. Lericheux, B. Lucas, B. Mercier, Y. Peinaud, M. Pittman, J. Serhal, and K. Cassou,
+    `Two-chamber gas target for laser-plasma electron source`,
+    `Review of Scientific Instruments 96, 033304 (2025) <https://doi.org/10.1063/5.0226055>`_
 
 .. [Mercuri-Baron2025]
 
