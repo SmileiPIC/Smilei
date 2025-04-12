@@ -31,7 +31,7 @@ Papers involving Smilei
 ^^^^^^^^^^^^^^^^^^^^^^^^
 
 Only papers published in peer-reviewed journals are listed (for the complete list of citing papers see `Google Scholar <https://scholar.google.com/scholar?hl=fr&as_sdt=2005&sciodt=0,5&cites=17416460455672944837&scipsc=&q=&scisbd=1>`_).
-As of March 2025, at least 243 papers have been published covering a broad range of topics:
+As of March 2025, at least 244 papers have been published covering a broad range of topics:
 
 * laser-plasma interaction (LPI) / inertial fusion (FCI)
 * ultra-high intensity (UHI) applications
@@ -50,6 +50,13 @@ Following is the distribution of these topics in the listed publications up to N
    There is now a utility to add new entries to this list.
    Use the python script doc/doi2publications.py to generate entries from a DOI number, and paste them here
    You can count the number of papers in the list with the vim command :%s/.. \[//gn. 
+
+
+.. [Yao2025]
+
+     W. Yao, R. Lelièvre, I. Cohen, T. Waltenspiel, A. Allaoua, P. Antici, Y. Ayoul, A. Beck, A. Beluze, C. Blancard, D. Cavanna, M. Chabanis, S. N. Chen, E. Cohen, P. Cossé, Q. Ducasse, M. Dumergue, F. El Hai, C. Evrard, E. Filippov, A. Freneaux, D. C. Gautier, F. Gobert, F. Goupille, M. Grech, L. Gremillet, Y. Heller, E. d'Humières, H. Lahmar, L. Lancia, N. Lebas, L. Lecherbourg, S. Marchand, D. Mataja, G. Meyniel, D. Michaeli, D. Papadopoulos, F. Perez, S. Pikuz, I. Pomerantz, P. Renaudin, L. Romagnani, F. Trompier, E. Veuillot, T. Vinchon, F. Mathieu and J. Fuchs,
+     `Characterization and performance of the Apollon main short-pulse laser beam following its commissioning at 2 PW level`,
+     `Physical of Plasmas 32, 043106 (2025) <https://doi.org/10.1063/5.0252874>`_
 
 .. [Pouyez2025]
 
