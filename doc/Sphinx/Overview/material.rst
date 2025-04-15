@@ -31,7 +31,7 @@ Papers involving Smilei
 ^^^^^^^^^^^^^^^^^^^^^^^^
 
 Only papers published in peer-reviewed journals are listed (for the complete list of citing papers see `Google Scholar <https://scholar.google.com/scholar?hl=fr&as_sdt=2005&sciodt=0,5&cites=17416460455672944837&scipsc=&q=&scisbd=1>`_).
-As of March 2025, at least 244 papers have been published covering a broad range of topics:
+As of April 2025, at least 245 papers have been published covering a broad range of topics:
 
 * laser-plasma interaction (LPI) / inertial fusion (FCI)
 * ultra-high intensity (UHI) applications
@@ -51,7 +51,12 @@ Following is the distribution of these topics in the listed publications up to N
    Use the python script doc/doi2publications.py to generate entries from a DOI number, and paste them here
    You can count the number of papers in the list with the vim command :%s/.. \[//gn. 
 
+.. [Oudin2025]
 
+    A. Oudin, Y. Lalaire, G. Bouchard, A. Debayle, A. Fusaro, P. Loiseau, C. Ruyer, D. Benisti,
+    `Theory and simulations of cross-beam energy transfer between speckled laser beams`,
+    `Physics of Plasmas 32, 042706 (2025) <https://doi.org/10.1063/5.0240578>`_
+       
 .. [Yao2025]
 
      W. Yao, R. Lelièvre, I. Cohen, T. Waltenspiel, A. Allaoua, P. Antici, Y. Ayoul, A. Beck, A. Beluze, C. Blancard, D. Cavanna, M. Chabanis, S. N. Chen, E. Cohen, P. Cossé, Q. Ducasse, M. Dumergue, F. El Hai, C. Evrard, E. Filippov, A. Freneaux, D. C. Gautier, F. Gobert, F. Goupille, M. Grech, L. Gremillet, Y. Heller, E. d'Humières, H. Lahmar, L. Lancia, N. Lebas, L. Lecherbourg, S. Marchand, D. Mataja, G. Meyniel, D. Michaeli, D. Papadopoulos, F. Perez, S. Pikuz, I. Pomerantz, P. Renaudin, L. Romagnani, F. Trompier, E. Veuillot, T. Vinchon, F. Mathieu and J. Fuchs,
