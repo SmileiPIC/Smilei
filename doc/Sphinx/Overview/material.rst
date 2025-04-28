@@ -31,7 +31,7 @@ Papers involving Smilei
 ^^^^^^^^^^^^^^^^^^^^^^^^
 
 Only papers published in peer-reviewed journals are listed (for the complete list of citing papers see `Google Scholar <https://scholar.google.com/scholar?hl=fr&as_sdt=2005&sciodt=0,5&cites=17416460455672944837&scipsc=&q=&scisbd=1>`_).
-As of April 2025, at least 246 papers have been published covering a broad range of topics:
+As of April 2025, at least 247 papers have been published covering a broad range of topics:
 
 * laser-plasma interaction (LPI) / inertial fusion (FCI)
 * ultra-high intensity (UHI) applications
@@ -51,6 +51,13 @@ Following is the distribution of these topics in the listed publications up to N
    Use the python script doc/doi2publications.py to generate entries from a DOI number, and paste them here
    You can count the number of papers in the list with the vim command :%s/.. \[//gn. 
 
+.. [Liseykina2025]
+
+    T. V. Liseykina, E. E. Peganov and S. V. Popruzhenko
+    `Probing the radiation-dominated regime of laser-plasma interaction in multibeam configurations of petawatt lasers`,
+    `Physical Review E 111, 045212 (2025) <https://doi.org/10.1103/PhysRevE.111.045212>`_
+       
+
 .. [Takizawa2025]
 
     R. Takizawa, A. Morace, Y. Abe, Y. Arikawa, B. Zhu, H. Morita, Z. Lan, J. Dun, T. Tsuido, Y. Karaki, H. Matsubara, K. F. F. Law, C. Liu, K. Matsuo, A. Yogo, A. Iwamoto, H. Nagatomo, T. Johzaki, M. Nakai, H. Shiraga, R. Kodama, Y. Sentoku and S. Fujioka,
@@ -59,7 +66,7 @@ Following is the distribution of these topics in the listed publications up to N
 
 .. [Oudin2025]
 
-    A. Oudin, Y. Lalaire, G. Bouchard, A. Debayle, A. Fusaro, P. Loiseau, C. Ruyer, D. Benisti,
+    A. Oudin, Y. Lalaire, G. Bouchard, A. Debayle, A. Fusaro, P. Loiseau, C. Ruyer and D. Benisti,
     `Theory and simulations of cross-beam energy transfer between speckled laser beams`,
     `Physics of Plasmas 32, 042706 (2025) <https://doi.org/10.1063/5.0240578>`_
        
