@@ -31,7 +31,7 @@ Papers involving Smilei
 ^^^^^^^^^^^^^^^^^^^^^^^^
 
 Only papers published in peer-reviewed journals are listed (for the complete list of citing papers see `Google Scholar <https://scholar.google.com/scholar?hl=fr&as_sdt=2005&sciodt=0,5&cites=17416460455672944837&scipsc=&q=&scisbd=1>`_).
-As of May 2025, at least 253 papers have been published covering a broad range of topics:
+As of May 2025, at least 254 papers have been published covering a broad range of topics:
 
 * laser-plasma interaction (LPI) / inertial fusion (FCI)
 * ultra-high intensity (UHI) applications
@@ -51,9 +51,16 @@ Following is the distribution of these topics in the listed publications up to N
    Use the python script doc/doi2publications.py to generate entries from a DOI number, and paste them here
    You can count the number of papers in the list with the vim command :%s/.. \[//gn. 
 
+
+.. [DeRocco2025]
+
+    W. DeRocco, P. Giffin,
+    `Dark plasmas in the nonlinear regime: Constraints from particle-in-cell simulations`,
+    `Physical Review D 111, 095031 (2025) <https://doi.org/10.1103/PhysRevD.111.095031>`_
+
 .. [Korzhimanov2025]
 
-    Artem V. Korzhimanov, S. A. Koryagin, A. D. Sladkov and M. E. Viktorov,
+    A. V. Korzhimanov, S. A. Koryagin, A. D. Sladkov and M. E. Viktorov,
     `Numerical modeling of two magnetized counter-propagating weakly collisional plasma flows in arch configuration`,
     `Physics of Plasmas 32, 052305 (2025) <https://doi.org/10.1063/5.0253315>`_
 
