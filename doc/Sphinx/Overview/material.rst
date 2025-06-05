@@ -31,7 +31,7 @@ Papers involving Smilei
 ^^^^^^^^^^^^^^^^^^^^^^^^
 
 Only papers published in peer-reviewed journals are listed (for the complete list of citing papers see `Google Scholar <https://scholar.google.com/scholar?hl=fr&as_sdt=2005&sciodt=0,5&cites=17416460455672944837&scipsc=&q=&scisbd=1>`_).
-As of June 2025, at least 256 papers have been published covering a broad range of topics:
+As of June 2025, at least 257 papers have been published covering a broad range of topics:
 
 * laser-plasma interaction (LPI) / inertial fusion (FCI)
 * ultra-high intensity (UHI) applications
@@ -51,6 +51,12 @@ Following is the distribution of these topics in the listed publications up to N
    Use the python script doc/doi2publications.py to generate entries from a DOI number, and paste them here
    You can count the number of papers in the list with the vim command :%s/.. \[//gn. 
 
+
+.. [Baraka2025]
+
+    M. Baraka, O. Le Contel, P. Canu, S. W. Alqeeq, J. Dargent, G. Cozzani, A. Retinò, T. Chust, L. Mirioni , S. Toledo‐Redondo, R. Bandyopadhyay, A. Chasapis, C. Norgren, Y. Khotyaintsev, N. Ahmadi, H. Y. Wei, D. Fischer, D. J. Gershman, S. A. Fuselier , R. E. Ergun, K. R. Bromund,
+    `MMS Analysis of a Dayside Compressed Magnetospheric Separatrix in the Presence of Cold Ions and a Moderate Guide Field`,
+    `Journal of Geophysical Research: Space Physics, 130, 4 (2025) <https://doi.org/10.1029/2024JA033234>`_
 
 .. [Ye2025]
 
