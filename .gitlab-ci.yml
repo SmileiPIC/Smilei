@@ -9,12 +9,42 @@ stages:
     - compile_no_mpi_threadmultiple
     - compile_no_openmp
 
-install:
+install_gpu:
+  stage: install
+  tags:
+    - ruche-ci-gpu
+  only: 
+    - develop
+    - ci_gpu
+  script:
+    - source /gpfs/users/prouveurc/myhdf5_env_smilei.sh
+    # Move in test dir  -> NOT needed, by default the runner will give the order to git clone the repo and cd inside before our instructions (in "script")
+    #- cd validation/  # $GITLAB_RUNNER_WORKDIR/$CI_PIPELINE_ID/smilei/
+    - cp validation/easi/machines/ruche_compile_gpu.sh .
+    - sbatch -W ruche_compile_gpu.sh 
+    - cp -r $PWD/ /gpfs/workdir/prouveurc/runs/ci_runs/
+
+test_gpu:
+  stage: run_default
+  tags:
+    - ruche-ci-gpu
+  only:
+    - develop 
+    - ci_gpu
+  script:
+    - source /gpfs/users/prouveurc/myhdf5_env_smilei.sh
+    - module load anaconda3/2022.10/gcc-11.2.0
+    - cd /gpfs/workdir/prouveurc/runs/ci_runs/smilei/validation/
+    - python gpu_validation.py
+    - cd /gpfs/workdir/prouveurc/runs/ci_runs
+    - rm -rf /gpfs/workdir/prouveurc/runs/ci_runs/*
+
+
+install_cpu:
   stage: install
   only:
     - develop
-    - frozen_vecto
-
+    - ci_gpu
   script:
     # Force workdir cleaning in case of retried
     - echo "CI_PIPELINE_ID = " $CI_PIPELINE_ID
@@ -32,8 +62,7 @@ compile_default:
   stage: compile_default
   only:
     - develop
-    - frozen_vecto
-
+    - ci_gpu
   script:
     # Move in test dir
     - cd /sps3/gitlab-runner/$CI_PIPELINE_ID/smilei/validation
@@ -44,8 +73,7 @@ runQuick:
   stage: run_quick
   only:
     - develop
-    - frozen_vecto
-
+    - ci_gpu
   script:
     # Move in test dir
     - cd /sps3/gitlab-runner/$CI_PIPELINE_ID/smilei/validation
@@ -56,8 +84,7 @@ run1D:
   stage: run_default
   only:
     - develop
-    - frozen_vecto
-
+    - ci_gpu
   script:
     # Move in test dir
     - cd /sps3/gitlab-runner/$CI_PIPELINE_ID/smilei/validation
@@ -69,8 +96,7 @@ run2D:
   stage: run_default
   only:
     - develop
-    - frozen_vecto
-
+    - ci_gpu
   script:
     # Move in test dir
     - cd /sps3/gitlab-runner/$CI_PIPELINE_ID/smilei/validation
@@ -84,8 +110,7 @@ run3D:
   stage: run_default
   only:
     - develop
-    - frozen_vecto
-
+    - ci_gpu
   script:
     # Move in test dir
     - cd /sps3/gitlab-runner/$CI_PIPELINE_ID/smilei/validation
@@ -100,8 +125,7 @@ runAM:
   stage: run_default
   only:
     - develop
-    - frozen_vecto
-
+    - ci_gpu
   script:
     # Move in test dir
     - cd /sps3/gitlab-runner/$CI_PIPELINE_ID/smilei/validation
@@ -113,8 +137,7 @@ runCollisions:
   stage: run_default
   only:
     - develop
-    - frozen_vecto
-
+    - ci_gpu
   script:
     # Move in test dir
     - cd /sps3/gitlab-runner/$CI_PIPELINE_ID/smilei/validation
@@ -125,8 +148,7 @@ compile_picsar:
   stage: compile_picsar
   only:
     - develop
-    - frozen_vecto
-
+    - ci_gpu
   script:
     - cd /sps3/gitlab-runner/$CI_PIPELINE_ID/smilei
     - make clean
@@ -136,8 +158,7 @@ run_picsar:
   stage: run_picsar
   only:
     - develop
-    - frozen_vecto
-
+    - ci_gpu
   script:
     - cd /sps3/gitlab-runner/$CI_PIPELINE_ID/smilei/validation
     - python validation.py -k picsar -b "tstAM_picsar_04_laser_wake.py" -m 4 -o 4 -n 1 -v
@@ -146,8 +167,7 @@ compile_debug:
   stage: compile_debug
   only:
     - develop
-    - frozen_vecto
-
+    - ci_gpu
   script:
     - cd /sps3/gitlab-runner/$CI_PIPELINE_ID/smilei
     - make clean
@@ -157,8 +177,7 @@ compile_no_mpi_threadmultiple:
   stage: compile_no_mpi_threadmultiple
   only:
     - develop
-    - frozen_vecto
-
+    - ci_gpu
   script:
     - cd /sps3/gitlab-runner/$CI_PIPELINE_ID/smilei
     - make clean
@@ -168,8 +187,7 @@ compile_no_openmp:
   stage: compile_no_openmp
   only:
     - develop
-    - frozen_vecto
-
+    - ci_gpu
   script:
     - cd /sps3/gitlab-runner/$CI_PIPELINE_ID/smilei
     - make clean
