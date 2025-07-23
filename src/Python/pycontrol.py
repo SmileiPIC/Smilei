@@ -180,6 +180,10 @@ def _keep_python_running():
     for s in Species:
         if s.ionization_rate is not None:
             return True
+    # Verify if the envelope is injected from the xmin border through a space-temporal profile
+    if len(LaserEnvelope)>0:
+        if LaserEnvelope.box_side=="xmin":
+            return True
     # else False
     return False
 
@@ -210,7 +214,7 @@ def writeInfo():
     import shelve
     singletons = {}
     components = {}
-    with shelve.open("info.shelf") as f:
+    with shelve.open("info.shelf", "n") as f:
         for name,var in globals().items():
             if type(var) is type(Main):
                 singletons[name] = {k:v for k,v in var.__dict__.items() if not k.startswith("_") and pickable(v)}
