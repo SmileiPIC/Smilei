@@ -31,7 +31,7 @@ Papers involving Smilei
 ^^^^^^^^^^^^^^^^^^^^^^^^
 
 Only papers published in peer-reviewed journals are listed (for the complete list of citing papers see `Google Scholar <https://scholar.google.com/scholar?hl=fr&as_sdt=2005&sciodt=0,5&cites=17416460455672944837&scipsc=&q=&scisbd=1>`_).
-As of June 2025, at least 260 papers have been published covering a broad range of topics:
+As of August 2025, at least 263 papers have been published covering a broad range of topics:
 
 * laser-plasma interaction (LPI) / inertial fusion (FCI)
 * ultra-high intensity (UHI) applications
@@ -50,6 +50,24 @@ Following is the distribution of these topics in the listed publications up to N
    There is now a utility to add new entries to this list.
    Use the python script doc/doi2publications.py to generate entries from a DOI number, and paste them here
    You can count the number of papers in the list with the vim command :%s/.. \[//gn. 
+
+.. [Bouchard2025]
+
+    G. Bouchard, A. Beck, F. Massimo and A. Specka
+    `Perfectly Matched Layers implementation for E-H fields and complex wave envelope propagation in the Smilei PIC code`,
+    `Computer Physics Communications 315, 109737 (2023) <https://doi.org/10.1016/j.cpc.2025.109737>`_
+
+.. [Annenkov2025]
+
+    V. Annenkov, C. Krafft, A. Volokitin and P. Savoini, 
+    `Statistical properties of beam-driven upper-hybrid wave turbulence in the solar wind`,
+    `Astronomy and Astrophysics 699, L6 (2025) <https://doi.org/10.1051/0004-6361/202555087>`_
+
+.. [Kuramoto2025]
+
+    K. Kuramoto, S. J. Tanaka, T.-Y. Huang, M. S. Habibi, N. Khasanah, S.-H. Chen, H.-H. Chu, J. Wang, C.-H. Pai, Y.-L. Liu, C.-S. Jao, M. Koenig, K. Sakai, T. Moritaka, Y. Sakawa, Y. Fukuda and Y. Kuramitsu,
+    `Comparison Between Induced Compton Scattering Experiments and Particle-In-Cell Simulation`,
+    `Contributions to Plasma Physics e70029 (2025) <https://doi.org/10.1002/ctpp.70029>`_
 
 .. [Quin2025]
 
