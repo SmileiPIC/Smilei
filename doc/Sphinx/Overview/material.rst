@@ -330,7 +330,7 @@ Following is the distribution of these topics in the listed publications up to N
     `Experimental and computational evaluation of alpha particle production from laser-driven proton–boron nuclear reaction in hole-boring scheme`,
     `Physics of Plasmas 32, 013102 (2025) <https://doi.org/10.1063/5.0238029>`_
 
-.. [Jujeczko2025]
+.. [Jujeczko2024]
 
     P. Jujeczko, J. Błęcki, K.A. Mizerski,
     `Simulations of a kinetic plasma instability in streamers of transient luminous events`,
