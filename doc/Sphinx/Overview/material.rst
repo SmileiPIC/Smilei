@@ -31,7 +31,7 @@ Papers involving Smilei
 ^^^^^^^^^^^^^^^^^^^^^^^^
 
 Only papers published in peer-reviewed journals are listed (for the complete list of citing papers see `Google Scholar <https://scholar.google.com/scholar?hl=fr&as_sdt=2005&sciodt=0,5&cites=17416460455672944837&scipsc=&q=&scisbd=1>`_).
-As of August 2025, at least 266 papers have been published covering a broad range of topics:
+As of August 2025, at least 268 papers have been published covering a broad range of topics:
 
 * laser-plasma interaction (LPI) / inertial fusion (FCI)
 * ultra-high intensity (UHI) applications
@@ -51,6 +51,12 @@ Following is the distribution of these topics in the listed publications up to N
    Use the python script doc/doi2publications.py to generate entries from a DOI number, and paste them here
    You can count the number of papers in the list with the vim command :%s/.. \[//gn. 
 
+.. [Corobean2025]
+
+    B. Corobean, V. Horný, A. Pukhov, E. d’Humières, D. Doria, C. A. Ur, P. Tomassini,
+    `Laser–plasma acceleration of quasi-monoenergetic carbon ion beams with the “peeler” scheme`,
+    `Matter and Radiation at Extremes 10, 057204 (2025) <https://doi.org/10.1063/5.0273104>`_
+       
 .. [Krafft2025]
 
     C. Krafft, A. S. Volokitin, F. J. Polanco-Rodríguez and P. Savoini,
@@ -323,6 +329,12 @@ Following is the distribution of these topics in the listed publications up to N
     M. R. D. Rodrigues, D. Ramirez Chavez, F. Consoli, and D. Batani,
     `Experimental and computational evaluation of alpha particle production from laser-driven proton–boron nuclear reaction in hole-boring scheme`,
     `Physics of Plasmas 32, 013102 (2025) <https://doi.org/10.1063/5.0238029>`_
+
+.. [Jujeczko2025]
+
+    P. Jujeczko, J. Błęcki, K.A. Mizerski,
+    `Simulations of a kinetic plasma instability in streamers of transient luminous events`,
+    `Archives of Mechanics 76 (6), 563-578, (2024) <http://doi.org/10.24423/aom.4515>`_
 
 .. [Ospina-Bohorquez2024]
 
