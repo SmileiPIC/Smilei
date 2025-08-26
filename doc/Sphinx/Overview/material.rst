@@ -31,7 +31,7 @@ Papers involving Smilei
 ^^^^^^^^^^^^^^^^^^^^^^^^
 
 Only papers published in peer-reviewed journals are listed (for the complete list of citing papers see `Google Scholar <https://scholar.google.com/scholar?hl=fr&as_sdt=2005&sciodt=0,5&cites=17416460455672944837&scipsc=&q=&scisbd=1>`_).
-As of August 2025, at least 269 papers have been published covering a broad range of topics:
+As of August 2025, at least 271 papers have been published covering a broad range of topics:
 
 * laser-plasma interaction (LPI) / inertial fusion (FCI)
 * ultra-high intensity (UHI) applications
@@ -51,13 +51,25 @@ Following is the distribution of these topics in the listed publications up to N
    Use the python script doc/doi2publications.py to generate entries from a DOI number, and paste them here
    You can count the number of papers in the list with the vim command :%s/.. \[//gn. 
 
+.. [Horny2025]
+
+    V. Horný and D. Doria,
+    `Laser-driven proton acceleration with multi-PW pulses and single- and double-layer targets by 3D PIC simulations`,
+    `Proceedings Volume 13535, Research Using Extreme Light Infrastructures: New Frontiers with Petawatt-Level Lasers VI, 1353505 (2025) <https://doi.org/10.1117/12.3056146>`_
+
+.. [Corobean2025b]
+
+    B. Corobean, V. Horný, A. Pukhov, E. d’Humières, D. Doria and P. Tomassini,
+    `Effects of laser pointing fluctuations on carbon ion acceleration with the "peeler" scheme`,
+    `Proceedings of Research Using Extreme Light Infrastructures: New Frontiers with Petawatt-Level Lasers VI, 1353504 (2025) <https://doi.org/10.1117/12.3056242>`_
+
 .. [Martin2025]
 
     P. Martin, M. Borghesi and S. Kar,
     `Characteristics of neutron beams from deuterated targets irradiated by intense sub-ps lasers`,
     `Physical Review Research 7, 033178 (2025) <https://doi.org/10.1063/5.0240578>`_
     
-.. [Corobean2025]
+.. [Corobean2025a]
 
     B. Corobean, V. Horný, A. Pukhov, E. d’Humières, D. Doria, C. A. Ur, P. Tomassini,
     `Laser–plasma acceleration of quasi-monoenergetic carbon ion beams with the “peeler” scheme`,
