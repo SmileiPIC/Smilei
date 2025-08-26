@@ -51,11 +51,11 @@ Following is the distribution of these topics in the listed publications up to N
    Use the python script doc/doi2publications.py to generate entries from a DOI number, and paste them here
    You can count the number of papers in the list with the vim command :%s/.. \[//gn. 
 
-.. [Corobean2025]
+.. [Martin2025]
 
-    B. Corobean, V. Horný, A. Pukhov, E. d’Humières, D. Doria, C. A. Ur, P. Tomassini,
-    `Laser–plasma acceleration of quasi-monoenergetic carbon ion beams with the “peeler” scheme`,
-    `Matter and Radiation at Extremes 10, 057204 (2025) <https://doi.org/10.1063/5.0273104>`_
+    P. Martin, M. Borghesi and S. Kar,
+    `Characteristics of neutron beams from deuterated targets irradiated by intense sub-ps lasers`,
+    `Physical Review Research 7, 033178 (2025) <https://doi.org/10.1063/5.0240578>`_
        
 .. [Krafft2025]
 
