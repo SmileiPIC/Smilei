@@ -31,7 +31,7 @@ Papers involving Smilei
 ^^^^^^^^^^^^^^^^^^^^^^^^
 
 Only papers published in peer-reviewed journals are listed (for the complete list of citing papers see `Google Scholar <https://scholar.google.com/scholar?hl=fr&as_sdt=2005&sciodt=0,5&cites=17416460455672944837&scipsc=&q=&scisbd=1>`_).
-As of August 2025, at least 271 papers have been published covering a broad range of topics:
+As of August 2025, at least 272 papers have been published covering a broad range of topics:
 
 * laser-plasma interaction (LPI) / inertial fusion (FCI)
 * ultra-high intensity (UHI) applications
@@ -50,6 +50,12 @@ Following is the distribution of these topics in the listed publications up to N
    There is now a utility to add new entries to this list.
    Use the python script doc/doi2publications.py to generate entries from a DOI number, and paste them here
    You can count the number of papers in the list with the vim command :%s/.. \[//gn. 
+
+.. [Rakeeb2025]
+
+    S. Rakeeb, S. Dam, A. Parab, A. D. Lad, Y. M. Ved and G. R. Kumar,
+    `Capturing the three-dimensional, nanoscale, picosecond dynamics of plasma mirrors with intense ultrashort laser wavefront measurement`,
+    `Optics Letters 50, 17, 5442-5445 (2025) <https://doi.org/10.1364/OL.570014>`_
 
 .. [Horny2025]
 
@@ -97,7 +103,7 @@ Following is the distribution of these topics in the listed publications up to N
 
     G. Bouchard, A. Beck, F. Massimo and A. Specka,
     `Perfectly Matched Layers implementation for E-H fields and complex wave envelope propagation in the Smilei PIC code`,
-    `Computer Physics Communications 315, 109737 (2023) <https://doi.org/10.1016/j.cpc.2025.109737>`_
+    `Computer Physics Communications 315, 109737 (2025) <https://doi.org/10.1016/j.cpc.2025.109737>`_
 
 .. [Annenkov2025]
 
@@ -117,7 +123,7 @@ Following is the distribution of these topics in the listed publications up to N
     `Broadband coherent XUV light from e−/e+ microbunching in an intense laser pulse`,
     `Communications Physics 8, 282 (2025) <https://doi.org/10.1038/s42005-025-02209-8>`_
        
-.. [Liu2025]
+.. [Liu2025b]
 
     R. Liu, C. Pan, S. Rykovanov, J. Bin and J. Wang,
     `Extreme Faraday effect in plasma under relativistic conditions`,
@@ -262,7 +268,7 @@ Following is the distribution of these topics in the listed publications up to N
     `Decay of Turbulent Upper-hybrid Waves in Weakly Magnetized Solar Wind Plasmas`,
     `The Astrophysical Journal Letters 982:L24 (2025) <https://doi.org/10.3847/2041-8213/adba64>`_
 
-.. [Liu2025]
+.. [Liu2025a]
 
     B. Liu, K. Zhu;  J. Shu;  Q. Li, J. Yang, J. Xia and X. Yan,
     `Generating high-current quasi-monoenergetic MeV ions via laser-driven TNSA-based dechirp`,
