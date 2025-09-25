@@ -31,7 +31,7 @@ Papers involving Smilei
 ^^^^^^^^^^^^^^^^^^^^^^^^
 
 Only papers published in peer-reviewed journals are listed (for the complete list of citing papers see `Google Scholar <https://scholar.google.com/scholar?hl=fr&as_sdt=2005&sciodt=0,5&cites=17416460455672944837&scipsc=&q=&scisbd=1>`_).
-As of September 2025, at least 276 papers have been published covering a broad range of topics:
+As of September 2025, at least 277 papers have been published covering a broad range of topics:
 
 * laser-plasma interaction (LPI) / inertial fusion (FCI)
 * ultra-high intensity (UHI) applications
@@ -51,6 +51,12 @@ Following is the distribution of these topics in the listed publications up to N
    Use the python script doc/doi2publications.py to generate entries from a DOI number, and paste them here
    You can count the number of papers in the list with the vim command :%s/.. \[//gn. 
 
+.. [Aparajit2025]
+
+    C. Aparajit, A. Choudhary, A. Dulat, M. Grech, S. Marini, A. D. Lad, Y. M. Ved, M. Raynaud, C. Riconda and G. Ravindra Kumar,
+    `Role of femtosecond prestructure of intense harmonic pulses in relativistic laser-solid interactions`,
+    `Physical Review Letters 7, L032063 (2025) <https://doi.org/10.1103/PhysRevResearch.7.L032063>`_
+       
 .. [Mironov2025]
 
     A. A. Mironov, S. S. Bulanov, A. Di Piazza, M. Grech, L. Lancia, S. Meuren, J. Palastro, C. Riconda, H. G. Rinderknecht, P. Tzeferacos and G. Gregori,
