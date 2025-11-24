@@ -31,7 +31,7 @@ Papers involving Smilei
 ^^^^^^^^^^^^^^^^^^^^^^^^
 
 Only papers published in peer-reviewed journals are listed (for the complete list of citing papers see `Google Scholar <https://scholar.google.com/scholar?hl=fr&as_sdt=2005&sciodt=0,5&cites=17416460455672944837&scipsc=&q=&scisbd=1>`_).
-As of November 2025, at least 281 papers have been published covering a broad range of topics:
+As of November 2025, at least 284 papers have been published covering a broad range of topics:
 
 * laser-plasma interaction (LPI) / inertial fusion (FCI)
 * ultra-high intensity (UHI) applications
@@ -50,6 +50,25 @@ Following is the distribution of these topics in the listed publications up to N
    There is now a utility to add new entries to this list.
    Use the python script doc/doi2publications.py to generate entries from a DOI number, and paste them here
    You can count the number of papers in the list with the vim command :%s/.. \[//gn. 
+
+
+.. [Shou2025]
+
+    Y.Shou, Z. Gong, K. H. Pae, J. W. Yoon, J. H. Sung, S. K. Lee, S. Y. Kim, S. H. Kim, X. Wu, X. Yan, I. W. Choi and C. H. Nam,
+    `Proton Acceleration Associated with Sheet Crossing in Petawatt-Laser-Irradiated Nanometer Foils`,
+    `Physical Review Letters 135, 215002 (2025) <https://doi.org/10.1103/8lmb-x3ss>`_
+       
+.. [Lecz2025]
+
+    Z. Lécz, S. Majorosi and N. A. M. Hafz,
+    `Single-mode laser guiding in non-parabolic plasma channels for high-energy electron acceleration`,
+    `Plasma Physics and Controlled Fusion 67, 115015 (2025) <https://doi.org/10.1088/1361-6587/ae1706>`_
+       
+.. [Guerroudj2025]
+
+    D. Guerroudj, A. Debayle, A. Calisti, P.-E. Masson-Laborde, J. Rosato and S. Ferri,
+    `Electron heat transport in a proton-electron system for various coupling regimes using Particle-In-Cell and classical MolecularDynamics methods`,
+    `Plasma Physics and Controlled Fusion (2025) <https://doi.org/10.1088/1361-6587/ae1da7>`_
 
 .. [Yu2025c]
 
