@@ -31,7 +31,7 @@ Papers involving Smilei
 ^^^^^^^^^^^^^^^^^^^^^^^^
 
 Only papers published in peer-reviewed journals are listed (for the complete list of citing papers see `Google Scholar <https://scholar.google.com/scholar?hl=fr&as_sdt=2005&sciodt=0,5&cites=17416460455672944837&scipsc=&q=&scisbd=1>`_).
-As of December 2025, at least 288 papers have been published covering a broad range of topics:
+As of December 2025, at least 289 papers have been published covering a broad range of topics:
 
 * laser-plasma interaction (LPI) / inertial fusion (FCI)
 * ultra-high intensity (UHI) applications
@@ -50,6 +50,12 @@ Following is the distribution of these topics in the listed publications up to N
    There is now a utility to add new entries to this list.
    Use the python script doc/doi2publications.py to generate entries from a DOI number, and paste them here
    You can count the number of papers in the list with the vim command :%s/.. \[//gn. 
+
+.. [Horny2025b]
+
+    V. Horný, V. and D. Doria,
+    `Multi-PW laser–driven proton acceleration using a plasma-lens target`,
+    `Scientific Reports (2025) <https://doi.org/10.1038/s41598-025-29793-7>`_
 
 .. [Caizergues2025]
 
@@ -152,7 +158,7 @@ Following is the distribution of these topics in the listed publications up to N
     `Capturing the three-dimensional, nanoscale, picosecond dynamics of plasma mirrors with intense ultrashort laser wavefront measurement`,
     `Optics Letters 50, 17, 5442-5445 (2025) <https://doi.org/10.1364/OL.570014>`_
 
-.. [Horny2025]
+.. [Horny2025a]
 
     V. Horný and D. Doria,
     `Laser-driven proton acceleration with multi-PW pulses and single- and double-layer targets by 3D PIC simulations`,
