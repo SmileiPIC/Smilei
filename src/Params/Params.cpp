@@ -223,11 +223,6 @@ Params::Params( SmileiMPI *smpi, std::vector<std::string> namelistsFiles ) :
         Rand::gen = std::mt19937( random_seed );
     }
 
-    // communication pattern initialized as partial B exchange
-    full_B_exchange = false;
-    // communication pattern initialized as partial A, Phi exchange for envelope simulations
-    full_Envelope_exchange = true;
-
     // --------------
     // Stop & Restart
     // --------------
@@ -262,12 +257,9 @@ Params::Params( SmileiMPI *smpi, std::vector<std::string> namelistsFiles ) :
     PyTools::extract( "maxwell_solver", maxwell_sol, "Main"   );
     is_spectral = false;
     is_pxr = false;
-    if( maxwell_sol == "Lehe" || maxwell_sol == "Bouchard" || maxwell_sol == "M4" ) {
-        full_B_exchange=true;
-    } else if( maxwell_sol == "spectral" ) {
+    if( maxwell_sol == "spectral" ) {
         is_spectral = true;
         is_pxr = true;
-        full_B_exchange = true;
     } else if( maxwell_sol == "picsar" ) {
         is_pxr = true;
     }
@@ -470,7 +462,6 @@ Params::Params( SmileiMPI *smpi, std::vector<std::string> namelistsFiles ) :
         open_boundaries[iDim].resize( 2, false );
         for( unsigned int j = 0; j < 2; j++ ) {
             if( EM_BCs[iDim][j] == "buneman" ) {
-                full_B_exchange = true;
                 open_boundaries[iDim][j] = true;
             } else if( EM_BCs[iDim][j] == "silver-muller" ) {
                 open_boundaries[iDim][j] = true;
@@ -1204,13 +1195,9 @@ void Params::compute()
         if (maxwell_sol == "Bouchard" && custom_oversize < 4 ) {
              ERROR_NAMELIST( "With `Bouchard` solver the oversize have to be greater than 4", LINK_NAMELIST + std::string("#main-variables") );
         }
-        if( ! multiple_decomposition ) {
-            oversize[i]  = std::max( interpolation_order, std::max( ( unsigned int )( spectral_solver_order[i]/2+1 ),custom_oversize ) ) + ( exchange_particles_each-1 );
-            if( currentFilter_model == "customFIR" && oversize[i] < (currentFilter_kernelFIR.size()-1)/2 ) {
-                ERROR_NAMELIST( "With the `customFIR` current filter model, the ghost cell number (oversize) = " << oversize[i] << " have to be >= " << (currentFilter_kernelFIR.size()-1)/2 << ", the (kernelFIR size - 1)/2", LINK_NAMELIST + std::string("#current-filtering")  );
-            }
-        } else {
-            oversize[i] = interpolation_order + ( exchange_particles_each-1 );
+        oversize[i]  = std::max( interpolation_order, custom_oversize ) + ( exchange_particles_each-1 );
+        if( currentFilter_model == "customFIR" && oversize[i] < (currentFilter_kernelFIR.size()-1)/2 ) {
+            ERROR_NAMELIST( "With the `customFIR` current filter model, the ghost cell number (oversize) = " << oversize[i] << " have to be >= " << (currentFilter_kernelFIR.size()-1)/2 << ", the (kernelFIR size - 1)/2", LINK_NAMELIST + std::string("#current-filtering")  );
         }
         global_size_[i] = patch_size_[i];
         patch_size_[i] /= number_of_patches[i];
@@ -1302,7 +1289,6 @@ void Params::compute()
     region_oversize = oversize;
     if( multiple_decomposition ) {
         multiple_decompose();
-        full_B_exchange = true;
     }
 }
 
@@ -1351,10 +1337,6 @@ void Params::setDimensions()
 // ---------------------------------------------------------------------------------------------------------------------
 void Params::print_init()
 {
-    if( full_B_exchange ) {
-        MESSAGE( 1, "All components of B are exchanged at synchronization" );
-    }
-
     TITLE( "Geometry: " << geometry );
     MESSAGE( 1, "Interpolation order : " <<  interpolation_order );
     if (use_BTIS3){
@@ -1546,6 +1528,13 @@ void Params::print_parallelism_params( SmileiMPI *smpi )
             ps << " x " << patch_size_[iDim];
         }
         MESSAGE( 1, ps.str() );
+
+        ostringstream os;
+        os << "Number of ghost cells per side: " << oversize[0];
+        for( unsigned int iDim=1 ; iDim<nDim_field ; iDim++ ) {
+            os << " " << oversize[iDim];
+        }
+        MESSAGE( 1, os.str() );
 
         MESSAGE( 1, "Dynamic load balancing: " << load_balancing_time_selection->info() );
     }
