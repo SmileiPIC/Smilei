@@ -33,18 +33,18 @@ Papers involving Smilei
 Only papers published in peer-reviewed journals are listed (for the complete list of citing papers see `Google Scholar <https://scholar.google.com/scholar?hl=fr&as_sdt=2005&sciodt=0,5&cites=17416460455672944837&scipsc=&q=&scisbd=1>`_).
 As of December 2025, at least 289 papers have been published covering a broad range of topics:
 
-* laser-plasma interaction (LPI) / inertial fusion (FCI)
+* laser-plasma interaction (LPI), including inertial fusion (FCI)
 * ultra-high intensity (UHI) applications
 * quantum electrodynamics (QED) processes in plasmas
 * astrophysical and space plasmas
-* high-performance computing (HPC)
+* computer science, including high-performance computing (HPC)
 
-Following is the distribution of these topics in the listed publications up to November 2021:
+Following is the distribution of these topics in the listed publications up to December 2025:
 
 .. _fig_paper_topics:
 
-.. figure:: /_static/figures/paper_topics.png
-  :width: 50%
+.. figure:: /_static/figures/publications_per_application.png
+  :width: 100%
 
 .. READ THIS 
    There is now a utility to add new entries to this list.
