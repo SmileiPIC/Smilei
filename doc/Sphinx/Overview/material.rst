@@ -31,7 +31,7 @@ Papers involving Smilei
 ^^^^^^^^^^^^^^^^^^^^^^^^
 
 Only papers published in peer-reviewed journals are listed (for the complete list of citing papers see `Google Scholar <https://scholar.google.com/scholar?hl=fr&as_sdt=2005&sciodt=0,5&cites=17416460455672944837&scipsc=&q=&scisbd=1>`_).
-As of January 2026, at least 293 papers have been published covering a broad range of topics:
+As of January 2026, at least 294 papers have been published covering a broad range of topics:
 
 * laser-plasma interaction (LPI), including inertial fusion (FCI)
 * ultra-high intensity (UHI) applications
@@ -51,11 +51,17 @@ Following is the distribution of these topics in the listed publications up to D
    Use the python script doc/doi2publications.py to generate entries from a DOI number, and paste them here
    You can count the number of papers in the list with the vim command :%s/.. \[//gn. 
 
+.. [Xiao2026]
+
+    P. Xiao, A. Mousavi, Z. Wu, K. Liu and Y. Wu,
+    `Simulation of Energy Transfer From Magnetosonic Waves to High-Frequency EMIC Waves via Low-Energy Protons`,
+    `Journal of Geophysical Research: Space Physics, 131, e2025JA034614 (2026) <https://doi.org/10.1029/2025JA034614>`_
+
 .. [Yang2026]
 
     Y. Yang, S. Lu, Q. Lu, A. Guo and W. Li,
     `Electron Energization in the Evolution of the Kelvin–Helmholtz Instability`,
-    `The Astrophysical Journal 997, 71 (2026) <https://doi.org/10.3847/1538-4357/ae1000>`_
+    `The Astrophysical Journal 997, 71 (2026) <https://doi.org/10.3847/1538-4357/ae2b70>`_
           
 .. [Francois2026]
 
@@ -264,7 +270,7 @@ Following is the distribution of these topics in the listed publications up to D
 
     M. Baraka, O. Le Contel, P. Canu, S. W. Alqeeq, J. Dargent, A. Beck, G. Cozzani, A. Retinò, T. Chust, L. Mirioni, S. Toledo-Redondo, M. Akhavan-Tafti, R. Bandyopadhyay, A. Chasapis, C. Norgren, Y. Khotyaintsev, N. Ahmadi, H. Y. Wei, D. Fischer, D. J. Gershman, J. L. Burch, R. B. Torbert, B. L. Giles, S. A. Fuselier, R. E. Ergun, P.-A. Lindqvist, C. T. Russell, R. J. Strangeway and K. R. Bromund,
     `MMS Analysis of a Dayside Compressed Magnetospheric Separatrix in the Presence of Cold Ions and a Moderate Guide Field`,
-    `Journal of Geophysical Research: Space Physics, 130, 4 (2025) <https://doi.org/10.1029/2024JA033234>`_
+    `Journal of Geophysical Research: Space Physics, 130, e2024JA033234 (2025) <https://doi.org/10.1029/2024JA033234>`_
 
 .. [Ye2025]
 
@@ -1653,7 +1659,7 @@ Following is the distribution of these topics in the listed publications up to D
 
   J. Dargent, N. Aunai, B. Lavraud, S. Toledo-Redondo and F. Califano,
   `Signatures of Cold Ions in a Kinetic Simulation of the Reconnecting Magnetopause`,
-  `Journal of Geophysical Research: Space Physics, 124, 2497 (2019) <https://doi.org/10.1029/2018JA026343>`_
+  `Journal of Geophysical Research: Space Physics, 124, 2497–2514 (2019) <https://doi.org/10.1029/2018JA026343>`_
 
 .. [Dargent2019a]
 
