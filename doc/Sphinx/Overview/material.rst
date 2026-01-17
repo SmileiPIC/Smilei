@@ -31,7 +31,7 @@ Papers involving Smilei
 ^^^^^^^^^^^^^^^^^^^^^^^^
 
 Only papers published in peer-reviewed journals are listed (for the complete list of citing papers see `Google Scholar <https://scholar.google.com/scholar?hl=fr&as_sdt=2005&sciodt=0,5&cites=17416460455672944837&scipsc=&q=&scisbd=1>`_).
-As of January 2026, at least 292 papers have been published covering a broad range of topics:
+As of January 2026, at least 293 papers have been published covering a broad range of topics:
 
 * laser-plasma interaction (LPI), including inertial fusion (FCI)
 * ultra-high intensity (UHI) applications
@@ -50,10 +50,16 @@ Following is the distribution of these topics in the listed publications up to D
    There is now a utility to add new entries to this list.
    Use the python script doc/doi2publications.py to generate entries from a DOI number, and paste them here
    You can count the number of papers in the list with the vim command :%s/.. \[//gn. 
-   
+
+.. [Yang2026]
+
+    Y. Yang, S. Lu, Q. Lu, A. Guo and W. Li,
+    `Electron Energization in the Evolution of the Kelvin–Helmholtz Instability`,
+    `The Astrophysical Journal 997, 71 (2026) <https://doi.org/10.3847/1538-4357/ae1000>`_
+          
 .. [Francois2026]
 
-    M. François, M. E. Dieckmann, X. Ribeyre, E. d'Humières,
+    M. François, M. E. Dieckmann, X. Ribeyre and E. d'Humières,
     `The structure of shocks and contact discontinuities in unmagnetized plasma as a function of the electron-to-proton temperature ratio`,
     `Physics of Plasmas 33, 012105 (2026) <https://doi.org/10.1063/5.0293079>`_
        
