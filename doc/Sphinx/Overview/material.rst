@@ -31,7 +31,7 @@ Papers involving Smilei
 ^^^^^^^^^^^^^^^^^^^^^^^^
 
 Only papers published in peer-reviewed journals are listed (for the complete list of citing papers see `Google Scholar <https://scholar.google.com/scholar?hl=fr&as_sdt=2005&sciodt=0,5&cites=17416460455672944837&scipsc=&q=&scisbd=1>`_).
-As of March 2026, at least 298 papers have been published covering a broad range of topics:
+As of March 2026, at least 300 papers have been published covering a broad range of topics:
 
 * laser-plasma interaction (LPI), including inertial fusion (FCI)
 * ultra-high intensity (UHI) applications
@@ -50,6 +50,18 @@ Following is the distribution of these topics in the listed publications up to D
    There is now a utility to add new entries to this list.
    Use the python script doc/doi2publications.py to generate entries from a DOI number, and paste them here
    You can count the number of papers in the list with the vim command :%s/.. \[//gn.
+
+.. [Luo2026]
+
+    M. Luo, C. Riconda, A. Grassi, N. Wang, J. S. Wurtele, I. Pusztai, and T. Fülöp,
+    `Long-lasting plasma density structures utilizing tailored density profiles`,
+    `Matter and Radiation at Extremes 10, 057204 (2025) <https://doi.org/10.1063/5.0312402>`_
+
+.. [Maffini2026]
+
+    A. Maffini, K. Ambrogioni, D. Dellasega, M. Galbiati, M. S. G. de Magistris, F. Gatti, M. Iaccarino, C. Mallimaci, F. Mirani, Davide Orecchia, V. Russo, D. Vavassori, and M. Passoni
+    `Nanofoam in action: a versatile tool for laser-plasma interaction experiments`,
+    `Plasma Physics and Controlled Fusion 68, 3 (2026) <https://doi.org/10.1088/1361-6587/ae44c8>`_
 
 .. [Charbonnet2026]
 
@@ -97,7 +109,7 @@ Following is the distribution of these topics in the listed publications up to D
 
     M. Andronic, M. Parvu and V. Horný,
     `Optimising secondary particles and radiation sources from a highly efficient laser wakefield accelerator`,
-    `Plasma Physics and Controlled Fusion (2026) <https://doi.org/10.1088/1361-6587/ae3342>`_
+    `Plasma Physics and Controlled Fusion 68, 1 (2026) <https://doi.org/10.1088/1361-6587/ae3342>`_
 
 .. [Spadova2025]
 
