@@ -31,7 +31,7 @@ Papers involving Smilei
 ^^^^^^^^^^^^^^^^^^^^^^^^
 
 Only papers published in peer-reviewed journals are listed (for the complete list of citing papers see `Google Scholar <https://scholar.google.com/scholar?hl=fr&as_sdt=2005&sciodt=0,5&cites=17416460455672944837&scipsc=&q=&scisbd=1>`_).
-As of March 2026, at least 296 papers have been published covering a broad range of topics:
+As of March 2026, at least 298 papers have been published covering a broad range of topics:
 
 * laser-plasma interaction (LPI), including inertial fusion (FCI)
 * ultra-high intensity (UHI) applications
@@ -50,7 +50,19 @@ Following is the distribution of these topics in the listed publications up to D
    There is now a utility to add new entries to this list.
    Use the python script doc/doi2publications.py to generate entries from a DOI number, and paste them here
    You can count the number of papers in the list with the vim command :%s/.. \[//gn.
-   
+
+.. [Charbonnet2026]
+
+    K. J. Charbonnet, E. C. Nelson, and C. P. J. Barty,
+    `Structured light for laser-plasma ion lensing`,
+    `Physics of Plasmas 33, 033106 (2026) <https://doi.org/10.1063/5.0313041>`_
+
+.. [Dong2026]
+
+    Q. Dong, C.-Z. Li, C. Xie, Z.-D. Chen, D.-B. Zou, W. Luo, and T.-P. Yu,
+    `Alternative pairwise nuclear fusion optimization algorithm in arbitrarily weighted particle-in-cell simulations`,
+    `Nuclear Science and Techniques 37, 103, (2026) <https://doi.org/10.1007/s41365-026-01952-z>`_
+
 .. [Drobniak2026]
 
     P. Drobniak, J. Serhal, M. P. Anania, E. Baynard, A. Beck, C. Bruni, A. Cauchois, G. Costa, L. Crincoli, D. Douillet, J. Gautier, J.-P. Goddet, C. Guyot, G. Iaquaniello, G. Kane, S. Kazamias, O. Kononenko, V. Kubytskyi, B. Lucas, A. Mahjoub, A. Maitrallain, O. Neveu, Y. Peinaud, M. Pittman, P. Rousseau, J. S. Ramírez Amado, A. Specka, C. Thaury, and K. Cassou,
@@ -328,7 +340,7 @@ Following is the distribution of these topics in the listed publications up to D
 
 .. [Wang2025]
 
-    P.-T. Wang, X.-S. Geng, G.-Q. Zhang, L.-L. Ji and Y.-G. Ma ,
+    P.-T. Wang, X.-S. Geng, G.-Q. Zhang, L.-L. Ji and Y.-G. Ma,
     `Laser-driven micro-pinch: a pathway to ultra-intense neutrons`,
     `Nuclear Science and Techniques 36, 108, (2025) <https://link.springer.com/article/10.1007/s41365-025-01738-9>`_
 
