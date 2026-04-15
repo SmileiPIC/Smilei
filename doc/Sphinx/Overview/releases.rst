@@ -26,7 +26,7 @@ Changes made in the repository (not released)
 * **Ported to GPU**:
 
   * Collisions (without ionization or nuclear reaction)
-  * 3D scheme for Bouchard Maxwell-Faraday solver (without particles)
+  * 2D and 3D scheme for Bouchard Maxwell-Faraday solver ensuring compatibility with 2D2Order, 2D4order and 3D3Order GPU Projector
 
 * **Features**:
 
@@ -41,6 +41,7 @@ Changes made in the repository (not released)
   * Tunnel ionization supports fullPPT model and 2 BSI models.
   * Prescribed fields with dynamic load balancing.
   * Custom oversize in AM geometry solvers.
+  * New 2D and 3D laser block and profile to help using spatial and temporal smoothed-beam
 
 * **Bug fixes**:
 
@@ -60,6 +61,9 @@ Changes made in the repository (not released)
   * Fix bug in ``Screen`` with a cylindrical shape.
   * Fix PrescribedFields with MLMD.
   * Field synchronization between patches is now done after application of boundary conditions and all points are systematically exchanged.
+  * Fixed segmentation fault when using Multiphoton Breit-Wheeler in ``AMcylindrical`` geometry.
+  * Laser envelope model: fixed risk of deadlock for laser injection from ``xmin`` when many OpenMP threads are used.
+  * Laser envelope: fixed on-axis noise in AMcylindrical simulations using interpolation order 1.
 
 * **Experimental**
 

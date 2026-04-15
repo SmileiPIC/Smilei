@@ -418,8 +418,8 @@ void ProjectorAM1OrderRuyten::apply_axisBC(std::complex<double> *rhoj,std::compl
            }
 
            if (imode == 1){
-               Jt [iloc]= -Icpx/8.*( 9.*Jr[ilocr]- Jr[ilocr+1]);// Jt mode 1 = -I Jr mode 1 on axis to keep div(J) = 0.
-               Jr [ilocr-1] = Jr [ilocr]; // Jr mode 1 is non zero on axis.
+               Jt [iloc]= -( 4.*Icpx*Jr[ilocr] + Jt[iloc+1])/3.;// div(J) = 0.
+               Jr [ilocr-1] = 2.*Icpx*Jt[iloc] - Jr[ilocr]; // Interpolation on axis of Jr must be equal to iJt. This is only useful for Probe diagnostics.
            } else{
                Jt [iloc] = 0. ; // only mode 1 is non zero on axis
                Jt [iloc-1] = -Jt [iloc+1]; // only mode 1 is non zero on axis
@@ -643,6 +643,20 @@ void ProjectorAM1OrderRuyten::susceptibility( ElectroMagn *EMfields, Particles &
 
 void ProjectorAM1OrderRuyten::axisBCEnvChi( double *EnvChi )
 {
+
+    double sign = 1.;
+    int imode = 0;
+    for (int i=0; i< imode; i++) sign *= -1;
+    if (EnvChi) {
+        for( unsigned int i=2 ; i<npriml_*nprimr_+2; i+=nprimr_ ) {
+            //Fold EnvChi
+            EnvChi[i]   = EnvChi[i+1];
+            for( unsigned int j=1 ; j<3; j++ ) {
+                EnvChi[i-j]  = sign * EnvChi[i+j];
+            }
+
+        }
+    }
 
 return;
 }

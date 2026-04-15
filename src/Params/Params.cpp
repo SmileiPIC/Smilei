@@ -1900,6 +1900,8 @@ int Params::getGPUClusterWidth() const
 
 int Params::getGPUClusterGhostCellBorderWidth() const
 {
+    //It is assumed all oversize are equal
+    //return 2*oversize[0]+1;
     return getGPUClusterGhostCellBorderWidth( interpolation_order );
 }
 
@@ -1923,6 +1925,7 @@ int Params::getGPUInterpolationClusterCellVolume() const
 
 int Params::getGPUBinCount( int dimension_id ) const
 {
+
     const int cells_in_dimension = patch_size_[dimension_id - 1];
 
     const int kGPUBinCount = cells_in_dimension / getGPUClusterWidth();
@@ -1938,6 +1941,7 @@ int Params::getGPUBinCount() const
         // Unsupported dimension
         return -1;
     }
+
 
     const int kGPUBinCount = n_cell_per_patch / cells_in_cluster_volume;
 

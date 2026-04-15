@@ -96,7 +96,7 @@ else ifeq ($(findstring FCC, $(COMPILER_INFO)), FCC)
 else ifeq ($(findstring FCC, $(COMPILER_INFO)), FCCpx)
 	CXXFLAGS += -std=c++11
 else
-	CXXFLAGS += -std=c++14 #-Wall #not recognized by nvcc, make an exception
+	CXXFLAGS += -std=c++17 #-Wall #not recognized by nvcc, make an exception
 endif
 
 # HDF5 library
@@ -232,6 +232,8 @@ ifeq (,$(call parse_config,noopenmp))
 		OPENMP_FLAG ?= -Kopenmp -Kopenmp_simd
 	else ifeq ($(findstring FCCpx, $(COMPILER_INFO)), FCCpx)
 		OPENMP_FLAG ?= -Kopenmp -Kopenmp_simd
+	else ifeq ($(findstring icpx, $(COMPILER_INFO)), icpx)
+		OPENMP_FLAG ?= -qopenmp
 	else
 		OPENMP_FLAG ?= -fopenmp
 	endif
