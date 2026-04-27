@@ -31,7 +31,7 @@ Papers involving Smilei
 ^^^^^^^^^^^^^^^^^^^^^^^^
 
 Only papers published in peer-reviewed journals are listed (for the complete list of citing papers see `Google Scholar <https://scholar.google.com/scholar?hl=fr&as_sdt=2005&sciodt=0,5&cites=17416460455672944837&scipsc=&q=&scisbd=1>`_).
-As of April 2026, at least 305 papers have been published covering a broad range of topics:
+As of April 2026, at least 306 papers have been published covering a broad range of topics:
 
 * laser-plasma interaction (LPI), including inertial fusion (FCI)
 * ultra-high intensity (UHI) applications
@@ -50,6 +50,12 @@ Following is the distribution of these topics in the listed publications up to D
    There is now a utility to add new entries to this list.
    Use the python script doc/doi2publications.py to generate entries from a DOI number, and paste them here
    You can count the number of papers in the list with the vim command :%s/.. \[//gn.
+
+.. [Timmis2026]
+
+    R. J. L. Timmis, C. R. J. Fitzpatrick, J. P. Kennedy, H. M. Huddleston, E. Denis, A. James, C. Baird, D. Symes, D. McGonegle, E. Atonga, H. Martin, J. Rebenstock, J. Neely, J. Lee, J. Redfern, N. Bourgeois, O. Finlay, R. Ruskov, S. Astbury, S. Hawkes, Z. Zhang, M. Zepf, K. Krushelnick, E. Gumbrell, P. P. Rajeev, M. Yeung, B. Dromey, and P. Norreys,
+    `Efficiency-optimized relativistic plasma harmonics for extreme fields`,
+    `Nature (2026)  <https://doi.org/10.1038/s41586-026-10400-2>`_
 
 .. [Jirka2026]
 
