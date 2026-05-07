@@ -31,7 +31,7 @@ Papers involving Smilei
 ^^^^^^^^^^^^^^^^^^^^^^^^
 
 Only papers published in peer-reviewed journals are listed (for the complete list of citing papers see `Google Scholar <https://scholar.google.com/scholar?hl=fr&as_sdt=2005&sciodt=0,5&cites=17416460455672944837&scipsc=&q=&scisbd=1>`_).
-As of April 2026, at least 306 papers have been published covering a broad range of topics:
+As of May 2026, at least 314 papers have been published covering a broad range of topics:
 
 * laser-plasma interaction (LPI), including inertial fusion (FCI)
 * ultra-high intensity (UHI) applications
@@ -51,6 +51,36 @@ Following is the distribution of these topics in the listed publications up to D
    Use the python script doc/doi2publications.py to generate entries from a DOI number, and paste them here
    You can count the number of papers in the list with the vim command :%s/.. \[//gn.
 
+.. [Demidov2026]
+
+    I. Demidov, Y. Lyubarsky, and U. Keshet,
+    `Cavitation instability in unmagnetized relativistic pair shocks`,
+    `Physical Review D 113, 023006 (2026) <https://doi.org/10.1103/qqvy-v4x7>`_
+
+.. [Majorosia2026]
+
+    S. Majorosia, N. A. M. Hafz, and Z. Lécz,
+    `High-order exponential solver method for particle-in-cell simulations`,
+    `Computer Physics Communications 322, 110054 (2026) <https://doi.org/10.1016/j.cpc.2026.110054>`_
+       
+.. [Cai2026]
+
+    W. Cai, L. Zhang, X. Geng, Y. Hu, X. Zhang, and L. Ji ,
+    `Laser-driven x-ray radiation from nanoarray–gas hybrid plasma target`,
+    `Physics of Plasmas 33, 053101 (2026) <https://doi.org/10.1063/5.0316728>`_
+       
+.. [Xu2026b]
+
+    L. Xu, G. Liao, T. Xi, X. Lu, X. Zhang, J. Ruan, and Y. Li,
+    `Anomalous spectral redshift of intense terahertz pulses propagating in weakly ionized gases`,
+    `Physics of Plasmas 33, 053302 (2026) <https://doi.org/10.1063/5.0310252>`_
+       
+.. [Maslarova2026]
+
+    D. Maslarova, A. Hansson, M. Luo, V. Horný, J. Ferri, I. Pusztai, and T. Fülöp,
+    `Batch Bayesian optimization of attosecond betatron pulses from laser wakefield acceleration`,
+    `Communications Physics 9, 92 (2026) <https://doi.org/10.1038/s42005-026-02542-6>`_
+
 .. [Timmis2026]
 
     R. J. L. Timmis, C. R. J. Fitzpatrick, J. P. Kennedy, H. M. Huddleston, E. Denis, A. James, C. Baird, D. Symes, D. McGonegle, E. Atonga, H. Martin, J. Rebenstock, J. Neely, J. Lee, J. Redfern, N. Bourgeois, O. Finlay, R. Ruskov, S. Astbury, S. Hawkes, Z. Zhang, M. Zepf, K. Krushelnick, E. Gumbrell, P. P. Rajeev, M. Yeung, B. Dromey, and P. Norreys,
@@ -63,7 +93,7 @@ Following is the distribution of these topics in the listed publications up to D
     `QED cascade in multiple radially polarized laser pulse collision`,
     `Plasma Physics and Controlled Fusion (2026) <https://doi.org/10.1088/1361-6587/ae60a3>`_
 
-.. [Xu2026]
+.. [Xu2026a]
 
     L. Xu, G. Liao, X. Zhang, J. Ruan, T. Xi, X. Lu, and Y. Li,
     `Anomalous collisionally induced transparency`,
@@ -146,6 +176,24 @@ Following is the distribution of these topics in the listed publications up to D
     M. Andronic, M. Parvu and V. Horný,
     `Optimising secondary particles and radiation sources from a highly efficient laser wakefield accelerator`,
     `Plasma Physics and Controlled Fusion 68, 1 (2026) <https://doi.org/10.1088/1361-6587/ae3342>`_
+
+.. [Bukharskii2025c]
+
+    N. D. Bukharskii and P. A. Korneev,
+    `Efficient Guiding of Laser-Driven Proton Beam with Azimuthal Magnetic Fields Induced by Relativistic Discharge Pulse in Micro-Wire`,
+    `Plasma Physics Reports 51, 941–952  (2025) <https://doi.org/10.1134/S1063780X2560330X>`_
+
+.. [Bukharskii2025b]
+
+    N. D. Bukharskii and P. A. Korneev,
+    `Conversion of Intense Laser Pulses to Electromagnetic Fields of Terahertz and Sub-Terahertz Ranges Using Extended Targets`,
+    `Radiophysics and Quantum Electronics 68, 218–230 (2025) <https://doi.org/10.1007/s11141-026-10453-3>`_
+
+.. [Dmitriev2025]
+
+    E. O. Dmitriev and P. A. Korneev,
+    `Transfer of Angular Orbital Momentum of a Structured Laser Pulse to an Ensemble of Charged Particles`,
+    `Radiophysics and Quantum Electronics 67, 799–813 (2025) <https://doi.org/10.1007/s11141-025-10419-x>`_
 
 .. [Spadova2025]
 
@@ -477,7 +525,7 @@ Following is the distribution of these topics in the listed publications up to D
     `Generating high-current quasi-monoenergetic MeV ions via laser-driven TNSA-based dechirp`,
     `Physics of Plasmas 32, 033104 (2025) <https://doi.org/10.1063/5.0241345>`_
 
-.. [Bukharskii2025]
+.. [Bukharskii2025a]
 
     N. Bukharskii and Ph. Korneev,
     `Formation of propagating current pulses on extended surfaces under grazing irradiation with relativistically intense ultrashort laser pulses`,
