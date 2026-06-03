@@ -31,7 +31,7 @@ Papers involving Smilei
 ^^^^^^^^^^^^^^^^^^^^^^^^
 
 Only papers published in peer-reviewed journals are listed (for the complete list of citing papers see `Google Scholar <https://scholar.google.com/scholar?hl=fr&as_sdt=2005&sciodt=0,5&cites=17416460455672944837&scipsc=&q=&scisbd=1>`_).
-As of May 2026, at least 317 papers have been published covering a broad range of topics:
+As of June 2026, at least 318 papers have been published covering a broad range of topics:
 
 * laser-plasma interaction (LPI), including inertial fusion (FCI)
 * ultra-high intensity (UHI) applications
@@ -51,9 +51,15 @@ Following is the distribution of these topics in the listed publications up to D
    Use the python script doc/doi2publications.py to generate entries from a DOI number, and paste them here
    You can count the number of papers in the list with the vim command :%s/.. \[//gn.
 
+.. [Su2026]
+
+    W.‑Q. Su, C.‑W. Ma, X.‑G. Cao, G.‑Q. Zhang, Y.‑T. Wang,
+    `GeV‑level γ‑ray and positron beams produced by collisions of multi‑PW laser on high‑energy electron beam`,
+    `Nuclear Science and Techniques 37, 157 (2026) <https://doi.org/10.1007/s41365-026-01994-3>`_
+       
 .. [Kane2026]
 
-    G. Kane, P. Drobniak, A. Beck, S. Kazamias, V. Kubytskyi, M. Lenivenko, B. Lucas, F. Massimo, J. Serhal, A. Specka, and K Cassou
+    G. Kane, P. Drobniak, A. Beck, S. Kazamias, V. Kubytskyi, M. Lenivenko, B. Lucas, F. Massimo, J. Serhal, A. Specka, and K. Cassou
     `Surrogate models study for laser-plasma accelerator electron source design through numerical optimisation`,
     `Machine Learning: Science and Technology 7, 3, 030502 (2026) <https://doi.org/10.1088/2632-2153/ae6603>`_
 
