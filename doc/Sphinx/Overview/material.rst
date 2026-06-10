@@ -31,7 +31,7 @@ Papers involving Smilei
 ^^^^^^^^^^^^^^^^^^^^^^^^
 
 Only papers published in peer-reviewed journals are listed (for the complete list of citing papers see `Google Scholar <https://scholar.google.com/scholar?hl=fr&as_sdt=2005&sciodt=0,5&cites=17416460455672944837&scipsc=&q=&scisbd=1>`_).
-As of June 2026, at least 319 papers have been published covering a broad range of topics:
+As of June 2026, at least 321 papers have been published covering a broad range of topics:
 
 * laser-plasma interaction (LPI), including inertial fusion (FCI)
 * ultra-high intensity (UHI) applications
@@ -51,9 +51,21 @@ Following is the distribution of these topics in the listed publications up to D
    Use the python script doc/doi2publications.py to generate entries from a DOI number, and paste them here
    You can count the number of papers in the list with the vim command :%s/.. \[//gn.
 
+.. [Laishram2026]
+
+    M. Laishram, S. Basnet, and Y. D. Yoon,
+    `Kineclinic magnetogenesis in relativistic collisionless plasmas`,
+    `Physical Review Research 8, 023210 (2026) <https://doi.org/10.1103/m1yq-q8xw>`_
+
+.. [Hong2026]
+
+    W. Hong, P. He, T.-J. Zhang, S.-Y. Li, and P. Wang,
+    `High-sensitivity Methodologies to Detect Radio-band Gravitational Waves`,
+    `The Astrophysical Journal Supplement Series 284, 51 (2026) <https://doi.org/10.3847/1538-4365/ae593d>`_
+
 .. [Su2026]
 
-    W.‑Q. Su, C.‑W. Ma, X.‑G. Cao, G.‑Q. Zhang, Y.‑T. Wang,
+    W.‑Q. Su, C.‑W. Ma, X.‑G. Cao, G.‑Q. Zhang, and Y.‑T. Wang,
     `GeV‑level γ‑ray and positron beams produced by collisions of multi‑PW laser on high‑energy electron beam`,
     `Nuclear Science and Techniques 37, 157 (2026) <https://doi.org/10.1007/s41365-026-01994-3>`_
        
