@@ -31,7 +31,7 @@ Papers involving Smilei
 ^^^^^^^^^^^^^^^^^^^^^^^^
 
 Only papers published in peer-reviewed journals are listed (for the complete list of citing papers see `Google Scholar <https://scholar.google.com/scholar?hl=fr&as_sdt=2005&sciodt=0,5&cites=17416460455672944837&scipsc=&q=&scisbd=1>`_).
-As of June 2026, at least 321 papers have been published covering a broad range of topics:
+As of June 2026, at least 324 papers have been published covering a broad range of topics:
 
 * laser-plasma interaction (LPI), including inertial fusion (FCI)
 * ultra-high intensity (UHI) applications
@@ -50,6 +50,24 @@ Following is the distribution of these topics in the listed publications up to D
    There is now a utility to add new entries to this list.
    Use the python script doc/doi2publications.py to generate entries from a DOI number, and paste them here
    You can count the number of papers in the list with the vim command :%s/.. \[//gn.
+
+.. [Filippov2026]
+
+    E. Filippov, M. Ehret, I. M. Vladisavlevici, J. L. Henares, J. A. Pérez-Hernández, C. Salgado-López, J. I. Apiñaniz, E. García-García, R. Hernandez-Martin1, D. De Luis1, P. Puyuelo-Valdes, L. Volpe, and G. Gatti,
+    `Spectral and spatial ion beam parameter optimization at petawatt laser facilities`,
+    `High Power Laser Science and Engineering 14, e41 (2026) <http://dx.doi.org/10.1017/hpl.2026.10136>`_
+
+.. [Shrivastav2026]
+
+    V. Shrivastav, M. K. Chettri, H. D. Singh, B. Singha, and R. Mukherjee,
+    `Suppression of two-stream and Weibel instabilities in ultra-relativistic electron–positron plasma`,
+    `Journal of Subatomic Particles and Cosmology 6, 100421 (2026) <https://doi.org/10.1016/j.jspc.2026.100421>`_
+
+.. [Geng2026]
+
+    X. S. Geng, M. A. Serebryakov, E. N. Nerush, A. S. Samsonov, I. Y. Kostyukov, and L. L. Ji,
+    `Self-seeded single-laser quantum electrodynamics cascades with a curved plasma mirror`,
+    `Matter and Radiation at Extremes 11, 057202 (2026) <https://doi.org/10.1063/5.0296339>`_
 
 .. [Laishram2026]
 
@@ -388,9 +406,9 @@ Following is the distribution of these topics in the listed publications up to D
 
 .. [Tosca2025]
 
-    M. Tosca, D. Batani, L. Giuffrida, P. Nicolai, C. Caizergues, D. Margarone, D. Raffestin, E. Filippov, S. Pikuz, K. L. Batani, Q. Cai, S. Mateti, Y. Chen, K. Yamanoi and A. Morace,
+    M. Tosca, D. Batani, L. Giuffrida, P. Nicolai, C. Caizergues, D. Margarone, D. Raffestin, E. Filippov, S. Pikuz, K. L. Batani, Q. Cai, S. Mateti, Y. Chen, K. Yamanoi, and A. Morace,
     `Hydrogen boron fusion in confined geometries`,
-    `High Power Laser Science and Engineering (2025) <https://doi.org/10.1017/hpl.2025.10055>`_
+    `High Power Laser Science and Engineering 13, e72(2025) <https://doi.org/10.1017/hpl.2025.10055>`_
 
 .. [Bouchard2025]
 
@@ -618,7 +636,7 @@ Following is the distribution of these topics in the listed publications up to D
 
     K. L. Batani, M. R. D. Rodrigues, A. Bonasera, M. Cipriani, F. Consoli, F. Filippi, M. Scisciò, L. Giuffrida, V. Kantarelou, S. Stancek, R. Lera, J.A. Pérez-Hernández, L. Volpe, E. TurcuX, M. Passoni, D. Vavassori, D. Dellasega, A. Maffini, M. Huault, H. Larreur, L. Sayo, T. Carriere, P. Nicolai, D. Raffestin, D. Singappuli and D. Batani, 
     `Generation of radioisotopes for medical applications using high-repetition, high-intensity lasers`,
-    `High Power Laser Science and Engineering (2025)  <https://doi.org/10.1017/hpl.2024.92>`_
+    `High Power Laser Science and Engineering 13, e11 (2025)  <https://doi.org/10.1017/hpl.2024.92>`_
 
 .. [Vladisavlevici2025]
 
@@ -920,7 +938,7 @@ Following is the distribution of these topics in the listed publications up to D
 
     M. Ehret, J. Cikhardt, P. Bradford, I.-M. Vladisavlevici, T. Burian, D. de Luis, J. L. Henares, R. H. Martín, J. I. Apinaniz, R. Lera, J. A. Pérez-Hernández, J. J. Santos, and G. Gatti, 
     `High-repetition-rate source of nanosecond duration kA-current pulses driven by relativistic laser pulses`,
-    `High Power Laser Science and Engineering (2024) <https://doi.org/10.1017/hpl.2024.14>`_
+    `High Power Laser Science and Engineering 12, e33 (2024) <https://doi.org/10.1017/hpl.2024.14>`_
        
 .. [Cai2024]
 
@@ -992,7 +1010,7 @@ Following is the distribution of these topics in the listed publications up to D
 
     S. Bhadoria, M. Marklund and C. H. Keitel,
     `Energy enhancement of laser-driven ions by radiation reaction and Breit-Wheeler pair production in the ultra-relativistic transparency regime`,
-    `High Power Laser Science and Engineering (2023) <https://www.cambridge.org/core/journals/high-power-laser-science-and-engineering/article/energy-enhancement-of-laserdriven-ions-by-radiation-reaction-and-breitwheeler-pair-production-in-the-ultrarelativistic-transparency-regime/EE3DB62B65E6AABFD1801875C20C2DFD>`_
+    `High Power Laser Science and Engineering 12, e7 (2023) <https://www.cambridge.org/core/journals/high-power-laser-science-and-engineering/article/energy-enhancement-of-laserdriven-ions-by-radiation-reaction-and-breitwheeler-pair-production-in-the-ultrarelativistic-transparency-regime/EE3DB62B65E6AABFD1801875C20C2DFD>`_
 
 .. [Diab2023]
 
@@ -1034,7 +1052,7 @@ Following is the distribution of these topics in the listed publications up to D
 
     J. Cai, Y. Shou, Y. Geng, L. Han, X. Xu, S. Wen, B. Shen, J. Yu and X. Yan
     `Extremely powerful and frequency-tunable terahertz pulses from a table-top laser-plasma wiggler`,
-    `High Power Laser Science and Engineering (2023) <https://www.cambridge.org/core/journals/high-power-laser-science-and-engineering/article/extremely-powerful-and-frequencytunable-terahertz-pulses-from-a-tabletop-laserplasma-wiggler/4E93CDD2F494C44A799266AB3E62277F>`_
+    `High Power Laser Science and Engineering 11, e90 (2023) <https://www.cambridge.org/core/journals/high-power-laser-science-and-engineering/article/extremely-powerful-and-frequencytunable-terahertz-pulses-from-a-tabletop-laserplasma-wiggler/4E93CDD2F494C44A799266AB3E62277F>`_
        
 .. [Jirka2023]
 
@@ -1148,7 +1166,7 @@ Following is the distribution of these topics in the listed publications up to D
 
    T. Yang, Z. Guo, Y. Yan, M. Wu, Y. Xia, Q. He, H. Cheng, Y. Li, Y. Fang, Y. Zhao, X. Yan and C. Lin,
    `Measurements of Plasma Density Profile Evolutions with Channel-guided Laser`,
-   `High Power Laser Science and Engineering pp. 1-15 (2023) <https://doi.org/10.1017/hpl.2023.50>`_
+   `High Power Laser Science and Engineering 11, e85 (2023) <https://doi.org/10.1017/hpl.2023.50>`_
 
 .. [Yao2023]
 
