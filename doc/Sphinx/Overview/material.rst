@@ -31,7 +31,7 @@ Papers involving Smilei
 ^^^^^^^^^^^^^^^^^^^^^^^^
 
 Only papers published in peer-reviewed journals are listed (for the complete list of citing papers see `Google Scholar <https://scholar.google.com/scholar?hl=fr&as_sdt=2005&sciodt=0,5&cites=17416460455672944837&scipsc=&q=&scisbd=1>`_).
-As of June 2026, at least 326 papers have been published covering a broad range of topics:
+As of July 2026, at least 328 papers have been published covering a broad range of topics:
 
 * laser-plasma interaction (LPI), including inertial fusion (FCI)
 * ultra-high intensity (UHI) applications
@@ -50,6 +50,18 @@ Following is the distribution of these topics in the listed publications up to D
    There is now a utility to add new entries to this list.
    Use the python script doc/doi2publications.py to generate entries from a DOI number, and paste them here
    You can count the number of papers in the list with the vim command :%s/.. \[//gn.
+
+.. [Ivanov2026]
+
+    K. A. Ivanov, S. A. Shulyapov, D. A. Gorlova, I. P. Tsygvintsev, I. N. Tsymbalov, A. Yu. Zavorotny, R. V. Volkov, and A. B. Savel’ev,
+    `Terawatt-laser-driven electron bunch with energies up to 25 MeV using robust fast self-replenishing liquid jet target`,
+    `Physical Review Accelerators and Beams 29, 061301 (2026) <https://doi.org/10.1103/PhysRevAccelBeams.27.063401>`_
+       
+.. [Starodubtseva2026]
+
+    E. M. Starodubtseva, I. N. Tsymbalov, D. A. Gorlova, K. A. Ivanov, R. V. Volkov, and A. B. Savel'ev,
+    `Measurement of the laser pulse phase velocity in plasma channel for DLA optimization`,
+    `Applied Physics Letters 128, 251102 (2026) <https://doi.org/10.1063/5.0329373>`_
 
 .. [Ly2026]
 
