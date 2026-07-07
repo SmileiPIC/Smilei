@@ -31,7 +31,7 @@ Papers involving Smilei
 ^^^^^^^^^^^^^^^^^^^^^^^^
 
 Only papers published in peer-reviewed journals are listed (for the complete list of citing papers see `Google Scholar <https://scholar.google.com/scholar?hl=fr&as_sdt=2005&sciodt=0,5&cites=17416460455672944837&scipsc=&q=&scisbd=1>`_).
-As of July 2026, at least 329 papers have been published covering a broad range of topics:
+As of July 2026, at least 330 papers have been published covering a broad range of topics:
 
 * laser-plasma interaction (LPI), including inertial fusion (FCI)
 * ultra-high intensity (UHI) applications
@@ -50,6 +50,12 @@ Following is the distribution of these topics in the listed publications up to D
    There is now a utility to add new entries to this list.
    Use the python script doc/doi2publications.py to generate entries from a DOI number, and paste them here
    You can count the number of papers in the list with the vim command :%s/.. \[//gn.
+
+.. [Yang2026b]
+
+    Z. Yang, F. Sun, G. Fan, J. Zheng, H. Li, M. F. Ciappina, and Q. Liu,
+    `Visualization and Control of Quasi‐Monoenergetic Proton Shock Waves in a Single Nanoplasma`,
+    `Nanophotonics 15:e70198 (2026) <https://doi.org/10.1002/nap2.70198>`_
 
 .. [Huault2026]
 
@@ -243,7 +249,7 @@ Following is the distribution of these topics in the listed publications up to D
     `Simulation of Energy Transfer From Magnetosonic Waves to High-Frequency EMIC Waves via Low-Energy Protons`,
     `Journal of Geophysical Research: Space Physics, 131, e2025JA034614 (2026) <https://doi.org/10.1029/2025JA034614>`_
 
-.. [Yang2026]
+.. [Yang2026a]
 
     Y. Yang, S. Lu, Q. Lu, A. Guo and W. Li,
     `Electron Energization in the Evolution of the Kelvin–Helmholtz Instability`,
