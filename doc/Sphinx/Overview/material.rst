@@ -31,7 +31,7 @@ Papers involving Smilei
 ^^^^^^^^^^^^^^^^^^^^^^^^
 
 Only papers published in peer-reviewed journals are listed (for the complete list of citing papers see `Google Scholar <https://scholar.google.com/scholar?hl=fr&as_sdt=2005&sciodt=0,5&cites=17416460455672944837&scipsc=&q=&scisbd=1>`_).
-As of July 2026, at least 332 papers have been published covering a broad range of topics:
+As of July 2026, at least 334 papers have been published covering a broad range of topics:
 
 * laser-plasma interaction (LPI), including inertial fusion (FCI)
 * ultra-high intensity (UHI) applications
@@ -51,12 +51,24 @@ Following is the distribution of these topics in the listed publications up to D
    Use the python script doc/doi2publications.py to generate entries from a DOI number, and paste them here
    You can count the number of papers in the list with the vim command :%s/.. \[//gn.
 
+.. [Batani2026]
+
+    D. Batani, A. Milani, G. Malka, D. Mancelli, H. Larreur, D. Molloy, K. Batani, Bing Liu, Dong Ao, Wei Kang, S. Pikuz, A. Martynenko, A. Aliverdiev, T. Pikuz, N. Borisenko, G. Giuntelli, Y. Fukuda, T. Hayakawa, A. Yogo, Z. Lan, Y. Arikawa, and A. Morace,
+    `Experimental Investigation of laser driven proton bunching with plastic foil targets`,
+    `High Power Laser Science and Engineering (2026) <https://doi.org/10.1017/hpl.2026.10184>`_
+
+.. [Kang2026]
+
+    H. L. Kang, Y. D. Yoon, M.-H. Cho, and G. S. Yun,
+    `Firewall effect on electron acceleration by R-waves and parallel electric fields`,
+    `High Power Laser Science and Engineering 92, e101 (2026) <https://doi.org/10.1017/S0022377826101998>`_
+
 .. [Ngirmang2026]
 
     G. K. Ngirmang, H. T. B. Do, G. Liu, M. Bosman, and L. Wu,
     `Particle-in-cell simulations of quantum plasmas`,
     `Computer Physics Communications 327, 110305 (2026) <https://doi.org/10.1016/j.cpc.2026.110305>`_
-       
+
 .. [Lipkova2026]
 
     E. Lipkova, J. W. Wang, D. V. Dylov, and S. G. Rykovanov,
