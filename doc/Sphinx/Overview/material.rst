@@ -53,7 +53,7 @@ Following is the distribution of these topics in the listed publications up to D
 
 .. [Batani2026]
 
-    D. Batani, A. Milani, G. Malka, D. Mancelli, H. Larreur, D. Molloy, K. Batani, Bing Liu, Dong Ao, Wei Kang, S. Pikuz, A. Martynenko, A. Aliverdiev, T. Pikuz, N. Borisenko, G. Giuntelli, Y. Fukuda, T. Hayakawa, A. Yogo, Z. Lan, Y. Arikawa, and A. Morace,
+    D. Batani, A. Milani, G. Malka, D. Mancelli, H. Larreur, D. Molloy, K. Batani, B. Liu, D. Ao, W. Kang, S. Pikuz, A. Martynenko, A. Aliverdiev, T. Pikuz, N. Borisenko, G. Giuntelli, Y. Fukuda, T. Hayakawa, A. Yogo, Z. Lan, Y. Arikawa, and A. Morace,
     `Experimental Investigation of laser driven proton bunching with plastic foil targets`,
     `High Power Laser Science and Engineering (2026) <https://doi.org/10.1017/hpl.2026.10184>`_
 
