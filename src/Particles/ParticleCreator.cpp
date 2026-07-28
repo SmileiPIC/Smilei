@@ -908,8 +908,8 @@ void ParticleCreator::createMomentum( std::string momentum_initialization,
     // Particles
     // -------------------------------------------------------------------------
     if( species->mass_ > 0 ) {
-
         // Cold distribution
+        // --------------------------------------------------------
         if( momentum_initialization == "cold" ) {
 
             for( unsigned int p=iPart; p<iPart+nPart; p++ ) {
@@ -919,6 +919,7 @@ void ParticleCreator::createMomentum( std::string momentum_initialization,
             }
 
             // Maxwell-Juttner distribution
+            // --------------------------------------------------------
         } else if( momentum_initialization == "maxwell-juettner" ) {
 
             // Sample the energies in the MJ distribution
@@ -945,6 +946,7 @@ void ParticleCreator::createMomentum( std::string momentum_initialization,
             }
 
             // Rectangular distribution
+            // --------------------------------------------------------
         } else if( momentum_initialization == "rectangular" ) {
 
             double t0 = sqrt( temp[0]/species->mass_ ), t1 = sqrt( temp[1]/species->mass_ ), t2 = sqrt( temp[2]/species->mass_ );
@@ -955,7 +957,8 @@ void ParticleCreator::createMomentum( std::string momentum_initialization,
             }
 
             // Non-relativistic, isotropic, kappa-distribution
-        } else if( momentum_initialization == "kappa" ) {
+            // --------------------------------------------------------
+        } else if( momentum_initialization == "kappa-nr" ) {
 
             // temp[0]/mass_ is T_s/(m_s c^2) = (v_Ts/c)^2, and <E> = (3/2) T_s exactly, as for a Maxwellian of the same temperature.
             const double kappa = species->kappa_;

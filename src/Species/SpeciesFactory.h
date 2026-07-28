@@ -971,10 +971,9 @@ public:
                 //               - returns an ERROR if more than 10% of the energy is lost,
                 //               - returns a WARNING if more than 0.1% (but less than 10%) of the energy is lost.
                 double fN, fE;
-                fN=0.99; fE=0.01;
-                // ParticleCreator::kappaLostFractions( this_species->kappa_,
-                //                                     T0/this_species->mass_,
-                //                                     this_species->kappa_gamma_max_, fN, fE );
+                ParticleCreator::kappaLostFractions( this_species->kappa_,
+                                                    T0/this_species->mass_,
+                                                    this_species->kappa_gamma_max_, fN, fE );
                 MESSAGE( 1, "Species '" << species_name << "': kappa=" << this_species->kappa_
                         << ", tail truncated at gamma=" << this_species->kappa_gamma_max_ << " -> "
                         << fN << " of the particles and " << fE
