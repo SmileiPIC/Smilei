@@ -64,9 +64,15 @@ public:
     //! position initialization type, possible values: "regular" or "random"
     std::string position_initialization_;
 
-    //! momentum initialization type, possible values: "cold" or "maxwell-juettner"
+    //! momentum initialization type, possible values: "cold" or "maxwell-juettner" or "kappa-nr"
     std::string momentum_initialization_;
 
+    //! Spectral index of the kappa distribution (momentum_initialization = "kappa-nr")
+    double kappa_;
+
+    //! Truncation for the power-law tail of the kappa distribution (max Lorentz factor to prevent particles going faster than c)
+    double kappa_gamma_max_;
+    
     //! coefficient on the maximum number of particles for the species
     double c_part_max_;
 
