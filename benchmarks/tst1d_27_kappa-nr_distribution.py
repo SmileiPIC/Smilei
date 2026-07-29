@@ -16,17 +16,14 @@ def smilei_sci(x):
 
 SKIP = {(2.0, 1.e-2)} ### this case is discarded because fE~0.16 induces an ERROR
 
+count=0
 for kappa in [2.0, 4.0, 8.0]:
     for T in [1.e-4, 1.e-3, 1.e-2]:
         if (kappa, T) in SKIP:
             continue
         for v0 in [0., 0.1, 0.9]:
 
-            species_name = (
-                f"eon_kappa-{kappa:.1f}"
-                f"_T-{smilei_sci(T)}"
-                f"_v0-{v0:g}"
-            )
+            species_name = f"electron{count:02d}"
 
             Species(
                 name=species_name,
@@ -49,5 +46,7 @@ for kappa in [2.0, 4.0, 8.0]:
                 every = 100,
                 axes = [["ekin", 0, 1.1/math.sqrt(1.-v0**2) + 6*T, 1000]],
             )
+
+            count+=1
 
  
