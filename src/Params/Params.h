@@ -153,6 +153,8 @@ public:
     double envelope_polarization_phi = 0.; // used only for envelope ionization; in radians, angle with the xy plane
     // define the solver for the envelope equation
     std::string envelope_solver;
+    // define the initialization method for the laser envelope 
+    std::string box_side;
     
     //Poisson solver
     //! Do we solve poisson
@@ -170,8 +172,6 @@ public:
     //! Maxium relativistic poisson error tolerated
     double relativistic_poisson_max_error;
 
-    //! Do we need to exchange full B (default=0 <=> only 2 components are exchanged by dimension)
-    bool full_B_exchange;
     //! Do we need to exchange full A,Phi,Chi (default=0 <=> only 2 components are exchanged by dimension)
     bool full_Envelope_exchange;
     
@@ -189,8 +189,6 @@ public:
     //! Fridman filtering parameter [real between 0 and 1]
     double Friedman_theta;
 
-    // mark if OpenMP tasks are used or not
-    bool omptasks;
     //! Clusters width
     //unsigned int cluster_width_;
     int cluster_width_;
@@ -386,7 +384,7 @@ public:
     //!
     bool isGPUParticleBinningAvailable() const;
 
-#if defined( SMILEI_ACCELERATOR_GPU_OMP ) || defined( SMILEI_OPENACC_MODE )
+#if defined( SMILEI_ACCELERATOR_GPU_OMP ) || defined( SMILEI_ACCELERATOR_GPU_OACC )
 
     //! Given dimension_id in [0, 3), return for dimension_id == :
     //! 1: the 1D value (not implemented)
@@ -407,7 +405,7 @@ public:
     //#if defined( SMILEI_ACCELERATOR_GPU_OMP )
         switch( dimension_id ) {
             case 1:
-                return -1;
+                return 4; // check for optimal value
             case 2:
                 return 4;
             case 3:
@@ -448,7 +446,7 @@ public:
     getGPUClusterGhostCellBorderWidth( int interpolation_order )
     {
     //#if defined( SMILEI_ACCELERATOR_GPU_OMP )
-        constexpr int kGPUClusterGhostCellCount[3]{ -1,
+        constexpr int kGPUClusterGhostCellCount[5]{ -1,
                                                     // Order 2 ghost cells on each "sides" of the dimension
                                                     2 * 2 +
                                                         // The std::round in the interpolator's coeffs function used to
@@ -461,6 +459,8 @@ public:
                                                         // NOTE: Instead we add a row and column in the cached field
                                                         // value.
                                                         1,
+                                                    -1,
+                                                    2 * 4 + 1,
                                                     -1 };
         return kGPUClusterGhostCellCount[interpolation_order - 1];
     //#else

@@ -3,8 +3,7 @@
 #ifndef Projector2D2OrderGPUKernelCUDAHIP_H
 #define Projector2D2OrderGPUKernelCUDAHIP_H
 
-
-#if defined( SMILEI_ACCELERATOR_MODE )
+#if defined( SMILEI_ACCELERATOR_GPU )
 
 #if defined( __HIP__ )
     #include <hip/hip_runtime.h>
@@ -20,8 +19,7 @@
 
 namespace cudahip2d {
 //static
-void
-    currentDepositionKernel2D( double *__restrict__ host_Jx,
+void currentDepositionKernel2D( double *__restrict__ host_Jx,
                                double *__restrict__ host_Jy,
                                double *__restrict__ host_Jz,
                                int Jx_size,
@@ -46,11 +44,12 @@ void
                                int    i_domain_begin,
                                int    j_domain_begin,
                                int    nprimy,
-                               int    not_spectral );
+                               int    not_spectral_,
+                               unsigned int oversize_,
+                               bool cell_sorting );
 
 //static 
-inline void
-    currentAndDensityDepositionKernel(
+void currentAndDensityDepositionKernel2D(
                                 double *__restrict__ host_Jx,
                                 double *__restrict__ host_Jy,
                                 double *__restrict__ host_Jz,
@@ -78,7 +77,9 @@ inline void
                                 int    i_domain_begin,
                                 int    j_domain_begin,
                                 int    nprimy,
-                                int    not_spectral );
+                                int    not_spectral_,
+                                unsigned int oversize_,
+                                bool cell_sorting );
 
 } // namespace cudahip2d
 

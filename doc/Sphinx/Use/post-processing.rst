@@ -242,8 +242,12 @@ Open a Probe diagnostic
   * ``field``: name of the field (``"Bx"``, ``"By"``, ``"Bz"``, ``"Ex"``, ``"Ey"``, ``"Ez"``, ``"Jx"``, ``"Jy"``, ``"Jz"`` or ``"Rho"``).
      | If not given, a list of available fields is printed.
      | The string can also be an operation between several fields, such as ``"Jx+Jy"``.
-  * ``subset`` and ``average`` are very similar to those of :py:meth:`Field`, but they can only have the axes: ``"axis1"``, ``"axis2"`` and ``"axis3"``.
-    For instance, ``average={"axis1":"all"}``. Note that the axes are not necessarily :math:`x`, :math:`y` or :math:`z` because the probe mesh is arbitrary.
+  * ``subset`` and ``average`` are very similar to those of 
+    :py:meth:`Field`, but they can only have the axes: ``"axis1"``, ``"axis2"`` and ``"axis3"``.
+    For instance, ``average={"axis1":"all"}``. Note that the axes are not necessarily
+    equal to :math:`x`, :math:`y` or :math:`z` because the probe mesh is arbitrary.
+    
+    | **WARNING:** UNLIKE :py:meth:`Field`, THE LOCATIONS ARE RELATIVE TO THE PROBE'S :py:data:`origin`, NOT TO THE OVERALL ORIGIN.
   * See also :ref:`otherkwargs`
 
 **Example**::
@@ -293,19 +297,9 @@ Open a ParticleBinning diagnostic
   S = happi.Open("path/to/my/results")
   Diag = S.ParticleBinning(1)
 
-
 **Units of the results:**
 
-  The raw quantity stored in the output file has the units of the :py:data:`deposited_quantity`.
-  Generally, this is a sum of :ref:`macro-particle weights<Weights>`. As those weights
-  are not in units of density (but of density multiplied by hypervolume), a correction
-  is applied in *happi*: it divides the data by an hypervolume. More precisely,
-  for each direction ``x``, ``y`` or ``z``, if this direction is not included in one of 
-  the diagnostic's axes, *happi* divides by the length of the box in that direction.
-  
-  In addition, in order to make the units relative to the bin size, *happi* divides the data
-  in each bin by the bin size.
-
+  :doc:`Details on the units from this diagnostic's output<binning_units>`.
 
 ----
 
@@ -329,7 +323,7 @@ Open a Screen diagnostic
 Open a RadiationSpectrum diagnostic
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-.. py:method:: ParticleBinning(diagNumber=None, timesteps=None, subset=None, average=None, units=[""], data_log=False, data_transform=None, **kwargs)
+.. py:method:: RadiationSpectrum(diagNumber=None, timesteps=None, subset=None, average=None, units=[""], data_log=False, data_transform=None, **kwargs)
 
   * ``timesteps`` (or ``timestep_indices``), ``units``, ``data_log``, ``data_transform``, ``export_dir``: same as before.
   * ``diagNumber``, ``subset`` and ``average``: identical to that of ParticleBinning diagnostics.
@@ -643,10 +637,12 @@ Obtain the data
 
   * ``axis``: the name of the requested axis.
 
-    * For ``Field``: this is ``"x"``, ``"y"`` or ``"z"``
-    * For ``Probe``: this is ``"axis1"``, ``"axis2"`` or ``"axis3"``
+    * For ``Field``: this is ``"x"``, ``"y"`` or ``"z"``.
+    * For ``Probe``: this is ``"axis1"``, ``"axis2"`` or ``"axis3"``.
     * For ``ParticleBinning`` and ``Screen``: this is the ``type`` of the :py:data:`axes`
-      defined in the namelist
+      defined in the namelist. In case of a user defined axis, the name is ``"user_function"``
+      followed by the number of the function (starting from 0 for the first one).
+      The names of the axes can be checked by printing the diagnostic. 
 
   * ``timestep``: The timestep at which the axis is obtained. Only matters in
     ``ParticleBinning``, ``Screen`` and ``RadiationSpectrum`` when ``auto`` axis
@@ -678,8 +674,10 @@ Obtain the data
       mean_px = sum_px / npart
 
 .. py:method:: Field.getXmoved( timestep )
+.. py:method:: Probe.getXmoved( timestep )
+.. py:method:: TrackParticles.getXmoved( timestep )
 
-  Specific to Field diagnostics, this method returns the displacement of the moving
+  This method returns the displacement of the moving
   window at the required ``timestep``.
 
 ----

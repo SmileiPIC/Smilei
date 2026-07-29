@@ -174,6 +174,11 @@ void SimWindow::shift( VectorPatch &vecPatches, SmileiMPI *smpi, Params &params,
                         for (int irk = 0; irk < mypatch->MPI_neighbor_[0][0]; irk++) Href_receiver += smpi->patch_count[irk];
                         // The tag is the patch number in the receiver vector of patches 
                         // in order to avoid too large tags not supported by some MPI versions.
+#if defined ( SMILEI_ACCELERATOR_GPU )
+                        for( unsigned int ispec = 0; ispec < mypatch->vecSpecies.size(); ispec++ ) {
+                            mypatch->vecSpecies[ispec]->copyParticlesFromDeviceToHost();
+                        }
+#endif
                         smpi->isend( vecPatches_old[ipatch], vecPatches_old[ipatch]->MPI_neighbor_[0][0], ( vecPatches_old[ipatch]->neighbor_[0][0] - Href_receiver ) * nmessage, params, false );
                     }
                 }
@@ -226,6 +231,9 @@ void SimWindow::shift( VectorPatch &vecPatches, SmileiMPI *smpi, Params &params,
                 mypatch->finalizeMPIenvironment( params );
                 //Position new patch
                 vecPatches.patches_[patch_to_be_created[thread][j]] = mypatch ;
+#if defined ( SMILEI_ACCELERATOR_GPU )
+                mypatch->allocateFieldsOnDevice();
+#endif
                 //Receive Patch if necessary
                 if( mypatch->MPI_neighbor_[0][1] != MPI_PROC_NULL ) {
                     if ( mypatch->Pcoordinates[0]!=params.number_of_patches[0]-1 ) {
@@ -250,6 +258,7 @@ void SimWindow::shift( VectorPatch &vecPatches, SmileiMPI *smpi, Params &params,
                             }
                         }
                         mypatch->EMfields->envelope->EnvBoundCond = EnvelopeBC_Factory::create( params, mypatch );
+                        mypatch->EMfields->envelope->keep_injecting_laser_envelope = false;
                     }
 
                     mypatch->EMfields->laserDisabled();
@@ -311,6 +320,7 @@ void SimWindow::shift( VectorPatch &vecPatches, SmileiMPI *smpi, Params &params,
                             }
                         }
                         mypatch->EMfields->envelope->EnvBoundCond = EnvelopeBC_Factory::create( params, mypatch );
+                        mypatch->EMfields->envelope->keep_injecting_laser_envelope = false;
                     }
 
                     mypatch->EMfields->laserDisabled();
@@ -330,6 +340,7 @@ void SimWindow::shift( VectorPatch &vecPatches, SmileiMPI *smpi, Params &params,
                             }
                         }
                         mypatch->EMfields->envelope->EnvBoundCond = EnvelopeBC_Factory::create( params, mypatch );
+                        mypatch->EMfields->envelope->keep_injecting_laser_envelope = false;
                     }
 
                     mypatch->EMfields->laserDisabled();
@@ -379,20 +390,13 @@ void SimWindow::shift( VectorPatch &vecPatches, SmileiMPI *smpi, Params &params,
                             init_space.box_size_[1]   = params.patch_size_[1];
                             init_space.box_size_[2]   = params.patch_size_[2];
                             
-			                nbr_new_particles[ispec] = particle_creator.create( init_space, params, mypatch, 0 );
+                            nbr_new_particles[ispec] = particle_creator.create( init_space, params, mypatch, 0 );
 
                         } // end loop nSpecies
 
-#if defined ( SMILEI_ACCELERATOR_MODE )
-                        if ( params.gpu_computing ) {
-                            // ADD NEW PARTS ON GPU
-                            for( unsigned int ispec=0 ; ispec<nSpecies ; ispec++ ) {
-                              mypatch->vecSpecies[ispec]->particles_to_move->clear();
-                            //   mypatch->vecSpecies[ispec]->particles->copyParticles( 0, mypatch->vecSpecies[ispec]->getNbrOfParticles(),
-                            //                                                         *mypatch->vecSpecies[ispec]->particles_to_move, 0 );
-                              mypatch->vecSpecies[ispec]->particles->initializeDataOnDevice();
-                              mypatch->vecSpecies[ispec]->particles_to_move->initializeDataOnDevice();
-                            }
+#if defined ( SMILEI_ACCELERATOR_GPU )
+                        for( auto spec: mypatch->vecSpecies ) {
+                            spec->allocateParticlesOnDevice();
                         }
 #endif
 
@@ -403,11 +407,9 @@ void SimWindow::shift( VectorPatch &vecPatches, SmileiMPI *smpi, Params &params,
                         
                     } // end test patch_particle_created[ithread][j]
 
-#if defined ( SMILEI_ACCELERATOR_MODE )
-                    // if ( params.gpu_computing ) {
-                        // Initializes only field data structures, particle data structure are initialized separately
-                        mypatch->allocateAndCopyFieldsOnDevice();
-                    // }
+#if defined ( SMILEI_ACCELERATOR_GPU )
+                    // Initializes only field data structures, particle data structure are initialized separately
+                    mypatch->allocateAndCopyFieldsOnDevice();
 #endif
 
                 } // end j loop
@@ -423,6 +425,7 @@ void SimWindow::shift( VectorPatch &vecPatches, SmileiMPI *smpi, Params &params,
 #endif
     for( unsigned int ipatch = 0 ; ipatch < nPatches ; ipatch++ ) {
             mypatch = vecPatches.patches_[ipatch];
+            if (mypatch->EMfields->envelope) mypatch->EMfields->envelope->keep_injecting_laser_envelope = false;
             if( mypatch->isXmin() ) {
                 if (!params.multiple_decomposition){
                     mypatch->EMfields->emBoundCond[0]->apply(mypatch->EMfields, time_dual, mypatch);
@@ -649,9 +652,7 @@ void SimWindow::shift( VectorPatch &vecPatches, SmileiMPI *smpi, Params &params,
 
     if (params.multiple_decomposition) {
         if ( params.geometry != "AMcylindrical" ) {
-            // warkaround for !params.full_B_exchange (in 3D, with SM some border elements are not computed)
             SyncVectorPatch::exchangeE( params, region.vecPatch_, smpi );
-            SyncVectorPatch::finalizeexchangeE( params, region.vecPatch_ );
             SyncVectorPatch::exchangeB( params, region.vecPatch_, smpi );
             SyncVectorPatch::finalizeexchangeB( params, region.vecPatch_ );
         }

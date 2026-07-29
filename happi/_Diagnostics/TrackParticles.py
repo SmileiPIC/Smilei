@@ -55,10 +55,12 @@ class TrackParticles(ParticleList):
 		disorderedfiles = self._findFiles("TrackParticlesDisordered")
 		
 		# Get x_moved and add moving_x in the list of properties
+		self._maxAvailableTime = 0
 		self._XmovedForTime = {}
 		for file in disorderedfiles:
 			with self._h5py.File(file, "r") as f:
 				for t, val in f["data"].items():
+					self._maxAvailableTime = max(int(t), self._maxAvailableTime)
 					x_moved = val.attrs.get("x_moved")
 					if x_moved is not None:
 						self._XmovedForTime[int(t)] = x_moved
@@ -183,29 +185,22 @@ class TrackParticles(ParticleList):
 		else:
 			try:
 				f = self._h5py.File(orderedfile, "r")
-				if "finished_ordering" not in f.attrs.keys():
-					return True
+				finished_ordering = "finished_ordering" in f.attrs.keys()
+				last_timestep = f["Times"][-1]
 			except:
 				self._os.remove(orderedfile)
 				return True
 			finally:
 				f.close()
+			if not finished_ordering:
+				return True
+			elif last_timestep < self._maxAvailableTime:
+				# If the file says finished_ordering, but the last ordered timestep
+				# is inconsistent with the last available timestep, then it means
+				# that a new restart has been added to the list.
+				raise Exception("Cannot open a TrackParticles diagnostic that was previously opened with a different list of simulations.\n"
+				+"Remove or backup the following file: " + orderedfile)
 		return False
-	
-	def _filterTimesteps( self, tlist, bounds ):
-		try:
-			ts = self._np.array(bounds, ndmin=1, dtype=float)
-			if ts.size==2:
-				# get all times in between bounds
-				tlist = tlist[(self._timesteps>=ts[0]) * (self._timesteps<=ts[1])]
-			elif ts.size==1:
-				# get nearest time
-				tlist = self._np.array(tlist[ self._np.array([(self._np.abs(tlist-ts)).argmin()]) ])
-			else:
-				raise
-		except:
-			raise Exception("Argument `timesteps` must be one or two non-negative integers")
-		return tlist
 	
 	def _selectParticles( self, select, already_sorted, chunksize ):
 		if type(select) is str:
@@ -384,7 +379,15 @@ class TrackParticles(ParticleList):
 	# get all available timesteps
 	def getAvailableTimesteps(self):
 		return self._alltimesteps
-
+	
+	# get the value of x_moved for a requested timestep
+	def getXmoved(self, t):
+		# Verify that the timestep is valid
+		if t not in self._XmovedForTime:
+			print("Timestep "+str(t)+" not found in this diagnostic")
+			return []
+		return self._XmovedForTime[t]
+	
 	# Make the particles ordered by Id in the file, in case they are not
 	def _orderFiles( self, fileOrdered, chunksize, sort ):
 		if self._verbose:
@@ -452,8 +455,9 @@ class TrackParticles(ParticleList):
 						for k, name in self._short_properties_from_raw.items():
 							if k not in group: continue
 							ordered = self._np.empty((nparticles_to_write, ), dtype=group[k].dtype)
-							if k == "id": ordered.fill(0)
-							else        : ordered.fill(self._np.nan)
+							if k == "id"      : ordered.fill(0)
+							elif k == "charge": ordered.fill(9999)
+							else              : ordered.fill(self._np.nan)
 							ordered[locs] = group[k][()][selectedIndices]
 							f0[name].write_direct(ordered, dest_sel=self._np.s_[it,:])
 				
@@ -466,8 +470,9 @@ class TrackParticles(ParticleList):
 					for first_o, last_o, npart_o in ChunkedRange(nparticles_to_write, chunksize):
 						for k, name in self._short_properties_from_raw.items():
 							if k not in group: continue
-							if k == "id": data[k].fill(0)
-							else        : data[k].fill(self._np.nan)
+							if k == "id"      : data[k].fill(0)
+							elif k == "charge": data[k].fill(9999)
+							else              : data[k].fill(self._np.nan)
 						# Loop chunks of the input
 						for first_i, last_i, npart_i in ChunkedRange(nparticles, chunksize):
 							# Obtain IDs
@@ -543,7 +548,10 @@ class TrackParticles(ParticleList):
 								data[it,:] -= self._XmovedForTime[time]
 						else:
 							data = self._readUnstructuredH5(self._h5items[axis], self.selectedParticles, first_time, last_time)
-						data[deadParticles] = self._np.nan
+						if data.dtype == float:
+							data[deadParticles] = self._np.nan
+						else:
+							data[deadParticles] = 9999
 						self._rawData[axis] = data
 
 				if self._verbose: print("Process broken lines ...")

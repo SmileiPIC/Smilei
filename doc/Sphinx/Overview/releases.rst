@@ -23,27 +23,57 @@ You can find older, `unsupported versions here <https://github.com/SmileiPIC/Smi
 Changes made in the repository (not released)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-* Happi:
+* **Ported to GPU**:
 
-  * In ``Scalar``, it is now possible to make an operation on scalars such as ``"Uelm+Ukin"``.
-    The list of available scalars can be obtained from ``getScalars()``.
-  * New arguments ``xoffset`` and ``yoffset`` to shift plot coordinates.
-  * New argument ``timestep_indices`` as an alternative to ``timesteps``.
-  * Changed coordinate reference for 2D probe in 3D or AM geometry
-    (zero is the box origin projected orthogonally on the probe plane).
+  * Collisions (without ionization or nuclear reaction)
+  * 2D and 3D scheme for Bouchard Maxwell-Faraday solver ensuring compatibility with 2D2Order, 2D4order and 3D3Order GPU Projector
 
-* Documentation:
+* **Features**:
 
-  * Dark theme (click the switch on the bottom left, or set browser preferences).
+  * Electron-ion collisions now include screening from bound electrons,
+    thus supporting electron-neutral collisions.
+  * Prescribed fields in AM geometry.
+  * Particle reflective boundary conditions at Rmax in AM geometry.
+  * 1st order Ruyten shape function in AM geometry.
+  * Support for collisions in single mode AM geometry.
+  * Remove experimental support for task parallelization.
+  * Low dispersion Maxwell solver ``"Terzani"`` from `this article <https://doi.org/10.1016/j.cpc.2019.04.007>`_ in ``"2Dcartesian"`` and ``"AMcylindrical"`` geometry.
+  * Tunnel ionization supports fullPPT model and 2 BSI models.
+  * Prescribed fields with dynamic load balancing.
+  * Custom oversize in AM geometry solvers.
+  * New 2D and 3D laser block and profile to help using spatial and temporal smoothed-beam.
+  * LaserEnvelope model: added PML for solver ``"explicit_reduced_dispersion"`` in 2D and 3D geometry.
 
-* Bug fixes:
+* **Bug fixes**:
 
-  * ``dump_minutes`` often failed to write some checkpoint files.
-  * ``"auto"`` limits in ``ParticleBinning`` could fail with only one side on ``"auto"``.
+  * Fixed ``Wx``, ``Wy`` and ``Wz`` in ``keep_interpolated_fields``:
+    they now correctly represent the work done by each component of the electric field.
+  * Tunnel ionization was wrong in some cases for high atomic numbers.
+  * Custom functions in ``ParticleBinning`` crashed with python 3.12.
+  * Species-specific diagnostics in AM geometry with vectorization.
+  * Frozen particles in AM geometry with adaptive vectorization.
+  * Happi's ``average`` argument would sometimes be missing the last bin.
+  * 1D projector on GPU without diagnostics.
+  * Fixed false results when ionization was activated with vectorization and frozen species.
+  * Fixed segmentation fault when ionization and vectorization were used in 3D.
+  * Fixed numpy for profiles with 2 space parameters and time.
+  * OpenPMD compatibility: fixed units of density and weight.
+  * ``LaserGaussian3D`` was giving wrong amplitude with large incidence angle.
+  * Fix bug in ``Screen`` with a cylindrical shape.
+  * Fix PrescribedFields with MLMD.
+  * Field synchronization between patches is now done after application of boundary conditions and all points are systematically exchanged.
+  * Fixed segmentation fault when using Multiphoton Breit-Wheeler in ``AMcylindrical`` geometry.
+  * Laser envelope model: fixed risk of deadlock for laser injection from ``xmin`` when many OpenMP threads are used.
+  * Laser envelope: fixed on-axis noise in AMcylindrical simulations using interpolation order 1.
+  * Fix PML envelope size definition in 3D geometry.
+
+* **Experimental**
+
+  * LaserEnvelope model: now the laser pulse can be initialized either inside the window (default mode) or from the ``xmin`` border setting the ``box_side`` variable and using a ``Profile`` with transverse coordinates and time.
 
 ----
 
-Projects
+Ongoing projects
 ^^^^^^^^^^^^^^^^
 
 * Already available, but experimental:
@@ -51,11 +81,52 @@ Projects
   * Particle merging
   * Nuclear reactions
   * Perfectly Matched Layers
-  * NewParticles diagnostic
 
 * In preparation:
 
   * Spectral solvers
+
+
+----
+
+Release 5.1
+^^^^^^^^^^^^^^^^^^^^^
+
+* **GPU**:
+
+  * ``1Dcartesian`` geometry now available.
+  * Compilation simplified and better documented.
+  * Improved performance of particle sorting.
+
+* **Features**:
+
+  * Relativistic field initialization now supports multiple species and both direction propagations.
+  * Added the argument ``phase_offset`` in laser definitions such as ``LaserGaussian2D``.
+  * The ``LaserGaussianAM`` definition will only use one coordinate for its ``focus`` argument 
+    (the transverse coordinate of the focus in this geometry is zero).
+  * Small improvements in PML for envelope model (AM and 2D).
+  * Deprecated ``smilei_rand_max``.
+  * New namelist variables ``smilei_omp_threads`` and ``smilei_total_cores``.
+
+* **Happi**:
+
+  * In ``Scalar``, it is now possible to make an operation on scalars such as ``"Uelm+Ukin"``.
+  * The list of available scalars can be obtained from ``getScalars()``.
+  * New arguments ``xoffset`` and ``yoffset`` to shift plot coordinates.
+  * New argument ``timestep_indices`` as an alternative to ``timesteps``.
+  * Changed coordinate reference for 2D probe in 3D or AM geometry
+    (zero is the box origin projected orthogonally on the probe plane).
+
+* **Documentation**:
+
+  * Dark theme (click the switch on the bottom left, or set browser preferences).
+
+* **Bug fixes** :
+
+  * ``dump_minutes`` often failed to write some checkpoint files.
+  * ``"auto"`` limits in ``ParticleBinning`` could fail with only one side on ``"auto"``.
+  * CFL condition is more accurately determined in ``AMcylindrical`` and the feature ``timestep_over_CFL`` should be more reliable in that geometry.
+  * Fixed scheme for 3D Bouchard Maxwell-Faraday solver on CPU.
 
 
 ----

@@ -229,22 +229,48 @@ class Main(SmileiSingleton):
         # Load all arguments to Main()
         super(Main, self).__init__(**kwargs)
 
+        # Initialize grid_length if not defined based on number_of_cells and cell_length
+        if (    len(Main.grid_length + Main.number_of_cells) == 0
+             or len(Main.grid_length + Main.cell_length) == 0
+             or len(Main.number_of_cells + Main.cell_length) == 0
+             or len(Main.number_of_cells) * len(Main.grid_length) * len(Main.cell_length) != 0
+           ):
+                raise Exception("ERROR in the namelist in Main: you must define exactly two parameters among grid_length, number_of_cells and cell_length")
+
+        if len(Main.grid_length) == 0:
+            Main.grid_length = [a*b for a,b in zip(Main.number_of_cells, Main.cell_length)]
+
+        if len(Main.cell_length) == 0:
+            Main.cell_length = [a/b for a,b in zip(Main.grid_length, Main.number_of_cells)]
+
+        if len(Main.number_of_cells) == 0:
+            Main.number_of_cells = [int(round(float(a)/float(b))) for a,b in zip(Main.grid_length, Main.cell_length)]
+            old_grid_length = Main.grid_length
+            Main.grid_length = [a*b for a,b in zip(Main.number_of_cells, Main.cell_length)]
+            if smilei_mpi_rank == 0:
+                different = [abs((a-b)/(a+b))>1e-10 for a,b in zip(Main.grid_length, old_grid_length)]
+                if any(different):
+                    print("\t[Python WARNING] Main.grid_length="+str(Main.grid_length)+" (was "+str(old_grid_length)+")")
+
+
         # Initialize timestep if not defined based on timestep_over_CFL
         if Main.timestep is None:
             if Main.timestep_over_CFL is None:
-                raise Exception("timestep and timestep_over_CFL not defined")
+                raise Exception("ERROR in the namelist in Main: timestep and timestep_over_CFL not defined")
             else:
-                if Main.cell_length is None:
-                    raise Exception("Need cell_length to calculate timestep")
-
-                # Yee solver
-                if Main.maxwell_solver == 'Yee':
-                    if (Main.geometry=="AMcylindrical"):
-                        Main.timestep = Main.timestep_over_CFL / math.sqrt(1./Main.cell_length[0]**2 + ((Main.number_of_AM-1)/Main.cell_length[1])**2 )
+                # Yee solver or Terzani solver
+                if Main.maxwell_solver in ['Yee','Terzani']:
+                    if Main.geometry=="AMcylindrical":
+                        alpha = [0.210486, 0.591305, 3.5234, 8.51041, 15.5059]
+                        if Main.number_of_AM < 6:
+                            alpha = 1. + alpha[Main.number_of_AM-1]
+                        else:
+                            alpha = (Main.number_of_AM-1)**2
+                        Main.timestep = Main.timestep_over_CFL / math.sqrt(1./Main.cell_length[0]**2 + alpha/Main.cell_length[1]**2 )
+                        if Main.maxwell_solver == "Terzani":
+                            print("WARNING CFL: The timestep has been set as for a Yee solver but the maximum stable timestep for the Terzani solver may be slightly smaller.")
                     else:
                         dim = int(Main.geometry[0])
-                        if dim<1 or dim>3:
-                            raise Exception("timestep_over_CFL not implemented in geometry "+Main.geometry)
                         Main.timestep = Main.timestep_over_CFL / math.sqrt(sum([1./l**2 for l in Main.cell_length]))
 
                 # Grassi
@@ -252,14 +278,14 @@ class Main(SmileiSingleton):
                     if Main.geometry == '2Dcartesian':
                         Main.timestep = Main.timestep_over_CFL * 0.7071067811*Main.cell_length[0];
                     else:
-                        raise Exception("timestep_over_CFL not implemented in geometry "+Main.geometry)
+                        raise Exception("ERROR in the namelist in Main: timestep_over_CFL for the Grassi solver not implemented in geometry "+Main.geometry)
 
                 # GrassiSpL
                 elif Main.maxwell_solver == 'GrassiSpL':
                     if Main.geometry == '2Dcartesian':
                         Main.timestep = Main.timestep_over_CFL * 0.6471948469*Main.cell_length[0];
                     else:
-                        raise Exception("timestep_over_CFL not implemented in geometry "+Main.geometry)
+                        raise Exception("ERROR in the namelist in Main: timestep_over_CFL for the GrassiSpL solver not implemented in geometry "+Main.geometry)
 
                 # M4
                 elif Main.maxwell_solver == 'M4':
@@ -270,11 +296,11 @@ class Main(SmileiSingleton):
                     elif Main.geometry == '3Dcartesian':
                         Main.timestep = Main.timestep_over_CFL * min(Main.cell_length)
                     else:
-                        raise Exception("timestep_over_CFL not implemented in geometry "+Main.geometry)
+                        raise Exception("ERROR in the namelist in Main: timestep_over_CFL for the M4 solver not implemented in geometry "+Main.geometry)
 
                 # None recognized solver
                 else:
-                    raise Exception("timestep: maxwell_solver not implemented "+Main.maxwell_solver)
+                    raise Exception("ERROR in the namelist in Main: timestep_over_CFL not implemented for the solver "+Main.maxwell_solver)
 
         # Constraint on timestep for WT interpolation
         if Main.interpolator.lower() == "wt":
@@ -293,31 +319,8 @@ class Main(SmileiSingleton):
         # Initialize simulation_time if not defined by the user
         if Main.simulation_time is None:
             if Main.number_of_timesteps is None:
-                raise Exception("simulation_time and number_of_timesteps are not defined")
+                raise Exception("ERROR in the namelist in Main: simulation_time and number_of_timesteps are not defined")
             Main.simulation_time = Main.timestep * Main.number_of_timesteps
-
-        # Initialize grid_length if not defined based on number_of_cells and cell_length
-        if (    len(Main.grid_length + Main.number_of_cells) == 0
-             or len(Main.grid_length + Main.cell_length) == 0
-             or len(Main.number_of_cells + Main.cell_length) == 0
-             or len(Main.number_of_cells) * len(Main.grid_length) * len(Main.cell_length) != 0
-           ):
-                raise Exception("Main: you must define two (and only two) between grid_length, number_of_cells and cell_length")
-
-        if len(Main.grid_length) == 0:
-            Main.grid_length = [a*b for a,b in zip(Main.number_of_cells, Main.cell_length)]
-
-        if len(Main.cell_length) == 0:
-            Main.cell_length = [a/b for a,b in zip(Main.grid_length, Main.number_of_cells)]
-
-        if len(Main.number_of_cells) == 0:
-            Main.number_of_cells = [int(round(float(a)/float(b))) for a,b in zip(Main.grid_length, Main.cell_length)]
-            old_grid_length = Main.grid_length
-            Main.grid_length = [a*b for a,b in zip(Main.number_of_cells, Main.cell_length)]
-            if smilei_mpi_rank == 0:
-                different = [abs((a-b)/(a+b))>1e-10 for a,b in zip(Main.grid_length, old_grid_length)]
-                if any(different):
-                    print("\t[Python WARNING] Main.grid_length="+str(Main.grid_length)+" (was "+str(old_grid_length)+")")
 
 class LoadBalancing(SmileiSingleton):
     """Load balancing parameters"""
@@ -423,10 +426,12 @@ class Species(SmileiComponent):
     relativistic_field_initialization = False
     boundary_conditions = [["periodic"]]
     ionization_model = "none"
+    bsi_model = "none"
     ionization_electrons = None
     ionization_rate = None
     atomic_number = None
     maximum_charge_state = 0
+    ionization_tl_parameter = 6
     is_test = False
     relativistic_field_initialization = False
     keep_interpolated_fields = []
@@ -469,11 +474,18 @@ class LaserEnvelope(SmileiSingleton):
     envelope_solver = "explicit"
     envelope_profile = None
     Envelope_boundary_conditions = [["reflective"]]
-    Env_pml_sigma_parameters = [[0.90,2],[10.0,2],[10.0,2]]
+    '''
+    Defaut parameters tested in AM geometry for
+    dx = 0.5 ; dy = 2*dx ; dt = 0.8*dx with 'envelope_reduced_dispersion' solver
+    PML cells = 16
+    Give good results for a propagation during 40 000 dt
+    '''
+    Env_pml_sigma_parameters = [[0.00,2],[20.0,2],[20.0,2]]
     Env_pml_kappa_parameters = [[1.00,1.00,2],[1.00,1.00,2],[1.00,1.00,2]]
-    Env_pml_alpha_parameters = [[0.90,0.90,1],[0.75,0.75,1],[0.75,0.75,1]]
+    Env_pml_alpha_parameters = [[0.00,0.00,1],[0.05,0.05,1],[0.05,0.05,1]]
     polarization_phi = 0.
     ellipticity = 0.
+    box_side = "inside" #"xmin"
 
 
 class Collisions(SmileiComponent):
@@ -636,7 +648,8 @@ class MultiphotonBreitWheeler(SmileiComponent):
 # Smilei-defined
 smilei_mpi_rank = 0
 smilei_mpi_size = 1
-smilei_rand_max = 2**31-1
+smilei_omp_threads = 1
+smilei_total_cores = 1
 
 # Variable to set to False for the actual run (useful for the test mode)
 _test_mode = True

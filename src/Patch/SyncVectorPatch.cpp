@@ -2,7 +2,7 @@
 #include "SyncVectorPatch.h"
 
 #include <vector>
-#ifdef SMILEI_OPENACC_MODE
+#ifdef SMILEI_ACCELERATOR_GPU_OACC
     #include <openacc.h>
 #endif
 #include "Params.h"
@@ -24,92 +24,55 @@ template void SyncVectorPatch::exchangeAlongAllDirections<complex<double>,cField
 template void SyncVectorPatch::exchangeAlongAllDirectionsNoOMP<double,Field>( std::vector<Field *> fields, VectorPatch &vecPatches, SmileiMPI *smpi );
 template void SyncVectorPatch::exchangeAlongAllDirectionsNoOMP<complex<double>,cField>( std::vector<Field *> fields, VectorPatch &vecPatches, SmileiMPI *smpi );
 
-void SyncVectorPatch::exchangeParticles( VectorPatch &vecPatches, int ispec, Params &params, SmileiMPI *smpi )
+void SyncVectorPatch::initExchParticles( VectorPatch &vecPatches, int ispec, Params &params, SmileiMPI *smpi )
 {
     #pragma omp for schedule(runtime)
     for( unsigned int ipatch=0 ; ipatch<vecPatches.size() ; ipatch++ ) {
-        Species *spec = vecPatches.species( ipatch, ispec );
-        // Leaving particles are put in a buffer called particle_to_move
-        // On GPU, particle_to_move is built and bring back to the CPU here
-        spec->extractParticles();
-        vecPatches( ipatch )->initExchParticles( ispec, params );
+        vecPatches( ipatch )->copyExchParticlesToBuffers( ispec, params );
+    }
+    
+    // Start exchange along dimension 0 only
+    SyncVectorPatch::initExchParticlesAlongDimension( vecPatches, ispec, 0, params, smpi );
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+//! This function performs:
+//! - the exchange of particles for each direction using the diagonal trick.
+//! - the importation of the new particles in the particle property arrays
+//! - the sorting of particles
+// ---------------------------------------------------------------------------------------------------------------------
+void SyncVectorPatch::finalizeExchParticlesAndSort( VectorPatch &vecPatches, int ispec, Params &params, SmileiMPI *smpi )
+{
+    // finish exchange along dimension 0 only
+    SyncVectorPatch::finalizeExchParticlesAlongDimension( vecPatches, ispec, 0, params, smpi );
+    
+    // Other directions
+    for( unsigned int iDim=1 ; iDim<params.nDim_field ; iDim++ ) {
+        SyncVectorPatch::initExchParticlesAlongDimension( vecPatches, ispec, iDim, params, smpi );
+        SyncVectorPatch::finalizeExchParticlesAlongDimension( vecPatches, ispec, iDim, params, smpi );
+    }
+    
+    #pragma omp for schedule(runtime)
+    for( unsigned int ipatch=0 ; ipatch<vecPatches.size() ; ipatch++ ) {
+        vecPatches( ipatch )->importAndSortParticles( ispec, params );
     }
 
-    // Init comm in direction 0
+}
+
+void SyncVectorPatch::initExchParticlesAlongDimension( VectorPatch &vecPatches, int ispec, int iDim, Params &params, SmileiMPI *smpi )
+{
+    // Exchange numbers of particles in direction 0 only
 #ifndef _NO_MPI_TM
     #pragma omp for schedule(runtime)
 #else
     #pragma omp single
 #endif
     for( unsigned int ipatch=0 ; ipatch<vecPatches.size() ; ipatch++ ) {
-        vecPatches( ipatch )->exchNbrOfParticles( smpi, ispec, params, 0, &vecPatches );
+        vecPatches( ipatch )->exchNbrOfParticles( smpi, ispec, params, iDim, &vecPatches );
     }
 }
 
-// ---------------------------------------------------------------------------------------------------------------------
-//! This function performs:
-//! - the exhcange of particles for each direction using the diagonal trick.
-//! - the importation of the new particles in the particle property arrays
-//! - the sorting of particles
-// ---------------------------------------------------------------------------------------------------------------------
-void SyncVectorPatch::finalizeAndSortParticles( VectorPatch &vecPatches, int ispec, Params &params, SmileiMPI *smpi )
-{
-    SyncVectorPatch::finalizeExchangeParticles( vecPatches, ispec, 0, params, smpi );
-
-    // Per direction
-    for( unsigned int iDim=1 ; iDim<params.nDim_field ; iDim++ ) {
-#ifndef _NO_MPI_TM
-        #pragma omp for schedule(runtime)
-#else
-        #pragma omp single
-#endif
-        for( unsigned int ipatch=0 ; ipatch<vecPatches.size() ; ipatch++ ) {
-            vecPatches( ipatch )->exchNbrOfParticles( smpi, ispec, params, iDim, &vecPatches );
-        }
-
-        SyncVectorPatch::finalizeExchangeParticles( vecPatches, ispec, iDim, params, smpi );
-    }
-
-    #pragma omp for schedule(runtime)
-    for( unsigned int ipatch=0 ; ipatch<vecPatches.size() ; ipatch++ ) {
-        vecPatches( ipatch )->importAndSortParticles( ispec, params );
-    }
-
-
-    /*
-    // Debugging
-    for (unsigned int ipatch=0 ; ipatch<vecPatches.size() ; ipatch++)
-    {
-        unsigned int npart = vecPatches(ipatch)->vecSpecies[ispec]->particles->size();
-        for( unsigned int i=0; i<npart; i++ ) {
-            if (vecPatches(ipatch)->vecSpecies[ispec]->particles->position(0,i)< vecPatches(ipatch)->getDomainLocalMin(0)
-             || vecPatches(ipatch)->vecSpecies[ispec]->particles->position(0,i) > vecPatches(ipatch)->getDomainLocalMax(0)
-             || vecPatches(ipatch)->vecSpecies[ispec]->particles->position(1,i) < vecPatches(ipatch)->getDomainLocalMin(1)
-             || vecPatches(ipatch)->vecSpecies[ispec]->particles->position(1,i) > vecPatches(ipatch)->getDomainLocalMax(1))
-             {
-            cerr << setprecision(12)
-                 << " Patch: " << ipatch << "/" << vecPatches.size()-1
-                 << " Species: " << ispec
-                 << " ipart: " << i
-                 << " " << vecPatches(ipatch)->vecSpecies[ispec]->particles->weight(i)
-                 << " " << vecPatches(ipatch)->vecSpecies[ispec]->particles->charge(0)
-                 << " " << vecPatches(ipatch)->getDomainLocalMin(0)
-                 << "<" << vecPatches(ipatch)->vecSpecies[ispec]->particles->position(0,i)
-                 << "<" << vecPatches(ipatch)->getDomainLocalMax(0)
-                 << " " << vecPatches(ipatch)->getDomainLocalMin(1)
-                 << "<" << vecPatches(ipatch)->vecSpecies[ispec]->particles->position(1,i)
-                 << "<" << vecPatches(ipatch)->getDomainLocalMax(1)
-                 << " " << vecPatches(ipatch)->vecSpecies[ispec]->particles->momentum(0,i)
-                 << " " << vecPatches(ipatch)->vecSpecies[ispec]->particles->momentum(1,i)
-                 << std::endl;
-            }
-        }
-    }*/
-
-}
-
-
-void SyncVectorPatch::finalizeExchangeParticles( VectorPatch &vecPatches, int ispec, int iDim, Params &params, SmileiMPI *smpi )
+void SyncVectorPatch::finalizeExchParticlesAlongDimension( VectorPatch &vecPatches, int ispec, int iDim, Params &params, SmileiMPI *smpi )
 {
 #ifndef _NO_MPI_TM
     #pragma omp for schedule(runtime)
@@ -140,7 +103,7 @@ void SyncVectorPatch::finalizeExchangeParticles( VectorPatch &vecPatches, int is
     #pragma omp single
 #endif
     for( unsigned int ipatch=0 ; ipatch<vecPatches.size() ; ipatch++ ) {
-        vecPatches( ipatch )->finalizeExchParticles( ispec, iDim );
+        vecPatches( ipatch )->waitExchParticles( ispec, iDim );
     }
 
     #pragma omp for schedule(runtime)
@@ -258,95 +221,70 @@ void SyncVectorPatch::sumAllComponents( std::vector<Field *> &fields, VectorPatc
     // -----------------
     // Sum per direction :
 
-    // iDim = 0, initialize comms : Isend/Irecv
-    unsigned int nPatchMPIx = vecPatches.MPIxIdx.size();
+    // iDim = 0, initialize comms : Isend/Irecv for sum over MPI patches
+    
+    const size_t nPatchMPIx = vecPatches.MPIxIdx.size(); // Number of patches which have an MPI neighbour along X.
 #ifndef _NO_MPI_TM
     #pragma omp for schedule(static)
 #else
     #pragma omp single
 #endif
-    for( unsigned int ifield=0 ; ifield<nPatchMPIx ; ifield++ ) {
-        unsigned int ipatch = vecPatches.MPIxIdx[ifield];
+    for( size_t impi=0 ; impi<nPatchMPIx ; impi++ ) { //Loop on patches with an MPI neighbour along X.
+        const unsigned int ipatch = vecPatches.MPIxIdx[impi];
         for (int iNeighbor=0 ; iNeighbor<2 ; iNeighbor++) {
             if ( vecPatches( ipatch )->is_a_MPI_neighbor( 0, iNeighbor ) ) {
-                vecPatches.densitiesMPIx[ifield             ]->create_sub_fields ( 0, iNeighbor, 2*oversize[0]+1+1 ); // +1, Jx dual in X
-                vecPatches.densitiesMPIx[ifield+nPatchMPIx  ]->create_sub_fields ( 0, iNeighbor, 2*oversize[0]+1+0 ); // +0, Jy prim in X
-                vecPatches.densitiesMPIx[ifield+2*nPatchMPIx]->create_sub_fields ( 0, iNeighbor, 2*oversize[0]+1+0 ); // +0, Jz prim in X
-                vecPatches.densitiesMPIx[ifield             ]->extract_fields_sum( 0, iNeighbor, oversize[0] );
-                vecPatches.densitiesMPIx[ifield+nPatchMPIx  ]->extract_fields_sum( 0, iNeighbor, oversize[0] );
-                vecPatches.densitiesMPIx[ifield+2*nPatchMPIx]->extract_fields_sum( 0, iNeighbor, oversize[0] );
-// #ifdef SMILEI_OPENACC_MODE
-//                 Field* field = vecPatches.densitiesMPIx[ifield      ];
-//                 double* Jx   = field->sendFields_[iNeighbor]->data_;
-//                 int sizeofJx = field->sendFields_[iNeighbor]->size();
-//                 field = vecPatches.densitiesMPIx[ifield+nPatchMPIx  ];
-//                 double* Jy   = field->sendFields_[iNeighbor]->data_;
-//                 int sizeofJy = field->sendFields_[iNeighbor]->size();
-//                 field = vecPatches.densitiesMPIx[ifield+2*nPatchMPIx];
-//                 double*   Jz = field->sendFields_[iNeighbor]->data_;
-//                 int sizeofJz = field->sendFields_[iNeighbor]->size();
-//                 //#pragma acc update host( Jx[0:sizeofJx], Jy[0:sizeofJy], Jz[0:sizeofJz] )
-// #endif
+                vecPatches.densitiesMPIx[impi             ]->create_sub_fields ( 0, iNeighbor, 2*oversize[0]+1+1 ); // +1, Jx dual in X
+                vecPatches.densitiesMPIx[impi+nPatchMPIx  ]->create_sub_fields ( 0, iNeighbor, 2*oversize[0]+1+0 ); // +0, Jy prim in X
+                vecPatches.densitiesMPIx[impi+2*nPatchMPIx]->create_sub_fields ( 0, iNeighbor, 2*oversize[0]+1+0 ); // +0, Jz prim in X
+                vecPatches.densitiesMPIx[impi             ]->extract_fields_sum( 0, iNeighbor, oversize[0] );
+                vecPatches.densitiesMPIx[impi+nPatchMPIx  ]->extract_fields_sum( 0, iNeighbor, oversize[0] );
+                vecPatches.densitiesMPIx[impi+2*nPatchMPIx]->extract_fields_sum( 0, iNeighbor, oversize[0] );
             }
         }
-        vecPatches( ipatch )->initSumField( vecPatches.densitiesMPIx[ifield             ], 0, smpi, true ); // Jx
-        vecPatches( ipatch )->initSumField( vecPatches.densitiesMPIx[ifield+  nPatchMPIx], 0, smpi, true ); // Jy
-        vecPatches( ipatch )->initSumField( vecPatches.densitiesMPIx[ifield+2*nPatchMPIx], 0, smpi, true ); // Jz
+        vecPatches( ipatch )->initSumField( vecPatches.densitiesMPIx[impi             ], 0, smpi, true ); // Jx
+        vecPatches( ipatch )->initSumField( vecPatches.densitiesMPIx[impi+  nPatchMPIx], 0, smpi, true ); // Jy
+        vecPatches( ipatch )->initSumField( vecPatches.densitiesMPIx[impi+2*nPatchMPIx], 0, smpi, true ); // Jz
     }
 
-    // iDim = 0, local
-    const int nFieldLocalx = vecPatches.densitiesLocalx.size() / 3;
+    // iDim = 0, sum over local patches
 
-#if defined( SMILEI_ACCELERATOR_MODE )
+    const size_t nFieldLocalx = vecPatches.LocalxIdx.size(); // Number of patches which have a local neighbour along X.
+
+#if defined( SMILEI_ACCELERATOR_GPU )
     // At initialization, we may get a CPU buffer than needs to be handled on the host.
     const bool is_memory_on_device = vecPatches.densitiesLocalx.size() > 0 &&
                                      smilei::tools::gpu::HostDeviceMemoryManagement::IsHostPointerMappedOnDevice( vecPatches.densitiesLocalx[0]->data() );
 #endif
 
-    for( int icomp=0 ; icomp<3 ; icomp++ ) {
-        if( nFieldLocalx==0 ) {
-            continue;
-        }
+    if (nFieldLocalx > 0){
+        for( int icomp=0 ; icomp<3 ; icomp++ ) { //Loop on components Jx, Jy, Jz
 
-        unsigned int gsp[3];
-        //unsigned int nx_ =  vecPatches.densitiesLocalx[icomp*nFieldLocalx]->dims_[0];
-        unsigned int ny_ = 1;
-        unsigned int nz_ = 1;
-        if( nDim>1 ) {
-            ny_ = vecPatches.densitiesLocalx[icomp*nFieldLocalx]->dims_[1];
-            if( nDim>2 ) {
-                nz_ = vecPatches.densitiesLocalx[icomp*nFieldLocalx]->dims_[2];
-            }
-        }
-        gsp[0] = 1+2*oversize[0]+vecPatches.densitiesLocalx[icomp*nFieldLocalx]->isDual_[0]; //Ghost size primal
+            const unsigned int ny_ = (nDim>1) ? vecPatches.densitiesLocalx[icomp*nFieldLocalx]->dims_[1] : 1;
+            const unsigned int nz_ = (nDim>2) ? vecPatches.densitiesLocalx[icomp*nFieldLocalx]->dims_[2] : 1;
+            const unsigned int ghost_size_x = 1+2*oversize[0]+vecPatches.densitiesLocalx[icomp*nFieldLocalx]->isDual_[0];
 
-        unsigned int istart =  icomp   *nFieldLocalx;
-        unsigned int iend    = ( icomp+1 )*nFieldLocalx;
-        #pragma omp for schedule(static) private(pt1,pt2)
-        for( unsigned int ifield=istart ; ifield<iend ; ifield++ ) {
-            int ipatch = vecPatches.LocalxIdx[ ifield-icomp*nFieldLocalx ];
-            if( vecPatches( ipatch )->MPI_me_ == vecPatches( ipatch )->MPI_neighbor_[0][0] ) {
-                pt1 = &( fields[ vecPatches( ipatch )->neighbor_[0][0]-h0+icomp*nPatches ]->data_[size[0]*ny_*nz_] );
-                pt2 = &( vecPatches.densitiesLocalx[ifield]->data_[0] );
-                //Sum 2 ==> 1
+            #pragma omp for schedule(static) private(pt1,pt2)
+            for( size_t ilocal=0 ; ilocal<nFieldLocalx ; ilocal++ ) { // Loop on patches with a local neighbour along X for component icomp.
+                const int ipatch = vecPatches.LocalxIdx[ilocal];
+                if( vecPatches( ipatch )->MPI_me_ == vecPatches( ipatch )->MPI_neighbor_[0][0] ) { // Sync only once between 2 identical patches.
+                    pt1 = &( fields[ vecPatches( ipatch )->neighbor_[0][0]-h0+icomp*nPatches ]->data_[0] );
+                    pt2 = &( vecPatches.densitiesLocalx[ilocal + icomp * nFieldLocalx]->data_[0] );
 
-                const int last = gsp[0] * ny_ * nz_;
+                    const unsigned int start_pt1 = size[0] * ny_ * nz_;      //First element of lefthand size patch to be summed.
+                    const unsigned int data_size = ghost_size_x * ny_ * nz_; //Number of elements to be summed.
 
-#if defined( SMILEI_OPENACC_MODE )
-                int ptsize = vecPatches.densitiesLocalx[ifield]->size();
-                int nspace0 = size[0];
-                #pragma acc parallel if ( is_memory_on_device) present(pt1[0-nspace0*ny_*nz_:ptsize],pt2[0:ptsize])
-                #pragma acc loop worker vector
+#if   defined( SMILEI_ACCELERATOR_GPU_OACC )
+                    #pragma acc parallel if ( is_memory_on_device) present(pt1,pt2)
+                    #pragma acc loop worker vector
 #elif defined( SMILEI_ACCELERATOR_GPU_OMP )
-                #pragma omp target if( is_memory_on_device )
-                #pragma omp teams distribute parallel for
+                    #pragma omp target if( is_memory_on_device )
+                    #pragma omp teams distribute parallel for
 #endif
-                for( unsigned int i = 0; i < last; i++ ) {
-                    pt1[i] += pt2[i];
-                    pt2[i]  = pt1[i];
+                    for( unsigned int i = 0; i < data_size; i++ ) {
+                        pt1[start_pt1 + i] += pt2[i];
+                        pt2[i]  = pt1[start_pt1 + i];
+                    }
                 }
-                //Copy back the results to 2
-                //memcpy( pt2, pt1, gsp[0]*ny_*nz_*sizeof( double ) );
             }
         }
     }
@@ -357,28 +295,16 @@ void SyncVectorPatch::sumAllComponents( std::vector<Field *> &fields, VectorPatc
 #else
     #pragma omp single
 #endif
-    for( unsigned int ifield=0 ; ifield<nPatchMPIx ; ifield++ ) {
-        unsigned int ipatch = vecPatches.MPIxIdx[ifield];
-        vecPatches( ipatch )->finalizeSumField( vecPatches.densitiesMPIx[ifield             ], 0 ); // Jx
-        vecPatches( ipatch )->finalizeSumField( vecPatches.densitiesMPIx[ifield+nPatchMPIx  ], 0 ); // Jy
-        vecPatches( ipatch )->finalizeSumField( vecPatches.densitiesMPIx[ifield+2*nPatchMPIx], 0 ); // Jz
+    for( size_t impi=0 ; impi<nPatchMPIx ; impi++ ) { // Loop on patches with MPI neighbours.
+        const unsigned int ipatch = vecPatches.MPIxIdx[impi];
+        vecPatches( ipatch )->finalizeSumField( vecPatches.densitiesMPIx[impi             ], 0 ); // Jx
+        vecPatches( ipatch )->finalizeSumField( vecPatches.densitiesMPIx[impi+nPatchMPIx  ], 0 ); // Jy
+        vecPatches( ipatch )->finalizeSumField( vecPatches.densitiesMPIx[impi+2*nPatchMPIx], 0 ); // Jz
         for (int iNeighbor=0 ; iNeighbor<2 ; iNeighbor++) {
             if ( vecPatches( ipatch )->is_a_MPI_neighbor( 0, ( iNeighbor+1 )%2 ) ) {
-// #ifdef SMILEI_OPENACC_MODE
-//                 Field* field = vecPatches.densitiesMPIx[ifield      ];
-//                 double* Jx   = field->recvFields_[(iNeighbor+1)%2]->data_;
-//                 int sizeofJx = field->recvFields_[(iNeighbor+1)%2]->size();
-//                 field = vecPatches.densitiesMPIx[ifield+nPatchMPIx  ];
-//                 double* Jy   = field->recvFields_[(iNeighbor+1)%2]->data_;
-//                 int sizeofJy = field->recvFields_[(iNeighbor+1)%2]->size();
-//                 field = vecPatches.densitiesMPIx[ifield+2*nPatchMPIx];
-//                 double*   Jz = field->recvFields_[(iNeighbor+1)%2]->data_;
-//                 int sizeofJz = field->recvFields_[(iNeighbor+1)%2]->size();
-//                 //#pragma acc update device( Jx[0:sizeofJx], Jy[0:sizeofJy], Jz[0:sizeofJz] )
-// #endif
-                vecPatches.densitiesMPIx[ifield             ]->inject_fields_sum( 0, iNeighbor, oversize[0] );
-                vecPatches.densitiesMPIx[ifield+nPatchMPIx  ]->inject_fields_sum( 0, iNeighbor, oversize[0] );
-                vecPatches.densitiesMPIx[ifield+2*nPatchMPIx]->inject_fields_sum( 0, iNeighbor, oversize[0] );
+                vecPatches.densitiesMPIx[impi             ]->inject_fields_sum( 0, iNeighbor, oversize[0] );
+                vecPatches.densitiesMPIx[impi+nPatchMPIx  ]->inject_fields_sum( 0, iNeighbor, oversize[0] );
+                vecPatches.densitiesMPIx[impi+2*nPatchMPIx]->inject_fields_sum( 0, iNeighbor, oversize[0] );
             }
         }
 
@@ -408,18 +334,6 @@ void SyncVectorPatch::sumAllComponents( std::vector<Field *> &fields, VectorPatc
                     vecPatches.densitiesMPIy[ifield             ]->extract_fields_sum( 1, iNeighbor, oversize[1] );
                     vecPatches.densitiesMPIy[ifield+nPatchMPIy  ]->extract_fields_sum( 1, iNeighbor, oversize[1] );
                     vecPatches.densitiesMPIy[ifield+2*nPatchMPIy]->extract_fields_sum( 1, iNeighbor, oversize[1] );
-// #ifdef SMILEI_OPENACC_MODE
-//                     Field* field = vecPatches.densitiesMPIy[ifield      ];
-//                     double* Jx   = field->sendFields_[iNeighbor+2]->data_;
-//                     int sizeofJx = field->sendFields_[iNeighbor+2]->size();
-//                     field = vecPatches.densitiesMPIy[ifield+nPatchMPIy  ];
-//                     double* Jy   = field->sendFields_[iNeighbor+2]->data_;
-//                     int sizeofJy = field->sendFields_[iNeighbor+2]->size();
-//                     field = vecPatches.densitiesMPIy[ifield+2*nPatchMPIy];
-//                     double*   Jz = field->sendFields_[iNeighbor+2]->data_;
-//                     int sizeofJz = field->sendFields_[iNeighbor+2]->size();
-//                     //#pragma acc update host( Jx[0:sizeofJx], Jy[0:sizeofJy], Jz[0:sizeofJz] )
-// #endif
                 }
             }
             vecPatches( ipatch )->initSumField( vecPatches.densitiesMPIy[ifield             ], 1, smpi, true ); // Jx
@@ -430,7 +344,7 @@ void SyncVectorPatch::sumAllComponents( std::vector<Field *> &fields, VectorPatc
         // iDim = 1,
         const int nFieldLocaly = vecPatches.densitiesLocaly.size() / 3;
 
-#if defined( SMILEI_ACCELERATOR_MODE )
+#if defined( SMILEI_ACCELERATOR_GPU )
         const bool is_memory_on_device = vecPatches.densitiesLocaly.size() > 0 &&
                                          smilei::tools::gpu::HostDeviceMemoryManagement::IsHostPointerMappedOnDevice( vecPatches.densitiesLocaly[0]->data() );
 #endif
@@ -460,30 +374,27 @@ void SyncVectorPatch::sumAllComponents( std::vector<Field *> &fields, VectorPatc
                 int ipatch = vecPatches.LocalyIdx[ ifield-icomp*nFieldLocaly ];
                 if( vecPatches( ipatch )->MPI_me_ == vecPatches( ipatch )->MPI_neighbor_[1][0] ) {
                     //The patch to the south belongs to the same MPI process than I.
-                    pt1 = &( fields[vecPatches( ipatch )->neighbor_[1][0]-h0+icomp*nPatches]->data_[size[1]*nz_] );
+                    pt1 = &( fields[vecPatches( ipatch )->neighbor_[1][0]-h0+icomp*nPatches]->data_[0] );
                     pt2 = &( vecPatches.densitiesLocaly[ifield]->data_[0] );
 
-                    const int outer_last   = nx_ * ny_ * nz_;
-                    const int outer_stride = ny_ * nz_;
-                    const int inner_last   = gsp[1] * nz_;
+                    const unsigned int outer_data_size   = nx_ * ny_ * nz_;
+                    const unsigned int outer_stride = ny_ * nz_;
+                    const unsigned int inner_data_size   = gsp[1] * nz_;
+                    const unsigned int start_pt1 = size[1]*nz_;
 
-#if defined( SMILEI_OPENACC_MODE )
+#if defined( SMILEI_ACCELERATOR_GPU_OACC )
                     int ptsize = vecPatches.densitiesLocaly[ifield]->size();
-                    int blabla = size[1];
-                    #pragma acc parallel if (is_memory_on_device) present(pt1[0-blabla*nz_:ptsize],pt2[0:ptsize])
+                    #pragma acc parallel if (is_memory_on_device) present(pt1[0:ptsize],pt2[0:ptsize])
                     #pragma acc loop worker vector
 #elif defined( SMILEI_ACCELERATOR_GPU_OMP )
                     #pragma omp target if( is_memory_on_device )
                     #pragma omp teams distribute parallel for collapse(2)
 #endif
-                    for( unsigned int j = 0; j < outer_last; j += outer_stride ) {
-                        for( unsigned int i = 0; i < inner_last; i++ ) {
-                            pt1[i+j] += pt2[i+j];
-                            pt2[i+j]  = pt1[i+j];
+                    for( unsigned int j = 0; j < outer_data_size; j += outer_stride ) {
+                        for( unsigned int i = 0; i < inner_data_size; i++ ) {
+                            pt1[start_pt1 + i+j] += pt2[i+j];
+                            pt2[i+j]  = pt1[start_pt1 + i+j];
                         }
-                        //memcpy( pt2, pt1, gsp[1]*nz_*sizeof( double ) );
-                        //pt1 += ny_*nz_;
-                        //pt2 += ny_*nz_;
                     }
                 }
             }
@@ -502,18 +413,6 @@ void SyncVectorPatch::sumAllComponents( std::vector<Field *> &fields, VectorPatc
             vecPatches( ipatch )->finalizeSumField( vecPatches.densitiesMPIy[ifield+2*nPatchMPIy], 1 ); // Jz
             for (int iNeighbor=0 ; iNeighbor<2 ; iNeighbor++) {
                 if ( vecPatches( ipatch )->is_a_MPI_neighbor( 1, ( iNeighbor+1 )%2 ) ) {
-// #ifdef SMILEI_OPENACC_MODE
-//                     Field* field = vecPatches.densitiesMPIy[ifield      ];
-//                     double* Jx   = field->recvFields_[(iNeighbor+1)%2+2]->data_;
-//                     int sizeofJx = field->recvFields_[(iNeighbor+1)%2+2]->size();
-//                     field = vecPatches.densitiesMPIy[ifield+nPatchMPIy  ];
-//                     double* Jy   = field->recvFields_[(iNeighbor+1)%2+2]->data_;
-//                     int sizeofJy = field->recvFields_[(iNeighbor+1)%2+2]->size();
-//                     field = vecPatches.densitiesMPIy[ifield+2*nPatchMPIy];
-//                     double*   Jz = field->recvFields_[(iNeighbor+1)%2+2]->data_;
-//                     int sizeofJz = field->recvFields_[(iNeighbor+1)%2+2]->size();
-//                     //#pragma acc update device( Jx[0:sizeofJx], Jy[0:sizeofJy], Jz[0:sizeofJz] )
-// #endif
                     vecPatches.densitiesMPIy[ifield             ]->inject_fields_sum( 1, iNeighbor, oversize[1] );
                     vecPatches.densitiesMPIy[ifield+nPatchMPIy  ]->inject_fields_sum( 1, iNeighbor, oversize[1] );
                     vecPatches.densitiesMPIy[ifield+2*nPatchMPIy]->inject_fields_sum( 1, iNeighbor, oversize[1] );
@@ -544,18 +443,6 @@ void SyncVectorPatch::sumAllComponents( std::vector<Field *> &fields, VectorPatc
                         vecPatches.densitiesMPIz[ifield             ]->extract_fields_sum( 2, iNeighbor, oversize[2] );
                         vecPatches.densitiesMPIz[ifield+nPatchMPIz  ]->extract_fields_sum( 2, iNeighbor, oversize[2] );
                         vecPatches.densitiesMPIz[ifield+2*nPatchMPIz]->extract_fields_sum( 2, iNeighbor, oversize[2] );
-// #ifdef SMILEI_OPENACC_MODE
-//                         Field* field = vecPatches.densitiesMPIz[ifield      ];
-//                         double* Jx   = field->sendFields_[iNeighbor+4]->data_;
-//                         int sizeofJx = field->sendFields_[iNeighbor+4]->size();
-//                         field = vecPatches.densitiesMPIz[ifield+nPatchMPIz  ];
-//                         double* Jy   = field->sendFields_[iNeighbor+4]->data_;
-//                         int sizeofJy = field->sendFields_[iNeighbor+4]->size();
-//                         field = vecPatches.densitiesMPIz[ifield+2*nPatchMPIz];
-//                         double*   Jz = field->sendFields_[iNeighbor+4]->data_;
-//                         int sizeofJz = field->sendFields_[iNeighbor+4]->size();
-//                         //#pragma acc update host( Jx[0:sizeofJx], Jy[0:sizeofJy], Jz[0:sizeofJz] )
-// #endif
                     }
                 }
                 vecPatches( ipatch )->initSumField( vecPatches.densitiesMPIz[ifield             ], 2, smpi, true ); // Jx
@@ -566,7 +453,7 @@ void SyncVectorPatch::sumAllComponents( std::vector<Field *> &fields, VectorPatc
             // iDim = 2 local
             const int nFieldLocalz = vecPatches.densitiesLocalz.size() / 3;
 
-#if defined( SMILEI_ACCELERATOR_MODE )
+#if defined( SMILEI_ACCELERATOR_GPU )
             const bool is_memory_on_device = vecPatches.densitiesLocalz.size() > 0 &&
                                              smilei::tools::gpu::HostDeviceMemoryManagement::IsHostPointerMappedOnDevice( vecPatches.densitiesLocalz[0]->data() );
 #endif
@@ -597,26 +484,25 @@ void SyncVectorPatch::sumAllComponents( std::vector<Field *> &fields, VectorPatc
                     int ipatch = vecPatches.LocalzIdx[ ifield-icomp*nFieldLocalz ];
                     if( vecPatches( ipatch )->MPI_me_ == vecPatches( ipatch )->MPI_neighbor_[2][0] ) {
                         //The patch below me belongs to the same MPI process than I.
-                        pt1 = &( fields[vecPatches( ipatch )->neighbor_[2][0]-h0+icomp*nPatches]->data_[size[2]] );
+                        pt1 = &( fields[vecPatches( ipatch )->neighbor_[2][0]-h0+icomp*nPatches]->data_[0] );
                         pt2 = &( vecPatches.densitiesLocalz[ifield]->data_[0] );
 
-                        const int outer_last   = nx_ * ny_ * nz_;
-                        const int outer_stride = nz_;
-                        const int inner_last   = gsp[2];
+                        const unsigned int outer_data_size   = nx_ * ny_ * nz_;
+                        const unsigned int outer_stride = nz_;
+                        const unsigned int inner_data_size   = gsp[2];
+                        const unsigned int start_pt1 = size[2];
 
-#if defined( SMILEI_OPENACC_MODE )
-                        int ptsize = vecPatches.densitiesLocalz[ifield]->size();
-                        int blabla = size[2];
-                        #pragma acc parallel if (is_memory_on_device) present(pt1[0-blabla:ptsize],pt2[0:ptsize])
+#if defined( SMILEI_ACCELERATOR_GPU_OACC )
+                        #pragma acc parallel if (is_memory_on_device) present(pt1[0:outer_data_size],pt2[0:outer_data_size])  //(pt1[0-blabla:ptsize],pt2[0:ptsize])
                         #pragma acc loop worker vector
 #elif defined( SMILEI_ACCELERATOR_GPU_OMP )
                         #pragma omp target if( is_memory_on_device )
-                         #pragma omp teams distribute parallel for collapse( 2 )
+                        #pragma omp teams distribute parallel for collapse( 2 )
 #endif
-                        for( unsigned int j = 0; j < outer_last; j += outer_stride ) {
-                            for( unsigned int i = 0; i < inner_last; i++ ) {
-                                pt1[i+j] += pt2[i+j];
-                                pt2[i+j] =  pt1[i+j];
+                        for( unsigned int j = 0; j < outer_data_size; j += outer_stride ) {
+                            for( unsigned int i = 0; i < inner_data_size; i++ ) {
+                                pt1[start_pt1 + i+j] += pt2[i+j];
+                                pt2[i+j] =  pt1[start_pt1 + i+j];
                             }
                         }
                     }
@@ -636,18 +522,6 @@ void SyncVectorPatch::sumAllComponents( std::vector<Field *> &fields, VectorPatc
                 vecPatches( ipatch )->finalizeSumField( vecPatches.densitiesMPIz[ifield+2*nPatchMPIz], 2 ); // Jz
                 for (int iNeighbor=0 ; iNeighbor<2 ; iNeighbor++) {
                     if ( vecPatches( ipatch )->is_a_MPI_neighbor( 2, ( iNeighbor+1 )%2 ) ) {
-// #ifdef SMILEI_OPENACC_MODE
-//                         Field* field = vecPatches.densitiesMPIz[ifield      ];
-//                         double* Jx   = field->recvFields_[(iNeighbor+1)%2+4]->data_;
-//                         int sizeofJx = field->recvFields_[(iNeighbor+1)%2+4]->size();
-//                         field = vecPatches.densitiesMPIz[ifield+nPatchMPIz  ];
-//                         double* Jy   = field->recvFields_[(iNeighbor+1)%2+4]->data_;
-//                         int sizeofJy = field->recvFields_[(iNeighbor+1)%2+4]->size();
-//                         field = vecPatches.densitiesMPIz[ifield+2*nPatchMPIz ];
-//                         double*   Jz = field->recvFields_[(iNeighbor+1)%2+4]->data_;
-//                         int sizeofJz = field->recvFields_[(iNeighbor+1)%2+4]->size();
-//                         //#pragma acc update device( Jx[0:sizeofJx], Jy[0:sizeofJy], Jz[0:sizeofJz] )
-// #endif
                         vecPatches.densitiesMPIz[ifield             ]->inject_fields_sum( 2, iNeighbor, oversize[2] );
                         vecPatches.densitiesMPIz[ifield+nPatchMPIz  ]->inject_fields_sum( 2, iNeighbor, oversize[2] );
                         vecPatches.densitiesMPIz[ifield+2*nPatchMPIz]->inject_fields_sum( 2, iNeighbor, oversize[2] );
@@ -672,98 +546,33 @@ void SyncVectorPatch::sumAllComponents( std::vector<Field *> &fields, VectorPatc
 
 void SyncVectorPatch::exchangeE( Params &params, VectorPatch &vecPatches, SmileiMPI *smpi )
 {
-    // full_B_exchange is true if (Buneman BC, Lehe, Bouchard or spectral solvers)
-    // E is exchange if spectral solver and/or at the end of initialisation of non-neutral plasma
-
-    if( !params.full_B_exchange ) {
-        SyncVectorPatch::exchangeAlongAllDirections<double,Field>( vecPatches.listEx_, vecPatches, smpi );
-        SyncVectorPatch::exchangeAlongAllDirections<double,Field>( vecPatches.listEy_, vecPatches, smpi );
-        SyncVectorPatch::exchangeAlongAllDirections<double,Field>( vecPatches.listEz_, vecPatches, smpi );
-    } else {
+    // E is exchanged if spectral solver and/or at the end of initialisation of non-neutral plasma
         SyncVectorPatch::exchangeSynchronizedPerDirection<double,Field>( vecPatches.listEx_, vecPatches, smpi );
         SyncVectorPatch::exchangeSynchronizedPerDirection<double,Field>( vecPatches.listEy_, vecPatches, smpi );
         SyncVectorPatch::exchangeSynchronizedPerDirection<double,Field>( vecPatches.listEz_, vecPatches, smpi );
-    }
-
-}
-
-void SyncVectorPatch::finalizeexchangeE( Params &params, VectorPatch &vecPatches )
-{
-    // full_B_exchange is true if (Buneman BC, Lehe, Bouchard or spectral solvers)
-    // E is exchange if spectral solver and/or at the end of initialisation of non-neutral plasma
-
-    if( !params.full_B_exchange ) {
-        SyncVectorPatch::finalizeExchangeAlongAllDirections( vecPatches.listEx_, vecPatches );
-        SyncVectorPatch::finalizeExchangeAlongAllDirections( vecPatches.listEy_, vecPatches );
-        SyncVectorPatch::finalizeExchangeAlongAllDirections( vecPatches.listEz_, vecPatches );
-    }
-    //else
-    //    done in exchangeSynchronizedPerDirection
 }
 
 void SyncVectorPatch::exchangeB( Params &params, VectorPatch &vecPatches, SmileiMPI *smpi )
 {
-    // full_B_exchange is true if (Buneman BC, Lehe, Bouchard or spectral solvers)
-
     if( vecPatches.listBx_[0]->dims_.size()==1 ) {
         // Exchange Bs0 : By_ and Bz_ (dual in X)
         SyncVectorPatch::exchangeAllComponentsAlongX( vecPatches.Bs0, vecPatches, smpi );
     } else {
-        if( params.full_B_exchange ) {
-            // Exchange Bx_ in Y then X
-            SyncVectorPatch::exchangeSynchronizedPerDirection<double,Field>( vecPatches.listBx_, vecPatches, smpi );
-            // Exchange By_ in Y then X
-            SyncVectorPatch::exchangeSynchronizedPerDirection<double,Field>( vecPatches.listBy_, vecPatches, smpi );
-            // Exchange Bz_ in Y then X
-            SyncVectorPatch::exchangeSynchronizedPerDirection<double,Field>( vecPatches.listBz_, vecPatches, smpi );
-
-        } else {
-            if( vecPatches.listBx_[0]->dims_.size()==2 ) {
-                // Exchange Bs0 : By_ and Bz_ (dual in X)
-                SyncVectorPatch::exchangeAllComponentsAlongX( vecPatches.Bs0, vecPatches, smpi );
-                // Exchange Bs1 : Bx_ and Bz_ (dual in Y)
-                SyncVectorPatch::exchangeAllComponentsAlongY( vecPatches.Bs1, vecPatches, smpi );
-            } else if( vecPatches.listBx_[0]->dims_.size()==3 ) {
-                // Exchange Bs0 : By_ and Bz_ (dual in X)
-                SyncVectorPatch::exchangeAllComponentsAlongX( vecPatches.Bs0, vecPatches, smpi );
-                // Exchange Bs1 : Bx_ and Bz_ (dual in Y)
-                SyncVectorPatch::exchangeAllComponentsAlongY( vecPatches.Bs1, vecPatches, smpi );
-                // Exchange Bs2 : Bx_ and By_ (dual in Z)
-                SyncVectorPatch::exchangeAllComponentsAlongZ( vecPatches.Bs2, vecPatches, smpi );
-            }
-        }
-    }
+        // Exchange Bx_ in Y then X
+        SyncVectorPatch::exchangeSynchronizedPerDirection<double,Field>( vecPatches.listBx_, vecPatches, smpi );
+        // Exchange By_ in Y then X
+        SyncVectorPatch::exchangeSynchronizedPerDirection<double,Field>( vecPatches.listBy_, vecPatches, smpi );
+        // Exchange Bz_ in Y then X
+        SyncVectorPatch::exchangeSynchronizedPerDirection<double,Field>( vecPatches.listBz_, vecPatches, smpi );
+   }
 }
 
 void SyncVectorPatch::finalizeexchangeB( Params &params, VectorPatch &vecPatches )
 {
-    // full_B_exchange is true if (Buneman BC, Lehe, Bouchard or spectral solvers)
-
     if( vecPatches.listBx_[0]->dims_.size()==1 ) {
         // Finalize exchange Bs0 : By_ and Bz_ (dual in X)
         SyncVectorPatch::finalizeExchangeAllComponentsAlongX( vecPatches );
-    } else if( vecPatches.listBx_[0]->dims_.size()==2 ) {
-        if( !params.full_B_exchange ) {
-            // Finalize exchange Bs0 : By_ and Bz_ (dual in X)
-            SyncVectorPatch::finalizeExchangeAllComponentsAlongX( vecPatches );
-            // Finalize exchange Bs1 : Bx_ and Bz_ (dual in Y)
-            SyncVectorPatch::finalizeExchangeAllComponentsAlongY( vecPatches );
-        }
-        //else
-        //    done in exchangeSynchronizedPerDirection
-    } else if( vecPatches.listBx_[0]->dims_.size()==3 ) {
-        if( !params.full_B_exchange ) {
-            // Finalize exchange Bs0 : By_ and Bz_ (dual in X)
-            SyncVectorPatch::finalizeExchangeAllComponentsAlongX( vecPatches );
-            // Finalize exchange Bs1 : Bx_ and Bz_ (dual in Y)
-            SyncVectorPatch::finalizeExchangeAllComponentsAlongY( vecPatches );
-            // Finalize exchange Bs2 : Bx_ and By_ (dual in Z)
-            SyncVectorPatch::finalizeExchangeAllComponentsAlongZ( vecPatches );
-        }
-        //else
-        //    done in exchangeSynchronizedPerDirection
-    }
-
+    } 
 }
 
 void SyncVectorPatch::exchangeJ( Params &, VectorPatch &vecPatches, SmileiMPI *smpi )
@@ -803,38 +612,13 @@ void SyncVectorPatch::exchangeE( Params &, VectorPatch &vecPatches, int imode, S
     SyncVectorPatch::finalizeExchangeAlongAllDirections( vecPatches.listEt_[imode], vecPatches );
 }
 
-void SyncVectorPatch::exchangeBmBTIS3( Params &params, VectorPatch &vecPatches, int imode, SmileiMPI *smpi )
+void SyncVectorPatch::exchangeBmBTIS3( Params &/*params*/, VectorPatch &vecPatches, int imode, SmileiMPI *smpi )
 {
     SyncVectorPatch::exchangeAlongAllDirections<complex<double>,cField>( vecPatches.listBr_mBTIS3[imode], vecPatches, smpi );
     SyncVectorPatch::finalizeExchangeAlongAllDirections( vecPatches.listBr_mBTIS3[imode], vecPatches );
     SyncVectorPatch::exchangeAlongAllDirections<complex<double>,cField>( vecPatches.listBt_mBTIS3[imode], vecPatches, smpi );
     SyncVectorPatch::finalizeExchangeAlongAllDirections( vecPatches.listBt_mBTIS3[imode], vecPatches );
 }
-
-// void SyncVectorPatch::finalizeexchangeB( Params &, VectorPatch &, int )
-// {
-// }
-// 
-// void SyncVectorPatch::finalizeexchangeE( Params &, VectorPatch &, int )
-// {
-// }
-
-
-//void SyncVectorPatch::exchangeB( Params &, VectorPatch &vecPatches, int imode, SmileiMPI *smpi )
-//{
-//
-//    SyncVectorPatch::exchangeComplex( vecPatches.listBl_[imode], vecPatches, smpi );
-//    SyncVectorPatch::exchangeComplex( vecPatches.listBr_[imode], vecPatches, smpi );
-//    SyncVectorPatch::exchangeComplex( vecPatches.listBt_[imode], vecPatches, smpi );
-//}
-
-//void SyncVectorPatch::finalizeexchangeB( Params &, VectorPatch &vecPatches, int imode )
-//{
-//
-//    SyncVectorPatch::finalizeexchangeComplex( vecPatches.listBl_[imode], vecPatches );
-//    SyncVectorPatch::finalizeexchangeComplex( vecPatches.listBr_[imode], vecPatches );
-//    SyncVectorPatch::finalizeexchangeComplex( vecPatches.listBt_[imode], vecPatches );
-//}
 
 void SyncVectorPatch::exchangeA( Params &params, VectorPatch &vecPatches, SmileiMPI *smpi )
 {
@@ -887,7 +671,7 @@ void SyncVectorPatch::exchangeEnvEx( Params &params, VectorPatch &vecPatches, Sm
     }
 }
 
-void SyncVectorPatch::exchangeBmBTIS3( Params &params, VectorPatch &vecPatches, SmileiMPI *smpi )
+void SyncVectorPatch::exchangeBmBTIS3( Params &/*params*/, VectorPatch &vecPatches, SmileiMPI *smpi )
 {   // exchange BmBTIS3 in Cartesian geometries
 
     // exchange ByBTIS3 
@@ -1294,6 +1078,13 @@ void SyncVectorPatch::exchangeSynchronizedPerDirection( std::vector<Field *> fie
         }
     }
 
+#if defined( SMILEI_ACCELERATOR_GPU )
+    field2 = static_cast<F *>( fields[0] ); 
+    const bool is_memory_on_device = smilei::tools::gpu::HostDeviceMemoryManagement::GetDevicePointer( &( *field2 )( 0 ) )  != nullptr;
+#else
+    const bool is_memory_on_device = false;
+#endif
+
     if( fields[0]->dims_.size()>2 ) {
 
         // Dimension 2
@@ -1310,7 +1101,7 @@ void SyncVectorPatch::exchangeSynchronizedPerDirection( std::vector<Field *> fie
                 }
             }
             if ( !dynamic_cast<cField*>( fields[ipatch] ) )
-                vecPatches( ipatch )->initExchange( fields[ipatch], 2, smpi );
+                vecPatches( ipatch )->initExchange( fields[ipatch], 2, smpi,  is_memory_on_device );
             else
                 vecPatches( ipatch )->initExchangeComplex( fields[ipatch], 2, smpi );
         }
@@ -1323,7 +1114,6 @@ void SyncVectorPatch::exchangeSynchronizedPerDirection( std::vector<Field *> fie
 #endif
         for( unsigned int ipatch=0 ; ipatch<fields.size() ; ipatch++ ) {
             vecPatches( ipatch )->finalizeExchange( fields[ipatch], 2 );
-
             for (int iNeighbor=0 ; iNeighbor<2 ; iNeighbor++) {
                 if ( vecPatches( ipatch )->is_a_MPI_neighbor( 2, ( iNeighbor+1 )%2 ) ) {
                     fields[ipatch]->inject_fields_exch( 2, iNeighbor, oversize[2] );
@@ -1338,17 +1128,24 @@ void SyncVectorPatch::exchangeSynchronizedPerDirection( std::vector<Field *> fie
             if( vecPatches( ipatch )->MPI_me_ == vecPatches( ipatch )->MPI_neighbor_[2][0] ) {
                 field1 = static_cast<F *>( fields[vecPatches( ipatch )->neighbor_[2][0]-h0]  );
                 field2 = static_cast<F *>( fields[ipatch] );
-                pt1 = &( *field1 )( size[2] );
+                pt1 = &( *field1 )( 0 );
                 pt2 = &( *field2 )( 0 );
-                //for (unsigned int in = oversize[0] ; in < nx_-oversize[0]; in ++){
+
+                const unsigned int start_pt1 = size[2];
+#ifdef SMILEI_ACCELERATOR_GPU_OACC
+                #pragma acc parallel if(is_memory_on_device) present(pt1[0:nx_*ny_*nz_],pt2[0:nx_*ny_*nz_]) 
+                #pragma acc loop gang worker vector
+#elif defined( SMILEI_ACCELERATOR_GPU_OMP )
+                #pragma omp target if(is_memory_on_device)
+                #pragma omp teams distribute parallel for collapse( 3 )
+#endif
                 for( unsigned int in = 0 ; in < nx_ ; in ++ ) {
                     unsigned int i = in * ny_*nz_;
-                    //for (unsigned int jn = oversize[1] ; jn < ny_-oversize[1] ; jn ++){
                     for( unsigned int jn = 0 ; jn < ny_ ; jn ++ ) {
                         unsigned int j = jn *nz_;
                         for( unsigned int k = 0 ; k < oversize[2] ; k++ ) {
-                            pt2[i+j+k] = pt1[i+j+k] ;
-                            pt1[i+j+k+gsp[2]] = pt2[i+j+k+gsp[2]] ;
+                            pt2[i+j+k] = pt1[start_pt1 + i+j+k] ;
+                            pt1[start_pt1 + i+j+k+gsp[2]] = pt2[i+j+k+gsp[2]] ;
                         }
                     }
                 }
@@ -1357,61 +1154,72 @@ void SyncVectorPatch::exchangeSynchronizedPerDirection( std::vector<Field *> fie
         } // End for( ipatch )
     }
 
+    if( fields[0]->dims_.size()>1 ) {
+
     // Dimension 1
 #ifndef _NO_MPI_TM
     #pragma omp for schedule(static)
 #else
     #pragma omp single
 #endif
-    for( unsigned int ipatch=0 ; ipatch<fields.size() ; ipatch++ ) {
-        for (int iNeighbor=0 ; iNeighbor<2 ; iNeighbor++) {
-            if ( vecPatches( ipatch )->is_a_MPI_neighbor( 1, iNeighbor ) ) {
-                fields[ipatch]->create_sub_fields  ( 1, iNeighbor, oversize[1] );
-                fields[ipatch]->extract_fields_exch( 1, iNeighbor, oversize[1] );
+        for( unsigned int ipatch=0 ; ipatch<fields.size() ; ipatch++ ) {
+            for (int iNeighbor=0 ; iNeighbor<2 ; iNeighbor++) {
+                if ( vecPatches( ipatch )->is_a_MPI_neighbor( 1, iNeighbor ) ) {
+                    fields[ipatch]->create_sub_fields  ( 1, iNeighbor, oversize[1] );
+                    fields[ipatch]->extract_fields_exch( 1, iNeighbor, oversize[1] );
+                }
             }
+            if ( !dynamic_cast<cField*>( fields[ipatch] ) )
+                vecPatches( ipatch )->initExchange( fields[ipatch], 1, smpi, is_memory_on_device );
+            else
+                vecPatches( ipatch )->initExchangeComplex( fields[ipatch], 1, smpi );
         }
-        if ( !dynamic_cast<cField*>( fields[ipatch] ) )
-            vecPatches( ipatch )->initExchange( fields[ipatch], 1, smpi );
-        else
-            vecPatches( ipatch )->initExchangeComplex( fields[ipatch], 1, smpi );
-    }
 
 #ifndef _NO_MPI_TM
     #pragma omp for schedule(static)
 #else
     #pragma omp single
 #endif
-    for( unsigned int ipatch=0 ; ipatch<fields.size() ; ipatch++ ) {
-        vecPatches( ipatch )->finalizeExchange( fields[ipatch], 1 );
+        for( unsigned int ipatch=0 ; ipatch<fields.size() ; ipatch++ ) {
+            vecPatches( ipatch )->finalizeExchange( fields[ipatch], 1 );
 
-        for (int iNeighbor=0 ; iNeighbor<2 ; iNeighbor++) {
-            if ( vecPatches( ipatch )->is_a_MPI_neighbor( 1, ( iNeighbor+1 )%2 ) ) {
-                fields[ipatch]->inject_fields_exch( 1, iNeighbor, oversize[1] );
-            }
-        }
-    }
-
-    #pragma omp for schedule(static) private(pt1,pt2)
-    for( unsigned int ipatch=0 ; ipatch<fields.size() ; ipatch++ ) {
-
-        gsp[1] = ( oversize[1] + 1 + fields[0]->isDual_[1] ); //Ghost size primal
-        if( vecPatches( ipatch )->MPI_me_ == vecPatches( ipatch )->MPI_neighbor_[1][0] ) {
-            field1 = static_cast<F *>( fields[vecPatches( ipatch )->neighbor_[1][0]-h0]  );
-            field2 = static_cast<F *>( fields[ipatch] );
-            pt1 = &( *field1 )( size[1]*nz_ );
-            pt2 = &( *field2 )( 0 );
-            for( unsigned int in = 0 ; in < nx_ ; in ++ ) {
-                //for (unsigned int in = oversize[0] ; in < nx_-oversize[0] ; in ++){ // <== This doesn't work. Why ??
-                unsigned int i = in * ny_*nz_;
-                for( unsigned int j = 0 ; j < oversize[1]*nz_ ; j++ ) {
-                    // Rewrite with memcpy ?
-                    pt2[i+j] = pt1[i+j] ;
-                    pt1[i+j+gsp[1]*nz_] = pt2[i+j+gsp[1]*nz_] ;
+            for (int iNeighbor=0 ; iNeighbor<2 ; iNeighbor++) {
+                if ( vecPatches( ipatch )->is_a_MPI_neighbor( 1, ( iNeighbor+1 )%2 ) ) {
+                    fields[ipatch]->inject_fields_exch( 1, iNeighbor, oversize[1] );
                 }
             }
-        } // End if ( MPI_me_ == MPI_neighbor_[1][0] )
+        }
 
-    } // End for( ipatch )
+        #pragma omp for schedule(static) private(pt1,pt2)
+        for( unsigned int ipatch=0 ; ipatch<fields.size() ; ipatch++ ) {
+           
+            gsp[1] = ( oversize[1] + 1 + fields[0]->isDual_[1] ); //Ghost size primal
+            if( vecPatches( ipatch )->MPI_me_ == vecPatches( ipatch )->MPI_neighbor_[1][0] ) {
+                field1 = static_cast<F *>( fields[vecPatches( ipatch )->neighbor_[1][0]-h0]  );
+                field2 = static_cast<F *>( fields[ipatch] );
+                pt1 = &( *field1 )( 0 );
+                pt2 = &( *field2 )( 0 );
+
+                const unsigned int start_pt1 = size[1]*nz_;
+#ifdef SMILEI_ACCELERATOR_GPU_OACC
+                #pragma acc parallel if(is_memory_on_device) present(pt1[0:nx_*ny_*nz_],pt2[0:nx_*ny_*nz_])
+                #pragma acc loop gang worker vector
+#elif defined( SMILEI_ACCELERATOR_GPU_OMP )
+                #pragma omp target if(is_memory_on_device)
+                #pragma omp teams distribute parallel for collapse( 2 )
+#endif
+                for( unsigned int in = 0 ; in < nx_ ; in ++ ) {
+                    unsigned int i = in * ny_*nz_;
+                    for( unsigned int j = 0 ; j < oversize[1]*nz_ ; j++ ) {
+                        // Rewrite with memcpy ?
+                        pt2[i+j] = pt1[start_pt1+ i+j] ;
+                        pt1[start_pt1 + i+j+gsp[1]*nz_] = pt2[i+j+gsp[1]*nz_] ;
+                    }
+                }
+            } // End if ( MPI_me_ == MPI_neighbor_[1][0] )
+
+        } // End for( ipatch )
+    }
 
     // Dimension 0
 #ifndef _NO_MPI_TM
@@ -1424,10 +1232,10 @@ void SyncVectorPatch::exchangeSynchronizedPerDirection( std::vector<Field *> fie
             if ( vecPatches( ipatch )->is_a_MPI_neighbor( 0, iNeighbor ) ) {
                 fields[ipatch]->create_sub_fields  ( 0, iNeighbor, oversize[0] );
                 fields[ipatch]->extract_fields_exch( 0, iNeighbor, oversize[0] );
-            }
+	    }
         }
         if ( !dynamic_cast<cField*>( fields[ipatch] ) )
-            vecPatches( ipatch )->initExchange( fields[ipatch], 0, smpi );
+            vecPatches( ipatch )->initExchange( fields[ipatch], 0, smpi, is_memory_on_device );
         else
             vecPatches( ipatch )->initExchangeComplex( fields[ipatch], 0, smpi );
     }
@@ -1447,8 +1255,6 @@ void SyncVectorPatch::exchangeSynchronizedPerDirection( std::vector<Field *> fie
         }
     }
 
-
-
     gsp[0] = ( oversize[0] + 1 + fields[0]->isDual_[0] ); //Ghost size primal
 
     #pragma omp for schedule(static) private(pt1,pt2)
@@ -1459,8 +1265,18 @@ void SyncVectorPatch::exchangeSynchronizedPerDirection( std::vector<Field *> fie
             field2 = static_cast<F *>( fields[ipatch] );
             pt1 = &( *field1 )( ( size[0] )*ny_*nz_ );
             pt2 = &( *field2 )( 0 );
-            memcpy( pt2, pt1, oversize[0]*ny_*nz_*sizeof( T ) );
-            memcpy( pt1+gsp[0]*ny_*nz_, pt2+gsp[0]*ny_*nz_, oversize[0]*ny_*nz_*sizeof( T ) );
+            if( is_memory_on_device ) {
+                smilei::tools::gpu::HostDeviceMemoryManagement::DeviceMemoryCopy( smilei::tools::gpu::HostDeviceMemoryManagement::GetDevicePointer( pt2 ),
+                                                                                    smilei::tools::gpu::HostDeviceMemoryManagement::GetDevicePointer( pt1 ),
+                                                                                    oversize[0] * ny_ * nz_ );
+
+                smilei::tools::gpu::HostDeviceMemoryManagement::DeviceMemoryCopy( smilei::tools::gpu::HostDeviceMemoryManagement::GetDevicePointer( pt1 ) + gsp[0] * ny_ * nz_,
+                                                                                    smilei::tools::gpu::HostDeviceMemoryManagement::GetDevicePointer( pt2 ) + gsp[0] * ny_ * nz_,
+                                                                                    oversize[0] * ny_ * nz_ );
+            } else {
+                memcpy( pt2, pt1, oversize[0]*ny_*nz_*sizeof( T ) );
+                memcpy( pt1+gsp[0]*ny_*nz_, pt2+gsp[0]*ny_*nz_, oversize[0]*ny_*nz_*sizeof( T ) );
+            }    
         } // End if ( MPI_me_ == MPI_neighbor_[0][0] )
 
     } // End for( ipatch )
@@ -1493,15 +1309,6 @@ void SyncVectorPatch::exchangeAllComponentsAlongX( std::vector<Field *> &fields,
                 vecPatches.B_MPIx[ifield      ]->extract_fields_exch( 0, iNeighbor, oversize );
                 vecPatches.B_MPIx[ifield+nMPIx]->create_sub_fields  ( 0, iNeighbor, oversize );
                 vecPatches.B_MPIx[ifield+nMPIx]->extract_fields_exch( 0, iNeighbor, oversize );
-#ifdef SMILEI_OPENACC_MODE
-                Field* field = vecPatches.B_MPIx[ifield      ];
-                double* By   = field->sendFields_[iNeighbor]->data_;
-                int sizeofBy = field->sendFields_[iNeighbor]->size();
-                field        = vecPatches.B_MPIx[ifield+nMPIx];
-                double* Bz   = field->sendFields_[iNeighbor]->data_;
-                int sizeofBz = field->sendFields_[iNeighbor]->size();
-                //#pragma acc update host(By[0:sizeofBy],Bz[0:sizeofBz])
-#endif
             }
         }
         vecPatches( ipatch )->initExchange( vecPatches.B_MPIx[ifield      ], 0, smpi, true ); // By
@@ -1586,15 +1393,6 @@ void SyncVectorPatch::finalizeExchangeAllComponentsAlongX( VectorPatch &vecPatch
         vecPatches( ipatch )->finalizeExchange( vecPatches.B_MPIx[ifield+nMPIx], 0 ); // Bz
         for (int iNeighbor=0 ; iNeighbor<2 ; iNeighbor++) {
             if ( vecPatches( ipatch )->is_a_MPI_neighbor( 0, ( iNeighbor+1 )%2 ) ) {
-#ifdef SMILEI_OPENACC_MODE
-                Field* field = vecPatches.B_MPIx[ifield      ];
-                double* By   = field->recvFields_[(iNeighbor+1)%2]->data_;
-                int sizeofBy = field->recvFields_[(iNeighbor+1)%2]->size();
-                field        = vecPatches.B_MPIx[ifield+nMPIx];
-                double* Bz   = field->recvFields_[(iNeighbor+1)%2]->data_;
-                int sizeofBz = field->recvFields_[(iNeighbor+1)%2]->size();
-                //#pragma acc update device(By[0:sizeofBy],Bz[0:sizeofBz])
-#endif
                 vecPatches.B_MPIx[ifield      ]->inject_fields_exch( 0, iNeighbor, oversize );
                 vecPatches.B_MPIx[ifield+nMPIx]->inject_fields_exch( 0, iNeighbor, oversize );
             }
@@ -1629,15 +1427,6 @@ void SyncVectorPatch::exchangeAllComponentsAlongY( std::vector<Field *> &fields,
                 vecPatches.B1_MPIy[ifield      ]->extract_fields_exch( 1, iNeighbor, oversize );
                 vecPatches.B1_MPIy[ifield+nMPIy]->create_sub_fields  ( 1, iNeighbor, oversize );
                 vecPatches.B1_MPIy[ifield+nMPIy]->extract_fields_exch( 1, iNeighbor, oversize );
-#ifdef SMILEI_OPENACC_MODE
-                Field* field = vecPatches.B1_MPIy[ifield      ];
-                double* Bx   = field->sendFields_[iNeighbor+2]->data_;
-                int sizeofBx = field->sendFields_[iNeighbor+2]->size();
-                field        = vecPatches.B1_MPIy[ifield+nMPIy];
-                double* Bz   = field->sendFields_[iNeighbor+2]->data_;
-                int sizeofBz = field->sendFields_[iNeighbor+2]->size();
-                //#pragma acc update host(Bx[0:sizeofBx],Bz[0:sizeofBz])
-#endif
             }
         }
         vecPatches( ipatch )->initExchange( vecPatches.B1_MPIy[ifield      ], 1, smpi, true ); // Bx
@@ -1675,22 +1464,25 @@ void SyncVectorPatch::exchangeAllComponentsAlongY( std::vector<Field *> &fields,
 
             int ipatch = vecPatches.LocalyIdx[ ifield-icomp*nFieldLocaly ];
             if( vecPatches( ipatch )->MPI_me_ == vecPatches( ipatch )->MPI_neighbor_[1][0] ) {
-                pt1 = &( fields[vecPatches( ipatch )->neighbor_[1][0]-h0+icomp*nPatches]->data_[size*nz_] );
+                //pt1 = &( fields[vecPatches( ipatch )->neighbor_[1][0]-h0+icomp*nPatches]->data_[size*nz_] );
+                pt1 = &( fields[vecPatches( ipatch )->neighbor_[1][0]-h0+icomp*nPatches]->data_[0] );
                 pt2 = &( vecPatches.B1_localy[ifield]->data_[0] );
-#ifdef SMILEI_OPENACC_MODE
-                int ptsize = vecPatches.B1_localy[ifield]->size();
-                #pragma acc parallel present(pt1[0-size*nz_:ptsize],pt2[0:ptsize])
+
+                const unsigned int start_pt1 = size*nz_;
+#ifdef SMILEI_ACCELERATOR_GPU_OACC
+                //int ptsize = vecPatches.B1_localy[ifield]->size();
+                //int sizetnz = size*nz_;
+                #pragma acc parallel present(pt1[0:nx_*ny_*nz_],pt2[0:nx_*ny_*nz_])  //(pt1[0-size*nz_:ptsize],pt2[0:ptsize])
                 #pragma acc loop gang worker vector
 #elif defined( SMILEI_ACCELERATOR_GPU_OMP )
-                const int ptsize = ( nx_ * ny_ * nz_ ) - ( ny_ * nz_ ) + oversize * nz_ + gsp * nz_;
-    #pragma omp target
-    #pragma omp teams distribute parallel for collapse( 2 )
+                #pragma omp target
+                #pragma omp teams distribute parallel for collapse( 2 )
 #endif
                 for( unsigned int i = 0 ; i < nx_*ny_*nz_ ; i += ny_*nz_ ) {
                     // for filter
                     for( unsigned int j = 0 ; j < oversize*nz_ ; j++ ) {
-                        pt2[i+j] = pt1[i+j] ;
-                        pt1[i+j+gsp*nz_] = pt2[i+j+gsp*nz_] ;
+                        pt2[i+j] = pt1[start_pt1 + i+j] ;
+                        pt1[start_pt1 + i+j+gsp*nz_] = pt2[i+j+gsp*nz_] ;
                     } // mempy to do
                 }
             } // End if ( MPI_me_ == MPI_neighbor_[1][0] )
@@ -1717,15 +1509,6 @@ void SyncVectorPatch::finalizeExchangeAllComponentsAlongY( VectorPatch &vecPatch
         vecPatches( ipatch )->finalizeExchange( vecPatches.B1_MPIy[ifield+nMPIy], 1 ); // Bz
         for (int iNeighbor=0 ; iNeighbor<2 ; iNeighbor++) {
             if ( vecPatches( ipatch )->is_a_MPI_neighbor( 1, ( iNeighbor+1 )%2 ) ) {
-#ifdef SMILEI_OPENACC_MODE
-                Field* field = vecPatches.B1_MPIy[ifield      ];
-                double* Bx   = field->recvFields_[(iNeighbor+1)%2+2]->data_;
-                int sizeofBx = field->recvFields_[(iNeighbor+1)%2+2]->size();
-                field        = vecPatches.B1_MPIy[ifield+nMPIy];
-                double* Bz   = field->recvFields_[(iNeighbor+1)%2+2]->data_;
-                int sizeofBz = field->recvFields_[(iNeighbor+1)%2+2]->size();
-                //#pragma acc update device(Bx[0:sizeofBx],Bz[0:sizeofBz])
-#endif
                 vecPatches.B1_MPIy[ifield      ]->inject_fields_exch( 1, iNeighbor, oversize );
                 vecPatches.B1_MPIy[ifield+nMPIy]->inject_fields_exch( 1, iNeighbor, oversize );
             }
@@ -1760,15 +1543,6 @@ void SyncVectorPatch::exchangeAllComponentsAlongZ( std::vector<Field *> fields, 
                 vecPatches.B2_MPIz[ifield      ]->extract_fields_exch( 2, iNeighbor, oversize );
                 vecPatches.B2_MPIz[ifield+nMPIz]->create_sub_fields  ( 2, iNeighbor, oversize );
                 vecPatches.B2_MPIz[ifield+nMPIz]->extract_fields_exch( 2, iNeighbor, oversize );
-#ifdef SMILEI_OPENACC_MODE
-                Field* field = vecPatches.B2_MPIz[ifield      ];
-                double* Bx   = field->sendFields_[iNeighbor+4]->data_;
-                int sizeofBx = field->sendFields_[iNeighbor+4]->size();
-                field        = vecPatches.B2_MPIz[ifield+nMPIz];
-                double* By   = field->sendFields_[iNeighbor+4]->data_;
-                int sizeofBy = field->sendFields_[iNeighbor+4]->size();
-                //#pragma acc update host(Bx[0:sizeofBx],By[0:sizeofBy])
-#endif
             }
         }
         vecPatches( ipatch )->initExchange( vecPatches.B2_MPIz[ifield],       2, smpi, true ); // Bx
@@ -1803,22 +1577,24 @@ void SyncVectorPatch::exchangeAllComponentsAlongZ( std::vector<Field *> fields, 
 
             int ipatch = vecPatches.LocalzIdx[ ifield-icomp*nFieldLocalz ];
             if( vecPatches( ipatch )->MPI_me_ == vecPatches( ipatch )->MPI_neighbor_[2][0] ) {
-                pt1 = &( fields[vecPatches( ipatch )->neighbor_[2][0]-h0+icomp*nPatches]->data_[size] );
+                //pt1 = &( fields[vecPatches( ipatch )->neighbor_[2][0]-h0+icomp*nPatches]->data_[size] );
+                pt1 = &( fields[vecPatches( ipatch )->neighbor_[2][0]-h0+icomp*nPatches]->data_[0] );
                 pt2 = &( vecPatches.B2_localz[ifield]->data_[0] );
-#ifdef SMILEI_OPENACC_MODE
-                int ptsize = vecPatches.B2_localz[ifield]->size();
-                #pragma acc parallel present(pt1[0-size:ptsize],pt2[0:ptsize])
+
+                const unsigned int start_pt1 = size;
+#ifdef SMILEI_ACCELERATOR_GPU_OACC
+                //int ptsize = vecPatches.B2_localz[ifield]->size();
+                #pragma acc parallel present(pt1[0:nx_*ny_*nz_],pt2[0:nx_*ny_*nz_])  //(pt1[0-size:ptsize],pt2[0:ptsize])
                 #pragma acc loop gang worker vector
 #elif defined( SMILEI_ACCELERATOR_GPU_OMP )
-                const int ptsize = ( nx_ * ny_ * nz_ ) - ( ny_ * nz_ ) + ( ny_ * nz_ ) - nz_ + oversize;
-    #pragma omp target
-    #pragma omp teams distribute parallel for collapse( 3 )
+                #pragma omp target
+                #pragma omp teams distribute parallel for collapse( 3 )
 #endif
                 for( unsigned int i = 0 ; i < nx_*ny_*nz_ ; i += ny_*nz_ ) {
                     for( unsigned int j = 0 ; j < ny_*nz_ ; j += nz_ ) {
                         for( unsigned int k = 0 ; k < oversize ; k++ ) {
-                            pt2[i+j+k] = pt1[i+j+k] ;
-                            pt1[i+j+k+gsp] = pt2[i+j+k+gsp] ;
+                            pt2[i+j+k] = pt1[start_pt1 + i+j+k] ;
+                            pt1[start_pt1 + i+j+k+gsp] = pt2[i+j+k+gsp] ;
                         }
                     }
                 }
@@ -1845,15 +1621,6 @@ void SyncVectorPatch::finalizeExchangeAllComponentsAlongZ( VectorPatch &vecPatch
         vecPatches( ipatch )->finalizeExchange( vecPatches.B2_MPIz[ifield+nMPIz], 2 ); // By
         for (int iNeighbor=0 ; iNeighbor<2 ; iNeighbor++) {
             if ( vecPatches( ipatch )->is_a_MPI_neighbor( 2, ( iNeighbor+1 )%2 ) ) {
-#ifdef SMILEI_OPENACC_MODE
-                Field* field = vecPatches.B2_MPIz[ifield      ];
-                double* Bx   = field->recvFields_[(iNeighbor+1)%2+4]->data_;
-                int sizeofBx = field->recvFields_[(iNeighbor+1)%2+4]->size();
-                field        = vecPatches.B2_MPIz[ifield+nMPIz];
-                double* By   = field->recvFields_[(iNeighbor+1)%2+4]->data_;
-                int sizeofBy = field->recvFields_[(iNeighbor+1)%2+4]->size();
-                //#pragma acc update device(Bx[0:sizeofBx],By[0:sizeofBy])
-#endif
                 vecPatches.B2_MPIz[ifield      ]->inject_fields_exch( 2, iNeighbor, oversize );
                 vecPatches.B2_MPIz[ifield+nMPIz]->inject_fields_exch( 2, iNeighbor, oversize );
             }

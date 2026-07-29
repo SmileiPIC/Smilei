@@ -521,6 +521,105 @@ void ElectroMagn::applyPrescribedFields( Patch *patch, double time )
             applyPrescribedField( allFields[pf->index], pf->profile, patch, time );
         }
     }
+
+    //if AM, apply boundary conditions on fields "below axis" to account for prescribed modifications
+    if( dynamic_cast<ElectroMagnAM *>( patch->EMfields ) ) {
+        ElectroMagnAM *fields = static_cast<ElectroMagnAM *>( patch->EMfields );
+        const unsigned int nl_p = fields->dimPrim[0];
+        const unsigned int nl_d = fields->dimDual[0];
+        const unsigned int nr_p = fields->dimPrim[1];
+        const unsigned int nr_d = fields->dimDual[1];
+        bool isYmin = fields->isYmin;
+        int oversize_r = fields->oversize[1];
+        if( isYmin ) { 
+            for( unsigned int imode=0 ; imode < (*fields).nmodes ; imode++ ) {
+                cField2D *El = ( static_cast<ElectroMagnAM *>( fields ) )->El_[imode];
+                cField2D *Er = ( static_cast<ElectroMagnAM *>( fields ) )->Er_[imode];
+                cField2D *Et = ( static_cast<ElectroMagnAM *>( fields ) )->Et_[imode];
+                cField2D *Bl = ( static_cast<ElectroMagnAM *>( fields ) )->Bl_m[imode];
+                cField2D *Br = ( static_cast<ElectroMagnAM *>( fields ) )->Br_m[imode];
+                cField2D *Bt = ( static_cast<ElectroMagnAM *>( fields ) )->Bt_m[imode];
+                
+                // Conditions on axis for electric and magnetic fields
+                if( imode==0 ) {
+                    for( unsigned int i=0 ; i<nl_p  ; i++ ) {
+                        //( *Et )( i, oversize_r )=0; //We assume this conditions is well matched by the presribed fields already
+                        ( *Et )( i, oversize_r-1 )=-( *Et )( i, oversize_r+1 );
+                    }
+                    for( unsigned int i=0 ; i<nl_p  ; i++ ) {
+                        ( *Er )( i, oversize_r )= -( *Er )( i, oversize_r+1 );
+                    }
+                    for( unsigned int i=0 ; i<nl_d ; i++ ) {
+                        // We assume the prescribed fields are solution of maxwell's equations on axis
+                        //( *El )( i, oversize_r )+= 4.*dt_ov_dr*( *Bt )( i, oversize_r+1 )-dt*( *Jl )( i, oversize_r );
+                        ( *El )( i, oversize_r-1 )=( *El )( i, oversize_r+1 );
+                    }
+                    for( unsigned int i=0 ; i<nl_d ; i++ ) {
+                        //( *Br )( i, oversize_r )=0;//We assume this conditions is well matched by the presribed fields already
+                        ( *Br )( i, oversize_r-1 )=-( *Br )( i, oversize_r+1 );
+                    }
+                    for( unsigned int i=0 ; i<nl_d ; i++ ) {
+                        ( *Bt )( i, oversize_r )= -( *Bt )( i, oversize_r+1 );
+                    }
+                    for( unsigned int i=0 ; i<nl_p ; i++ ) {
+                        ( *Bl )( i, oversize_r )= ( *Bl )( i, oversize_r+1 );
+                    }
+
+                } else if( imode==1 ) {
+                    for( unsigned int i=0 ; i<nl_d  ; i++ ) {
+                        //( *El )( i, oversize_r )= 0;//We assume this conditions is well matched by the presribed fields already
+                        ( *El )( i, oversize_r-1 )=-( *El )( i, oversize_r+1 );
+                    }
+                    for( unsigned int i=0 ; i<nl_p  ; i++ ) {
+                        ( *Et )( i, oversize_r )= -( 4.*Icpx*( *Er )( i, oversize_r+1 ) + ( *Et )( i, oversize_r+1 ) )/3.;// div( E mode 1) = 0 on axis.
+                        ( *Et )( i, oversize_r-1 )=( *Et )( i, oversize_r+1 );
+                    }
+                    for( unsigned int i=0 ; i<nl_p ; i++ ) {
+                        ( *Er )( i, oversize_r ) = 2.*Icpx*( *Et )( i, oversize_r ) - ( *Er )( i, oversize_r+1 );
+
+                    }
+                    for( unsigned int i=0 ; i<nl_p  ; i++ ) {
+                        ( *Bl )( i, oversize_r )= -( *Bl )( i, oversize_r+1 ); // Zero Bl mode 1 on axis.
+                    }
+
+                    for( unsigned int i=1 ; i<nl_d-1 ; i++ ) {
+                        // We assume the prescribed fields are solution of maxwell's equations on axis
+                        //( *Br )( i, oversize_r )+=  Icpx*dt_ov_dr*( *El )( i, oversize_r+1 )
+                          //                 +			dt_ov_dl*( ( *Et )( i, oversize_r )-( *Et )( i-1, oversize_r ) );
+                        ( *Br )( i, 1 )=( *Br )( i, 3 );
+                    }
+                    for( unsigned int i=0; i<nl_d ; i++ ) {
+                        ( *Bt )( i, oversize_r )= -2.*Icpx*( *Br )( i, oversize_r ) - ( *Bt )( i, oversize_r+1 ); 
+
+                    }
+
+                } else { // mode > 1
+                    for( unsigned int  i=0 ; i<nl_d; i++ ) {
+                        //( *El )( i, oversize_r )= 0;//We assume this conditions is well matched by the presribed fields already
+                        ( *El )( i, oversize_r-1 )=-( *El )( i, oversize_r+1 );
+                    }
+                    for( unsigned int  i=0 ; i<nl_p; i++ ) {
+                        ( *Er )( i, oversize_r )= -( *Er )( i, oversize_r+1 );
+                    }
+                    for( unsigned int i=0 ; i<nl_p; i++ ) {
+                        //( *Et )( i, oversize_r )= 0;//We assume this conditions is well matched by the presribed fields already
+                        ( *Et )( i, oversize_r-1 )=-( *Et )( i, oversize_r+1 );
+                    }
+                    for( unsigned int  i=0 ; i<nl_p; i++ ) {
+                        ( *Bl )( i, oversize_r )= -( *Bl )( i, oversize_r+1 );
+                    }
+                    for( unsigned int i=0 ; i<nl_d; i++ ) {
+                        //( *Br )( i, oversize_r )= 0;//We assume this conditions is well matched by the presribed fields already
+                        ( *Br )( i, oversize_r-1 )=-( *Br )( i, oversize_r+1 );
+                    }
+                    for( unsigned int  i=0 ; i<nl_d ; i++ ) {
+                        ( *Bt )( i, oversize_r )= - ( *Bt )( i, oversize_r+1 );
+                    }
+
+                }
+            }
+        }
+    }
 }
 
 void ElectroMagn::resetPrescribedFields()
@@ -555,7 +654,7 @@ void ElectroMagn::applyAntenna( unsigned int iAntenna, double intensity )
 //! Compute the total density and currents from species density and currents on Device
 //! This function is valid wathever the geometry
 // ---------------------------------------------------------------------------------------------------------------------
-#if defined( SMILEI_ACCELERATOR_MODE )
+#if defined( SMILEI_ACCELERATOR_GPU )
 void ElectroMagn::computeTotalRhoJOnDevice()
 {
 
@@ -577,7 +676,7 @@ void ElectroMagn::computeTotalRhoJOnDevice()
         double *const __restrict__ rhosp = rho_s[ispec] ? rho_s[ispec]->data() : nullptr;
 
 
-#if defined( SMILEI_OPENACC_MODE )
+#if defined( SMILEI_ACCELERATOR_GPU_OACC )
             #pragma acc parallel present( \
                                           Jxp[0:Jx_size],     \
                                           Jyp[0:Jy_size],     \
@@ -594,7 +693,7 @@ void ElectroMagn::computeTotalRhoJOnDevice()
 #if defined( SMILEI_ACCELERATOR_GPU_OMP )
             #pragma omp target
             #pragma omp teams distribute parallel for
-#elif defined( SMILEI_OPENACC_MODE )
+#elif defined( SMILEI_ACCELERATOR_GPU_OACC )
             #pragma acc loop gang worker vector
 #endif
             for( unsigned int i=0 ; i<Jx_size; i++ ) {
@@ -605,7 +704,7 @@ void ElectroMagn::computeTotalRhoJOnDevice()
 #if defined( SMILEI_ACCELERATOR_GPU_OMP )
             #pragma omp target
             #pragma omp teams distribute parallel for
-#elif defined( SMILEI_OPENACC_MODE )
+#elif defined( SMILEI_ACCELERATOR_GPU_OACC )
             #pragma acc loop gang worker vector
 #endif
             for( unsigned int i=0 ; i<Jy_size; i++ ) {
@@ -616,7 +715,7 @@ void ElectroMagn::computeTotalRhoJOnDevice()
 #if defined( SMILEI_ACCELERATOR_GPU_OMP )
             #pragma omp target
             #pragma omp teams distribute parallel for
-#elif defined( SMILEI_OPENACC_MODE )
+#elif defined( SMILEI_ACCELERATOR_GPU_OACC )
             #pragma acc loop gang worker vector
 #endif
             for( unsigned int i=0 ; i<Jz_size; i++ ) {
@@ -627,14 +726,14 @@ void ElectroMagn::computeTotalRhoJOnDevice()
 #if defined( SMILEI_ACCELERATOR_GPU_OMP )
             #pragma omp target
             #pragma omp teams distribute parallel for
-#elif defined( SMILEI_OPENACC_MODE )
+#elif defined( SMILEI_ACCELERATOR_GPU_OACC )
             #pragma acc loop gang worker vector
 #endif
             for( unsigned int i=0 ; i<rho_size; i++ ) {
                 rhop[i] += rhosp[i];
             }
         }
-#if defined( SMILEI_OPENACC_MODE )
+#if defined( SMILEI_ACCELERATOR_GPU_OACC )
         } // end parallel region
 #endif
 

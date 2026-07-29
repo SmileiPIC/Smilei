@@ -4,9 +4,6 @@
 #include "Solver3D.h"
 class ElectroMagn;
 
-//  --------------------------------------------------------------------------------------------------------------------
-//! Class Pusher
-//  --------------------------------------------------------------------------------------------------------------------
 class MF_Solver3D_Bouchard : public Solver3D
 {
 
@@ -49,6 +46,8 @@ public:
     double Dz  ;
     
 protected:
+    // Check if time filter is applied or not
+    bool isEFilterApplied;
 
 };//END class
 

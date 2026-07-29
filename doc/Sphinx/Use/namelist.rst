@@ -1,3 +1,7 @@
+.. |exp| raw:: html
+
+   <span class="exp-label">experimental</span>
+
 Write a namelist
 ----------------
 
@@ -60,7 +64,8 @@ for each MPI process). The following steps are executed:
 
    * The rank of the current MPI process as :py:data:`smilei_mpi_rank`.
    * The total number of MPI processes as :py:data:`smilei_mpi_size`.
-   * The maximum random integer as :py:data:`smilei_rand_max`.
+   * The number of OpenMP threads per MPI :py:data:`smilei_omp_threads`.
+   * The total number of cores :py:data:`smilei_total_cores`.
 
 #. The namelist(s) is executed.
 
@@ -142,8 +147,12 @@ The block ``Main`` is **mandatory** and has the following syntax::
 
   Interpolation order, defines particle shape function:
 
+  * ``1``  : 2 points stencil in r with Ruyten correction, 3 points stencil in x. Supported only in AM geometry.
   * ``2``  : 3 points stencil, supported in all configurations.
   * ``4``  : 5 points stencil, not supported in vectorized 2D geometry.
+
+  The Ruyten correction is the scheme described bu equation 4.2 in `this paper <https://www.sciencedirect.com/science/article/abs/pii/S0021999183710703>`_ .
+  It allows for a more accurate description on axis at the cost of a higher statistic noise so it often requires the use of more macro-particles.
 
 .. py:data:: interpolator
 
@@ -164,6 +173,10 @@ The block ``Main`` is **mandatory** and has the following syntax::
   * Either ``grid_length``, the simulation length in each direction in units of :math:`L_r`,
   * or ``number_of_cells``, the number of cells in each direction.
 
+  .. note::
+    
+    In ``AMcylindrical`` geometry, the grid represents 2-dimensional fields.
+    The second dimension is the **radius** of the cylinder.
 
 .. py:data:: cell_length
 
@@ -227,22 +240,49 @@ The block ``Main`` is **mandatory** and has the following syntax::
   The finest sorting is achieved with ``cluster_width=1`` and no sorting with ``cluster_width`` equal to the full size of a patch along dimension X.
   The cluster size in dimension Y and Z is always the full extent of the patch.
 
-  .. warning::
-
-    The size of clusters becomes particularly important when :doc:`/Understand/task_parallelization` is used.
-
 .. py:data:: maxwell_solver
 
   :default: 'Yee'
 
   The solver for Maxwell's equations.
-  Only ``"Yee"`` and ``"M4"`` are available for all geometries at the moment.
-  ``"Cowan"``, ``"Grassi"``, ``"Lehe"`` and ``"Bouchard"`` are available for ``2DCartesian``.
-  ``"Lehe"`` and ``"Bouchard"`` are available for ``3DCartesian``.
-  ``"Lehe"`` is available for ``AMcylindrical``.
-  The M4 solver is described in `this paper <https://doi.org/10.1016/j.jcp.2020.109388>`_.
-  The Lehe solver is described in `this paper <https://journals.aps.org/prab/abstract/10.1103/PhysRevSTAB.16.021301>`_.
-  The Bouchard solver is described in `this thesis p. 109 <https://tel.archives-ouvertes.fr/tel-02967252>`_
+  Some solvers may be available only for some geometries
+  
+  .. rst-class:: fancy
+
+  +------------------------------------------------------------------------------------------------------------------------------------+
+  | **Geometries and available Maxwell solvers**                                                                                       |
+  +------------------------------------------------------------------------------------------------------------------------------------+
+  | +-------------------+------------------------------------------------------------------------------------------------------------+ |
+  | | ``1Dcartesian``   | ``"Yee"``, ``"M4"`` (in 1D ``"Terzani"`` is equivalent to ``"M4"``)                                        | |
+  | +-------------------+------------------------------------------------------------------------------------------------------------+ |
+  | | ``2Dcartesian``   | ``"Yee"``, ``"Bouchard"``, ``"Cowan"``, ``"Grassi"``, ``"GrassiSpL"``, ``"Lehe"``, ``"M4"``, ``"Terzani"`` | |
+  | +-------------------+------------------------------------------------------------------------------------------------------------+ |
+  | | ``3Dcartesian``   | ``"Yee"``, ``"Bouchard"``, ``"Lehe"``, ``"M4"``, ``"Terzani"``                                             | |
+  | +-------------------+------------------------------------------------------------------------------------------------------------+ |
+  | | ``AMcylindrical`` | ``"Yee"``, ``"Lehe"``, ``"Terzani"``                                                                       | |
+  | +-------------------+------------------------------------------------------------------------------------------------------------+ |
+  +------------------------------------------------------------------------------------------------------------------------------------+
+  +------------------------------------------------------------------------------------------------------------------------------------+
+  | **References for Maxwell solvers**                                                                                                 |
+  +------------------------------------------------------------------------------------------------------------------------------------+
+  | +-------------------+------------------------------------------------------------------------------------------------------------+ |
+  | | ``"Yee"``         |  `<https://ieeexplore.ieee.org/document/1138693>`_ (Cartesian version)                                     | |
+  | +-------------------+------------------------------------------------------------------------------------------------------------+ |
+  | | ``"Bouchard"``    |  `<https://tel.archives-ouvertes.fr/tel-02967252>`_ (pag. 109)                                             | |
+  | +-------------------+------------------------------------------------------------------------------------------------------------+ |
+  | | ``"Cowan"``       |  `<https://doi.org/10.1103/PhysRevSTAB.16.041303>`_                                                        | |
+  | +-------------------+------------------------------------------------------------------------------------------------------------+ |
+  | | ``"Grassi"``      |  `<https://theses.hal.science/tel-01793040v1>`_ (table 5.2.1, third line)                                  | |
+  | +-------------------+------------------------------------------------------------------------------------------------------------+ |
+  | | ``"GrassiSpL"``   |  `<https://theses.hal.science/tel-01793040v1>`_ (table 5.2.1, fourth line)                                 | |
+  | +-------------------+------------------------------------------------------------------------------------------------------------+ |
+  | | ``"Lehe"``        |  `<https://journals.aps.org/prab/abstract/10.1103/PhysRevSTAB.16.021301>`_                                 | |
+  | +-------------------+------------------------------------------------------------------------------------------------------------+ |
+  | | ``"M4"``          |  `<https://doi.org/10.1016/j.jcp.2020.109388>`_                                                            | |
+  | +-------------------+------------------------------------------------------------------------------------------------------------+ |
+  | | ``"Terzani"``     |  `<https://doi.org/10.1016/j.cpc.2019.04.007>`_                                                            | |
+  | +-------------------+------------------------------------------------------------------------------------------------------------+ |
+  +------------------------------------------------------------------------------------------------------------------------------------+
 
 .. py:data:: solve_poisson
 
@@ -878,8 +918,11 @@ Each species has to be defined in a ``Species`` block::
 
   :default: 0
 
-  The atomic number of the particles, required only for ionization.
-  It must be lower than 101.
+  The atomic number of the particles (must be below 101).
+  It is required for ionization and nuclear reactions.
+  It has an effect on collisions by accounting for the atomic screening
+  (if not defined, or set to 0 for ions, screening is discarded as if
+  the ion was fully ionized).
 
 .. py:data:: maximum_charge_state
 
@@ -984,11 +1027,23 @@ Each species has to be defined in a ``Species`` block::
 
   :default: ``"none"``
 
-  The model for ionization:
+  The model for :ref:`field ionization <field_ionization>`:
 
-  * ``"tunnel"`` for :ref:`field ionization <field_ionization>` (requires species with an :py:data:`atomic_number`)
+  * ``"tunnel"`` for tunnel ionization using :ref:`PPT-ADK <ppt_adk>` (requires species with an :py:data:`atomic_number`)
+  * ``"tunnel_full_PPT"`` |exp| for tunnel ionization using :ref:`PPT-ADK with account for magnetic number<ppt_adk>` (requires species with an :py:data:`atomic_number`)
   * ``"tunnel_envelope_averaged"`` for :ref:`field ionization with a laser envelope <field_ionization_envelope>`
   * ``"from_rate"``, relying on a :ref:`user-defined ionization rate <rate_ionization>` (requires species with a :py:data:`maximum_charge_state`).
+
+.. py:data:: bsi_model
+
+  :default: ``"none"``
+
+  Apply the :ref:`Barrier Suppression Ionization <barrier_suppression>` correction for ionization in strong fields.
+  This correction is supported only for ``ionization_model`` = ``"tunnel"`` or ``tunnel_full_PPT``.
+  The available BSI models are:
+
+  * ``"Tong_Lin"`` for :ref:`Tong and Lin <tong_lin>`'s rate.
+  * ``"KAG"`` for :ref:`Kostyukov Artemenko Golovanov <KAG>`'s rate. 
 
 .. py:data:: ionization_rate
 
@@ -1152,6 +1207,9 @@ Each species has to be defined in a ``Species`` block::
   be accessed in some diagnostics such as :ref:`particle binning <DiagParticleBinning>` or
   :ref:`tracking <DiagTrackParticles>`. The available fields are ``"Ex"``, ``"Ey"``, ``"Ez"``, 
   ``"Bx"``, ``"By"`` and ``"Bz"``.
+  
+  Note that magnetic field components, as they originate from the interpolator,
+  are shifted by half a timestep compared to those from the *Fields* diagnostics.
   
   Additionally, the work done by each component of the electric field is available as
   ``"Wx"``, ``"Wy"`` and ``"Wz"``. Contrary to the other interpolated fields, these quantities
@@ -1388,8 +1446,8 @@ Lasers
 ^^^^^^
 
 A laser consists in applying oscillating boundary conditions for the magnetic
-field on one of the box sides. The only boundary condition that supports lasers
-is ``"silver-muller"`` (see :py:data:`EM_boundary_conditions`).
+field on one of the box sides. The only boundary conditions that support lasers
+are ``"silver-muller"`` and ``"PML"`` (see :py:data:`EM_boundary_conditions`).
 There are several syntaxes to introduce a laser in :program:`Smilei`:
 
 .. note::
@@ -1438,10 +1496,10 @@ There are several syntaxes to introduce a laser in :program:`Smilei`:
 
 .. py:data:: space_time_profile_AM
 
-    :type: A list of maximum 2 x ``number_of_AM`` *python* functions.
+    :type: A list of maximum 2 x ``number_of_AM`` complex valued *python* functions.
 
-    These profiles define the first modes of :math:`B_r` and :math:`B_\theta` in the
-    order shown in the above example. Undefined modes are considered zero.
+    These profiles define the first modes of :math:`B_r` and :math:`B_\theta` of the laser in the
+    order shown in the above example. Higher undefined modes are considered zero.
     This can be used only in ``AMcylindrical`` geometry. In this
     geometry a two-dimensional :math:`(x,r)` grid is used and the laser is injected from a
     :math:`x` boundary, thus the provided profiles must be a function of :math:`(r,t)`.
@@ -1529,7 +1587,7 @@ There are several syntaxes to introduce a laser in :program:`Smilei`:
     :type: a *python* function or a :doc:`time profile <profiles>`
     :default:  ``tconstant()``
 
-    The temporal envelope of the laser.
+    The temporal envelope of the laser (field, not intensity).
 
   .. py:data:: space_envelope
 
@@ -1550,8 +1608,11 @@ There are several syntaxes to introduce a laser in :program:`Smilei`:
     :type: a list of two floats
     :default: ``[ 0., 0. ]``
 
-    An extra phase for the time envelopes of :math:`B_y` and :math:`B_z`. Useful in the
-    case of elliptical polarization where the two temporal profiles might have a slight
+    An extra delay for the time envelopes of :math:`B_y` and :math:`B_z`,
+    expressed in terms of phase (:math:`=\omega t`). This delay is applied to the
+    :py:data:`time_envelope`, but not to the carrier wave.
+    This option is useful in the
+    case of elliptical polarization where the two temporal profiles should have a slight
     delay due to the mismatched :py:data:`phase`.
 
 
@@ -1568,7 +1629,8 @@ There are several syntaxes to introduce a laser in :program:`Smilei`:
         omega            = 1.,
         polarization_phi = 0.,
         ellipticity      = 0.,
-        time_envelope    = tconstant()
+        time_envelope    = tconstant(),
+        phase_offset     = 0.,
     )
 
   .. py:data:: a0
@@ -1589,6 +1651,11 @@ There are several syntaxes to introduce a laser in :program:`Smilei`:
 
     The polarization ellipticity: 0 for linear and :math:`\pm 1` for circular.
 
+  .. py:data:: phase_offset
+    
+    :default: 0.
+    
+    An extra phase added to both the envelope and to the carrier wave.
 
 
 .. rubric:: 4. Defining a 2D gaussian wave
@@ -1606,9 +1673,13 @@ There are several syntaxes to introduce a laser in :program:`Smilei`:
         incidence_angle  = 0.,
         polarization_phi = 0.,
         ellipticity      = 0.,
-        time_envelope    = tconstant()
+        time_envelope    = tconstant(),
+        phase_offset     = 0.,
     )
 
+  This is similar to ``LaserPlanar1D``, with some additional arguments for
+  specific 2D aspects.
+  
   .. py:data:: focus
 
     :type: A list of two floats ``[X, Y]``
@@ -1624,10 +1695,6 @@ There are several syntaxes to introduce a laser in :program:`Smilei`:
     :default: 0.
 
     The angle of the laser beam relative to the normal to the injection plane, in radians.
-
-  .. py:data:: time_envelope
-
-     Time envelope of the field (not intensity).
 
 
 .. rubric:: 5. Defining a 3D gaussian wave
@@ -1645,7 +1712,8 @@ There are several syntaxes to introduce a laser in :program:`Smilei`:
         incidence_angle  = [0., 0.1],
         polarization_phi = 0.,
         ellipticity      = 0.,
-        time_envelope    = tconstant()
+        time_envelope    = tconstant(),
+        phase_offset     = 0.,
     )
 
   This is almost the same as ``LaserGaussian2D``, with the ``focus`` parameter having
@@ -1655,7 +1723,596 @@ There are several syntaxes to introduce a laser in :program:`Smilei`:
   When injecting on ``"ymin"`` or ``"ymax"``, the incidence angles corresponds to
   rotations around ``x`` and ``z``, respectively.
 
-.. rubric:: 6. Defining a gaussian wave with Azimuthal Fourier decomposition
+.. rubric:: 6. Defining 2D smoothed beam
+
+..
+
+For two-dimensional simulations, you may use the specific laser creator for define smoothed laser beam::
+       
+    LaserSmoothing2D(
+        box_side                       = "xmin",
+        a0                             = 1.,
+        omega                          = 1.,
+        focus                          = None,
+        incidence_angle                = 0.,
+        polarization_phi               = 0.,
+        ellipticity                    = 0.,
+        phase_zero                     = 0.,
+        Lf                             = 3.00e6,
+        fnumber                        = 8.00,
+        N                              = 6,
+        rpp_random_seed                = 42,
+        temporal_smoothing             = None,
+        omega_m                        = 0.,
+        modulation_depth               = 0,
+        spectral_profile               = lambda w: 1.,
+        frequency_comb                 = False,
+        mode_locking                   = False,
+        temporal_freq_random_seed      = 1789,
+        temporal_phi_random_seed       = 1793,
+        rpp_per_mode                   = False,
+        rpp_seed_per_mode              = [42],
+        omega_m_trans                  = 0.,
+        modulation_depth_trans         = 0,
+        mode2generate_trans            = None, 
+        omega_m_longi                  = 0.,
+        modulation_depth_longi         = 0,
+        mode2generate_longi            = None,
+        space_envelope                 = lambda y:1.,
+        time_envelope                  = tconstant(),
+        chirp_profile                  = tconstant()
+    )
+
+Assuming the beam propagate along x direction, this implements a specific spatial and phase profile produced by a random phase plate of the form (`Cross-beam energy transfer between spatially smoothed laser beams" [A. Oudin, A. Debayle, C. Ruyer] <https://doi.org/10.1063/5.0109511>`__):
+
+  .. math::
+            
+    \begin{multline}
+      \widetilde{E}(x,y,z,n=0) = \frac{E_0}{2\sqrt{\pi}} \sqrt{\frac{f_0}{f_0-x}} \mathrm{e}^{ik_0x}\mathrm{e}^{-\frac{ik_0 y^2}{2(f_0-x)} } \times \text{...} \\
+      \text{...} \sum_{N_y} \mathrm{e}^{i (\varphi_N+\delta_N)} \big[\mathrm{erf}(\mathrm{e}^{-\frac{i \pi}{4}} K_0(x)\cdot (a_{N_y+1} - \frac{yf_0}{f_0-x})) - \mathrm{erf}(\mathrm{e}^{-\frac{i \pi}{4}} K_0(x)\cdot (a_{N_y} - \frac{yf_0}{f_0-x})) \big] \big]
+    \end{multline}
+  
+with :math:`k_0` the wavenumber, :math:`E_0` the field amplitude, :math:`f_0` the focal length :math:`K_0(x)=\lvert k_0(f_0-x)/(2xf_0) \lvert`
+and :math:`\varphi_N + \delta_N = \varphi_{N_y,N_Z} + \delta_{N_y,N_Z}` is the random phase, and optical delay induced by each element of the plate (:math:`\varphi_N=\{0,\pi\}` for RPP or :math:`[0,2\pi[` for CPP and :math:`\delta_N=[0,2\pi[` for an Echelon).
+
+To avoid space correlation, :math:`\varphi_{N_y,N_Z}\neq\varphi_{N_y}+\varphi_{N_Z}` :math:`\delta_{N_y,N_Z}\neq\delta_{N_y}+\delta_{N_Z}`.
+  
+In order to take into account the temporal behaviour of the field and the bandwidth of the beam (smoothing by temporal dispersion), we must consider the field is no longer monochromatic and each mode will have it's own amplitude and phase, relying on the smoothing technic used (Longitudinal Smoothing by Spectral Dispersion LSSD, Transverse Smoothing by Spectral Dispersion TSSD or Broadband). Each mode routinely produce one ``Laser Block``
+
+  .. py:data:: box_side
+
+    :type: a string
+    :default: ``"xmin"``
+
+    Side of the box from which the laser originates: ``"xmin"``, ``"xmax"``, ``"ymin"``,
+    ``"ymax"``.
+
+    In the cases of ``"ymin"`` or ``"ymax"``, replace, in the following profiles,
+    coordinates *y* by *x*, and fields :math:`B_y` by :math:`B_x`.
+    
+  .. py:data:: a0
+
+    :type: double
+    :default: 1.
+    
+    The normalized vector potential at focus. Note that :math:`E_0 = (a_0 \omega/N_{tot}) / \sqrt{k_0 (dy)^2 / (2 L_f \pi^2) } ` with :math:`dy=D/N_y`
+    and where D is the effective aperture of the optical system (typically the size of the phase plate)
+  
+  .. py:data:: omega
+
+    :type: double
+    :default: 1.
+
+    The laser angular frequency.
+    
+  .. py:data:: focus
+
+    :type: A list of two floats ``[X, Y]``
+    :default: ``[0,0]``
+
+    The ``X``, ``Y`` positions of the laser focus.
+
+  .. py:data:: incidence_angle
+
+    :type: double
+    :default: 0.
+
+    The angle of the laser beam relative to the normal to the injection plane, in radians, in the ``X``, ``Y`` plane.
+    
+  .. py:data:: polarization_phi
+
+    :type: double
+    :default: 0.
+
+    The angle of the polarization ellipse major axis relative to the X-Y plane, in radians.
+
+  .. py:data:: ellipticity
+
+    :type: double
+    :default: 0.
+
+    The polarization ellipticity: 0 for linear and :math:`\pm 1` for circular.
+    Only linear is taking into account for now.
+
+  .. py:data:: phase_zero
+              
+    :type: double
+    :default: 0.
+    
+    An extra phase added to both the envelope and to the carrier wave.
+    
+  .. py:data:: Lf
+          
+    :type: double 
+    :default: 3.00e6
+    
+    The focal length in code units
+      
+  .. py:data:: fnumber
+
+    :type: double
+    :default: 8.
+    
+    The ratio :math:`L_f/D` where D is the effective aperture of the optical system (typically the size of the phase plate)
+      
+  .. py:data:: N
+
+    :type: int
+    :default: 6
+
+    List of number of phase plate element in D
+      
+  .. py:data:: rpp_random_seed
+
+    :type: integer
+    :default: 10
+
+    ``None`` or an int to chose a seed in order to define each phase element of a random phase plate (``None`` is equal no random, all element have zero phase-shift)
+      
+  .. py:data:: temporal_smoothing
+
+    :type: a string
+    :default: None
+
+    Type of temporal smoothing ``None/"Broadband"/"TSSD"/"LSSD"``
+
+    Seed in order to have a Random Phase for each mode for ``"Broadband Laser"``
+      
+  .. py:data:: omega_m
+
+    :type: a double
+    :default: 0.
+
+    Modulation frequency for ``"Broadband Laser"``. It's a fraction of the central angular frequency.
+      
+  .. py:data:: modulation_depth
+
+    :type: an int
+    :default: 0
+  
+    For ``"Broadband Laser"``, depth *'m'* of modulation and frequency bandwith = 2m
+
+  .. py:data:: spectral_profile
+
+    :type: a function of omega
+    :default: lambda w: 1.
+
+    For ``"Broadband Laser"``, shape of the spectral intensity. At the end all spectral lines are normalized.
+
+  .. py:data:: frequency_comb
+
+    :type: bool
+    :default: False
+
+    Force mode to be equally spaced introducing a modulation time or not (modulation time fades)
+
+  .. py:data:: mode_locking
+
+    :type: bool
+    :default: False
+
+    Force mode to be locked in its origin phase (at 0) producing intense pulse. If not, mode phases are randomized.
+  
+  .. py:data:: rpp_per_mode
+       
+   :type: bool or a string
+   :default: False
+ 
+   For ``"Broadband Laser"``, Change the Random Phase Plate for each mode accordingly to smoothing method, ``"Stardriver"`` or ``"ISI"``. When set to ``"Stardriver"`` each mode have it's own independant Random Phase Plate. If ``"ISI"`` it apply a linear phase shift along for each mode on one unique and shared Random Phase Plate. 
+      
+  .. py:data:: rpp_seed_per_mode
+      
+    :type: a list of *int*
+    :default: [42]
+ 
+    For ``"Broadband Laser"``, if ``"Stardriver"`` is set, a list of seed for each RRP. `len(rpp_seed_per_mode)` have to be the same as 2*modulation_depth+1. For ``"ISI"`` only the first element of the list is read, defining the echelon parameter, where 1.5 is recommanded.
+      
+  .. py:data:: omega_m_trans
+
+    :type: double
+    :default: 0.
+
+    For ``"TSSD"``, modulation frequency for transverse SSD.
+      
+  .. py:data:: modulation_depth_trans
+
+    :type: int
+    :default: 0
+
+    For ``"TSSD"``, depth 'm' of modulation. Frequency bandwith = 2m for transverse SSD.
+      
+  .. py:data:: mode2generate_trans
+
+    :type: int
+    :default: None
+
+    For ``"TSSD"``, user can choose to generate only one mode, for ebug purpose.
+      
+  .. py:data:: omega_m_longi
+
+    :type: double
+    :default: 0.
+ 
+    For ``"LSSD"``, modulation frequency for longitudinal SSD.
+      
+  .. py:data:: modulation_depth_longi
+
+    :type: int
+    :default: 0
+
+    For ``"LSSD"``, depth 'm' of modulation. Frequency bandwith = 2m for longitudinal SSD.
+      
+  .. py:data:: mode2generate_longi
+
+    :type: int
+    :default: None
+
+    For ``"LSSD"``, user can choose to generate only one mode, for ebug purpose.
+         
+  .. py:data:: time_envelope
+
+    :type: a *python* function or a :doc:`time profile <profiles>`
+    :default:  ``tconstant()``
+
+    The temporal envelope of the laser (field, not intensity).
+
+  .. py:data:: space_envelope
+
+    :type: a list of two *python* functions or two :doc:`spatial profiles <profiles>`
+    :default: ``lambda y:1.``
+
+    The two spatial envelopes :math:`S_y` and :math:`S_z`. It super-impose a user spatial profile on the phase plate spatial profile
+
+
+.. rubric:: 7. Defining 2D smoothed beam with periodic Boundary Condition
+
+..
+
+For two-dimensional simulations with peridic Boundary Condition, you may use the specific laser creator for define smoothed laser beam. It's the same as previous block, but user have to be carefull of the ``fnumber`` value and/or the number ``N`` of element. Giving :math:`L_y` the transverse size of the box:
+
+    .. math::
+       fnumber = L_y (k_0 / 2 \pi) / N
+
+As an example::
+
+  import numpy as np
+
+  l0 = 2*np.pi # The unit length of the simulation or laser central wavelength
+  Lsim = [256*l0,64*l0]
+
+  myNRPPElement = 16
+  myfnumber = 64 / myNRPPElement # Lsim[1]/l0 / myNRPPElement
+
+  LaserSmoothingPeriodic2D(
+      ....
+      fnumber = myfnumber,
+      N       = myNRPPElement, 
+      ....
+  )
+
+
+
+.. rubric:: 8. Defining 3D smoothed beam
+
+..
+
+For three-dimensional simulations, you may use the specific laser creator for define smoothed laser beam::
+       
+    LaserSmoothing3D(
+        box_side                       = "xmin",
+        a0                             = 1.,
+        omega                          = 1.,
+        focus                          = None,
+        incidence_angle                = 0.,
+        polarization_phi               = 0.,
+        ellipticity                    = 0.,
+        phase_zero                     = 0.,
+        Lf                             = 3.00e6,
+        fnumber                        = 8.00,
+        N                              = [6,6],
+        rpp_random_seed                = 42,
+        temporal_smoothing             = None,
+        omega_m                        = 0.,
+        modulation_depth               = 0,
+        spectral_profile               = lambda w: 1.,
+        frequency_comb                 = False,
+        mode_locking                   = False,
+        temporal_freq_random_seed      = 1789,
+        temporal_phi_random_seed       = 1793,
+        rpp_per_mode                   = False,
+        rpp_seed_per_mode              = [42],
+        omega_m_trans                  = 0.,
+        modulation_depth_trans         = 0,
+        mode2generate_trans            = None, 
+        omega_m_longi                  = 0.,
+        modulation_depth_longi         = 0,
+        mode2generate_longi            = None,
+        space_envelope                 = lambda y,z:1.,
+        time_envelope                  = tconstant(),
+        chirp_profile                  = tconstant()
+    )
+
+Assuming the beam propagate along x direction, this implements a specific spatial and phase profile produced by a random phase plate of the form (`Cross-beam energy transfer between spatially smoothed laser beams" [A. Oudin, A. Debayle, C. Ruyer] <https://doi.org/10.1063/5.0109511>`__):
+
+  .. math::
+       
+    \begin{multline}
+      \widetilde{E}(x,y,z,n=0) = \frac{E_0}{2\sqrt{\pi}} \sqrt{\frac{f_0}{f_0-x}} \mathrm{e}^{ik_0x}\mathrm{e}^{-\frac{ik_0(y^2+z^2)}{2(f_0-x)} } \times \text{...} \\
+      \text{...} \sum_{N_y} \sum_{N_z} \mathrm{e}^{i (\varphi_N+\delta_N)} \big[\mathrm{erf}(\mathrm{e}^{-\frac{i \pi}{4}} K_0(x)\cdot (a_{N_y+1} - \frac{yf_0}{f_0-x})) - \mathrm{erf}(\mathrm{e}^{-\frac{i \pi}{4}} K_0(x)\cdot (a_{N_y} - \frac{yf_0}{f_0-x})) \big] \times \text{...} \\
+      \text{...} \big[\mathrm{erf}(\mathrm{e}^{-\frac{i \pi}{4}} K_0(x)\cdot (b_{N_z+1} - \frac{zf_0}{f_0-x})) - \mathrm{erf}(\mathrm{e}^{-\frac{i \pi}{4}} K_0(x)\cdot (b_{N_z} - \frac{zf_0}{f_0-x})) \big]
+    \end{multline}
+  
+with :math:`k_0` the wavenumber, :math:`E_0` the field amplitude, :math:`f_0` the focal length :math:`K_0(x)=\lvert k_0(f_0-x)/(2xf_0) \lvert`
+and :math:`\varphi_N + \delta_N = \varphi_{N_y,N_Z} + \delta_{N_y,N_Z}` is the random phase, and optical delay induced by each element of the plate (:math:`\varphi_N=\{0,\pi\}` for RPP or :math:`[0,2\pi[` for CPP and :math:`\delta_N=[0,2\pi[` for an Echelon).
+
+To avoid space correlation, :math:`\varphi_{N_y,N_Z}\neq\varphi_{N_y}+\varphi_{N_Z}` :math:`\delta_{N_y,N_Z}\neq\delta_{N_y}+\delta_{N_Z}`.
+  
+In order to take into account the temporal behaviour of the field and the bandwidth of the beam (smoothing by temporal dispersion), we must consider the field is no longer monochromatic and each mode will have it's own amplitude and phase, relying on the smoothing technic used (Longitudinal Smoothing by Spectral Dispersion LSSD, Transverse Smoothing by Spectral Dispersion TSSD or Broadband). Each mode routinely produce one ``Laser Block``
+
+  .. py:data:: box_side
+
+    :type: a string
+    :default: ``"xmin"``
+
+    Side of the box from which the laser originates: ``"xmin"``, ``"xmax"``, ``"ymin"``,
+    ``"ymax"``, ``"zmin"`` or ``"zmax"``.
+
+    In the cases of ``"ymin"`` or ``"ymax"``, replace, in the following profiles,
+    coordinates *y* by *x*, and fields :math:`B_y` by :math:`B_x`.
+
+    In the cases of ``"zmin"`` or ``"zmax"``, replace, in the following profiles,
+    coordinates *y* by *x*, coordinates *z* by *y*, fields :math:`B_y` by :math:`B_x`
+    and fields :math:`B_z` by :math:`B_y`.
+    
+  .. py:data:: a0
+
+    :type: double
+    :default: 1.
+    
+    The normalized vector potential at focus. Note that :math:`E_0 = (a_0 \omega/N_{tot}) / \sqrt{k_0 (dy)^2 / (2 L_f \pi^2) } / \sqrt{k_0 (dz)^2 / (2 L_f \pi^2)}` with :math:`dy=D/N_y` and :math:`dz=D/N_z`
+    and where D is the effective aperture of the optical system (typically the size of the phase plate)
+  
+  .. py:data:: omega
+
+    :type: double
+    :default: 1.
+
+    The laser angular frequency.
+    
+  .. py:data:: focus
+
+    :type: A list of three floats ``[X, Y, Z]``
+    :default: ``[0,0,0]``
+
+    The ``X``, ``Y`` and ``Z`` positions of the laser focus.
+
+  .. py:data:: incidence_angle
+
+    :type: double
+    :default: 0.
+
+    The angle of the laser beam relative to the normal to the injection plane, in radians, in the ``X``, ``Y`` plane.
+    
+  .. py:data:: polarization_phi
+
+    :type: double
+    :default: 0.
+
+    The angle of the polarization ellipse major axis relative to the X-Y plane, in radians.
+
+  .. py:data:: ellipticity
+
+    :type: double
+    :default: 0.
+
+    The polarization ellipticity: 0 for linear and :math:`\pm 1` for circular.
+    Only linear is taking into account for now.
+
+  .. py:data:: phase_zero
+         
+    :type: double
+    :default: 0.
+    
+    An extra phase added to both the envelope and to the carrier wave.
+    
+  .. py:data:: Lf
+     
+    :type: double 
+    :default: 3.00e6
+    
+    The focal length in code units
+      
+  .. py:data:: fnumber
+
+    :type: double
+    :default: 8.
+    
+    The ratio :math:`L_f/D` where D is the effective aperture of the optical system (typically the size of the phase plate)
+      
+  .. py:data:: N
+
+    :type: a list of two *int*
+    :default: ``[ 0, 0 ]``
+
+    List of number of phase plate element per direction (for Ntot=36, then ``N=[6,6]``)
+      
+  .. py:data:: rpp_random_seed
+
+    :type: integer
+    :default: 42
+
+    ``None`` or an int to chose a seed in order to define each phase element of a random phase plate (``None`` is equal no random, all element have zero phase-shift)
+      
+  .. py:data:: temporal_smoothing
+
+    :type: a string
+    :default: None
+
+    Type of temporal smoothing ``None/"Broadband"/"TSSD"/"LSSD"``
+
+    Seed in order to have a Random Phase for each mode for ``"Broadband Laser"``
+      
+  .. py:data:: omega_m
+
+    :type: a double
+    :default: 0.
+
+    Modulation frequency for ``"Broadband Laser"``. It's a fraction of the central angular frequency.
+      
+  .. py:data:: modulation_depth
+
+    :type: an int
+    :default: 0
+  
+    For ``"Broadband Laser"``, depth *'m'* of modulation and frequency bandwith = 2m
+
+  .. py:data:: spectral_profile
+
+    :type: a function of omega
+    :default: lambda w: 1.
+
+    For ``"Broadband Laser"``, shape of the spectral intensity. At the end all spectral lines are normalized.
+
+  .. py:data:: frequency_comb
+
+    :type: bool
+    :default: False
+
+    Force mode to be equally spaced introducing a modulation time or not (modulation time fades)
+
+  .. py:data:: mode_locking
+
+    :type: bool
+    :default: False
+
+    Force mode to be locked in its origin phase (at 0) producing intense pulse. If not, mode phases are randomized.
+  
+  .. py:data:: rpp_per_mode
+       
+   :type: bool or a string
+   :default: False
+ 
+   For ``"Broadband Laser"``, Change the Random Phase Plate for each mode accordingly to smoothing method, ``"Stardriver"`` or ``"ISI"``. When set to ``"Stardriver"`` each mode have it's own independant Random Phase Plate. If ``"ISI"`` it apply a linear phase shift along for each mode on one unique and shared Random Phase Plate. 
+      
+  .. py:data:: rpp_seed_per_mode
+      
+    :type: a list of *int*
+    :default: [42]
+ 
+    For ``"Broadband Laser"``, if ``"Stardriver"`` is set, a list of seed for each RRP. `len(rpp_seed_per_mode)` have to be the same as 2*modulation_depth+1. For ``"ISI"`` only the first element of the list is read, defining the echelon parameter, where 1.5 is recommanded.
+
+  .. py:data:: omega_m_trans
+
+    :type: double
+    :default: 0.
+
+    For ``"TSSD"``, modulation frequency for transverse SSD.
+      
+  .. py:data:: modulation_depth_trans
+
+    :type: int
+    :default: 0
+
+    For ``"TSSD"``, depth 'm' of modulation. Frequency bandwith = 2m for transverse SSD.
+      
+  .. py:data:: mode2generate_trans
+
+    :type: int
+    :default: None
+
+    For ``"TSSD"``, user can choose to generate only one mode, for ebug purpose.
+      
+  .. py:data:: omega_m_longi
+
+    :type: double
+    :default: 0.
+ 
+    For ``"LSSD"``, modulation frequency for longitudinal SSD.
+      
+  .. py:data:: modulation_depth_longi
+
+    :type: int
+    :default: 0
+
+    For ``"LSSD"``, depth 'm' of modulation. Frequency bandwith = 2m for longitudinal SSD.
+      
+  .. py:data:: mode2generate_longi
+
+    :type: int
+    :default: None
+
+    For ``"LSSD"``, user can choose to generate only one mode, for ebug purpose.
+      
+  .. py:data:: direction
+
+    :type: a string
+    :default: 'y'
+
+    Direction of transverse TSSD : 'y' or 'z'
+    
+  .. py:data:: time_envelope
+
+    :type: a *python* function or a :doc:`time profile <profiles>`
+    :default:  ``tconstant()``
+
+    The temporal envelope of the laser (field, not intensity).
+
+  .. py:data:: space_envelope
+
+    :type: a list of two *python* functions or two :doc:`spatial profiles <profiles>`
+    :default: ``lambda y,z:1.``
+
+    The two spatial envelopes :math:`S_y` and :math:`S_z`. It super-impose a user spatial profile on the phase plate spatial profile
+
+.. rubric:: 9. Defining 3D smoothed beam with periodic Boundary Condition
+
+..
+
+For three-dimensional simulations with peridic Boundary Condition, you may use the specific laser creator for define smoothed laser beam. It's the same as previous block, but user have to paid attention in the ``fnumber`` value and/or the number ``N`` of element. Giving :math:`L_y` the transverse size of the box:
+
+    .. math::
+              fnumber = L_y (k_0 / 2 \pi) / N_y \\
+              fnumber = L_z (k_0 / 2 \pi) / N_z 
+
+As an example::
+
+  import numpy as np
+
+  l0 = 2*np.pi # The unit length of the simulation or laser central wavelength
+  Lsim = [256*l0,64*l0,128*l0]
+
+  myNRPPElement = [16,32]
+  myfnumber = 64 / myNRPPElement[0] # Lsim[1]/l0 / myNRPPElement[0]
+  # Same for myfnumber = 128 / myNRPPElement[1] # Lsim[2]/l0 / myNRPPElement[1]
+
+  LaserSmoothingPeriodic2D(
+      ....
+      fnumber = myfnumber,
+      N       = myNRPPElement, 
+      ....
+  )
+
+.. rubric:: 10. Defining a gaussian wave with Azimuthal Fourier decomposition
 
 ..
 
@@ -1665,14 +2322,14 @@ There are several syntaxes to introduce a laser in :program:`Smilei`:
         box_side         = "xmin",
         a0               = 1.,
         omega            = 1.,
-        focus            = [50., 0.],
+        focus            = [50.],
         waist            = 3.,
         polarization_phi = 0.,
         ellipticity      = 0.,
         time_envelope    = tconstant()
     )
 
-  Note that here, the focus is given in [x,r] coordinates.
+  Note that here the focus is given in [x] coordinates, since it propagates on the `r=0` axis .
 
 .. rubric:: 7. Defining a generic wave at some distance from the boundary
 
@@ -1791,13 +2448,14 @@ this option.
   cylindrical symmetry, i.e. only one azimuthal mode. Therefore, to use it the user must choose
   ``number_of_AM = 1``.
 
-Contrarily to a standard Laser initialized with the Silver-Müller
-boundary conditions, the laser envelope will be entirely initialized inside
-the simulation box at the start of the simulation.
+Contrarily to a standard ``Laser`` initialized with the Silver-Müller
+boundary conditions, the laser envelope can be initialized either entirely inside
+the simulation box at the start of the simulation (default method) or as a standard ``Laser`` through boundary conditions at the left ``x`` border of the window.
+See ``box_side`` for more details.
 
 Currently only one laser pulse of a given frequency propagating in the positive
 `x` direction can be speficified. However, a multi-pulse set-up can be initialized
-if a multi-pulse profile is specified, e.g. if the temporal profile is given by two adjacents gaussian functions.
+e.g. if the envelope profile is given by two adjacents gaussian functions.
 The whole multi-pulse profile would have the same carrier frequency and would propagate in the positive
 `x` direction. For the moment it is not possible to specify more than one laser envelope profile, e.g.
 two counterpropagating lasers, or two lasers with different carrier frequency.
@@ -1815,8 +2473,9 @@ Thus, space-time profiles with variation scales larger than this length should b
 Following is the generic laser envelope creator ::
 
     LaserEnvelope(
-        omega          = 1.,
-        envelope_solver = 'explicit',
+        omega            = 1.,
+        envelope_solver  = 'explicit',
+        box_side         = "inside",
         envelope_profile = envelope_profile,
         Envelope_boundary_conditions = [["reflective"]]
         polarization_phi = 0.,
@@ -1829,21 +2488,35 @@ Following is the generic laser envelope creator ::
    :default: ``1.``
 
    The laser angular frequency.
+   
+.. py:data:: box_side
+
+   :default: ``"inside"``
+
+   The way the laser envelope is integrated in the simulation. Currently only ``"inside"`` and ``"xmin"`` are supported.
+   ``"inside"``: the laser envelope is added only at the start of the simulation. In this case, the temporal coordinate of the laser envelope profile is
+   interpreted as the coordinate along the ``x`` axis. If the laser puse length is short enough, it can entirely fit inside the simulation window.
+   ``"xmin"``: the laser is progressively injected in the window from the left window border in the ``x`` direction. The time coordinate
+   in the laser envelope profile is treated as in a ``Laser`` block. See also the parameter ``envelope_profile``. 
 
 .. py:data:: envelope_profile
 
    :type: a *python* function or a :doc:`python profile <profiles>`
    :default: None
 
-   The laser space-time profile, so if the geometry is ``3Dcartesian`` a function of 4 arguments (3 for space, 1 for time) is necessary.
-   Please note that the envelope will be entirely initialized in the simulation box
-   already at the start of the simulation, so the time coordinate will be applied
-   to the ``x`` direction instead of time. It is recommended to initialize the
-   laser envelope in vacuum, separated from the plasma, to avoid unphysical
+   The complex laser envelope profile.
+   If the parameter ``box_side`` is ``"inside"``, the profile arguments are all the coordinates and time.
+   If the parameter ``box_side`` is ``"xmin"``, the profile arguments are all the transverse coordinates at plane ``x=0`` and time,
+   as in a ``Laser`` block with ``box_side="xmin"``.
+   For example, if the geometry is ``"3Dcartesian"``, a complex-valued function of 4 arguments (3 for space, 1 for time) is necessary if ``box_side="inside"``.
+   Instead, if ``box_side="xmin"``, the needed profile is a complex-valued function of 3 arguments (2 for the transverse coordinates, 1 for time).
+   See also the parameter ``box_side``. 
+   It is recommended to initialize the laser envelope in vacuum, separated from the plasma, to avoid unphysical
    results.
-   Envelopes with variation scales near to the laser wavelength do not
-   satisfy the assumptions of the envelope model (see :doc:`/Understand/laser_envelope`),
-   yielding inaccurate results.
+   Envelopes with variation scales in space and time close to the laser wavelength do not
+   satisfy the assumptions of the envelope model (see :doc:`/Understand/laser_envelope`):
+   their simulation yieldss inaccurate results. 
+   Since at the moment the paraxial hypothesis is used when ``box_side="xmin"``, the requested ``envelope_profile`` should satisfy this hypothesis.
 
 .. py:data:: envelope_solver
 
@@ -1876,6 +2549,7 @@ Following is the generic laser envelope creator ::
   :default: 0.
 
   The polarization ellipticity: 0 for linear and 1 for circular. For the moment, only these two polarizations are available.
+
 
 .. rubric:: 2. Defining a 1D laser envelope
 
@@ -1935,7 +2609,7 @@ in this geometry the envelope model can be used only if ``number_of_AM = 1``) ::
 
     LaserEnvelopeGaussianAM(
         a0              = 1.,
-        focus           = [150., 40.],
+        focus           = [150.],
         waist           = 30.,
         time_envelope   = tgaussian(center=150., fwhm=40.),
         envelope_solver = 'explicit',
@@ -1952,18 +2626,14 @@ with some differences:
 
 .. py:data:: time_envelope
 
-   Since the envelope will be entirely initialized in the simulation box
-   already at the start of the simulation, the time envelope will be applied
-   in the ``x`` direction instead of time. It is recommended to initialize the
-   laser envelope in vacuum, separated from the plasma, to avoid unphysical
-   results.
+   The temporal envelope of the laser pulse. See the ``box_side`` in the ``LaserEnvelope`` block to understand its definition.
    Temporal envelopes with variation scales near to the laser wavelength do not
    satisfy the assumptions of the envelope model (see :doc:`/Understand/laser_envelope`),
    yielding inaccurate results.
 
 .. py:data:: waist
 
-   Please note that a waist size comparable to the laser wavelength does not
+   Please note that a waist size smaller or comparable to the laser wavelength does not
    satisfy the assumptions of the envelope model.
 
 
@@ -1981,7 +2651,7 @@ The parameters ``polarization_phi`` and ``ellipticity`` specify the polarization
 they are only used to compute the rate of ionization and the initial momentum of the electrons newly created by ionization,
 where the polarization of the laser plays an important role (see :doc:`/Understand/ionization`).
 For all other purposes (e.g. the particles equations of motions, the computation of the ponderomotive force,
-the evolution of the laser), the polarization of the laser plays no role in the envelope model.
+the evolution of the laser), the polarization angle of the laser plays no role in the envelope model.
 
 
 ----
@@ -2001,8 +2671,8 @@ at the beginning of the simulation using the ``ExternalField`` block::
 
 .. py:data:: field
 
-  Field name in Cartesian geometries: ``"Ex"``, ``"Ey"``, ``"Ez"``, ``"Bx"``, ``"By"``, ``"Bz"``, ``"Bx_m"``, ``"By_m"``, ``"Bz_m"``
-  Field name in AM geometry: ``"El"``, ``"Er"``, ``"Et"``, ``"Bl"``, ``"Br"``, ``"Bt"``, ``"Bl_m"``, ``"Br_m"``, ``"Bt_m"``, ``"A"``, ``"A0"`` .
+  Field names in Cartesian geometries: ``"Ex"``, ``"Ey"``, ``"Ez"``, ``"Bx"``, ``"By"``, ``"Bz"``, ``"Bx_m"``, ``"By_m"``, ``"Bz_m"``.
+  Field names in AM geometry: ``"El_mode_m"``, ``"Er_mode_m"``, ``"Et_mode_m"``, ``"Bl_mode_m"``, ``"Br_mode_m"``, ``"Bt_mode_m"``, ``"Bl_m_mode_m"``, ``"Br_m_mode_m"``, ``"Bt_m_mode_m"``, ``"A_mode_1"``, ``"A0_mode_1"`` .
 
 .. py:data:: profile
 
@@ -2038,7 +2708,7 @@ This feature is accessible using the ``PrescribedField`` block::
 
   from numpy import cos, sin
   def myPrescribedProfile(x,t):
-  	return cos(x)*sin(t)
+        return cos(x)*sin(t)
 
   PrescribedField(
       field = "Ex",
@@ -2047,12 +2717,24 @@ This feature is accessible using the ``PrescribedField`` block::
 
 .. py:data:: field
 
-  Field name: ``"Ex"``, ``"Ey"``, ``"Ez"``, ``"Bx_m"``, ``"By_m"`` or ``"Bz_m"``.
+  Field names in Cartesian geometries: ``"Ex"``, ``"Ey"``, ``"Ez"``, ``"Bx_m"``, ``"By_m"`` or ``"Bz_m"``.
+  Field names in AM geometry: ``"El_mode_m"``, ``"Er_mode_m"``, ``"Et_mode_m"``, ``"Bl_m_mode_m"``, ``"Br_m_mode_m"`` or ``"Bt_m_mode_m"``.
 
 .. warning::
 
   When prescribing a magnetic field, always use the time-centered fields ``"Bx_m"``, ``"By_m"`` or ``"Bz_m"``.
   These fields are those used in the particle pusher, and are defined at integer time-steps.
+
+.. warning::
+
+  When prescribing a field in AM geometry, the mode "m" must be specified explicitly in the name of the field and the profile
+  must return a complex value.
+
+.. warning::
+
+  ``PrescribedFields`` are not visible in the ``Field`` diagnostic, 
+  but can be visualised through ``Probes`` and with the fields attributes of ``TrackParticles`` 
+  (since they sample the total field acting on the macro-particles).
 
 .. py:data:: profile
 
@@ -2110,6 +2792,8 @@ It is applied using an ``Antenna`` block::
   If it accepts numpy arrays, these arrays will correspond to the coordinates of 1 patch,
   and the return value must be a numpy array of the same size.
 
+
+
 ----
 
 Walls
@@ -2158,6 +2842,13 @@ They are specified by one or several ``Collisions`` blocks::
       ionizing = False,
   #      nuclear_reaction = [],
   )
+
+.. note::
+
+  The screening from bound electrons, which is important when
+  the atom is neutral or partially ionized, is accounted for only in the
+  case of e-i collisions. To activate it, atom species **must have**
+  their :py:data:`atomic_number` defined and non-zero.
 
 
 .. py:data:: species1
@@ -2219,7 +2910,6 @@ They are specified by one or several ``Collisions`` blocks::
   * If :math:`= 0`, the Coulomb logarithm is automatically computed for each collision.
   * If :math:`> 0`, the Coulomb logarithm is equal to this value.
   * If :math:`< 0`, collisions are not treated (but other reactions may happen).
-
 
 .. py:data:: coulomb_log_factor
 
@@ -2586,8 +3276,8 @@ This is done by including a block ``DiagFields``::
   | | Jy_abc       | | Components of the current due to species "abc"      |
   | | Jz_abc       | |                                                     |
   +----------------+-------------------------------------------------------+
-  | | Rho          | |  Total density                                      |
-  | | Rho_abc      | |  Density of species "abc"                           |
+  | | Rho          | |  Total charge density                               |
+  | | Rho_abc      | |  Charge density of species "abc"                    |
   +----------------+-------------------------------------------------------+
 
   In ``AMcylindrical`` geometry, the ``x``, ``y`` and ``z``
@@ -2671,12 +3361,12 @@ This is done by including a block ``DiagFields``::
 
     from numpy import s_
     DiagFields( #...
-    	subgrid = s_[::2, ::2, ::2]
+        subgrid = s_[::2, ::2, ::2]
     )
 
   while this one selects cell indices included in a contiguous parallelepiped::
 
-    	subgrid = s_[100:300, 300:500, 300:600]
+        subgrid = s_[100:300, 300:500, 300:600]
 
 
 .. py:data:: datatype
@@ -2709,7 +3399,8 @@ or several points arranged in a 2-D or 3-D grid.
   * **In "AMcylindrical" geometry**, probes are defined with 3D Cartesian coordinates
     and cannot be separated per mode. Use Field diagnostics for cylindrical coordinates and
     information per mode.
-
+  * **Probes rely on the particle interpolator to compute fields** so that the
+    magnetic field is shifted by half a timestep compared to that of *Fields* diagnostics.
 
 To add one probe diagnostic, include the block ``DiagProbe``::
 
@@ -2776,8 +3467,8 @@ To add one probe diagnostic, include the block ``DiagProbe``::
   * the electric field components ``"Ex"``, ``"Ey"``, ``"Ez"``
   * the magnetic field components ``"Bx"``, ``"By"``, ``"Bz"``
   * the Poynting vector components ``"PoyX"``, ``"PoyY"``, ``"PoyZ"``
-  * the current density components ``"Jx"``, ``"Jy"``, ``"Jz"`` and density ``"Rho"``
-  * the current density ``"Jx_abc"``, ``"Jy_abc"``, ``"Jz_abc"`` and density ``"Rho_abc"``
+  * the current density components ``"Jx"``, ``"Jy"``, ``"Jz"`` and charge density ``"Rho"``
+  * the current density ``"Jx_abc"``, ``"Jy_abc"``, ``"Jz_abc"`` and charge density ``"Rho_abc"``
     of a given species named ``"abc"``
 
   In the case of an envelope model for the laser (see :doc:`/Understand/laser_envelope`),
@@ -2854,6 +3545,7 @@ To add one probe diagnostic, include the block ``DiagProbe``::
 A *particle binning diagnostic* collects data from the macro-particles and processes them during runtime.
 It does not provide information on individual particles: instead, it produces
 **averaged quantities** like the particle density, currents, etc.
+The raw data and how it is post-processed by happi is described :doc:`here <binning_units>`.
 
 The data is discretized inside a "grid" chosen by the user. This grid may be of any dimension.
 
@@ -2941,7 +3633,7 @@ for instance::
 
   :default: 1
 
-  The number of time-steps during which the data is averaged before output.
+  The number of time-steps during which the data is averaged. The data is averaged over `time_average` consecutive iterations after the selected time.
 
 
 .. py:data:: species
@@ -2987,46 +3679,46 @@ for instance::
   ::
 
     DiagParticleBinning(
-    	deposited_quantity = "weight",
-    	every = 5,
-    	time_average = 1,
-    	species = ["electron1"],
-    	axes = [ ["x",    0.,    1.,    30] ]
+        deposited_quantity = "weight",
+        every = 5,
+        time_average = 1,
+        species = ["electron1"],
+        axes = [ ["x",    0.,    1.,    30] ]
     )
 
 * Density map from :math:`x=0` to 1, :math:`y=0` to 1
   ::
 
     DiagParticleBinning(
-    	deposited_quantity = "weight",
-    	every = 5,
-    	time_average = 1,
-    	species = ["electron1"],
-    	axes = [ ["x",    0.,    1.,    30],
-    	         ["y",    0.,    1.,    30] ]
+        deposited_quantity = "weight",
+        every = 5,
+        time_average = 1,
+        species = ["electron1"],
+        axes = [ ["x",    0.,    1.,    30],
+                 ["y",    0.,    1.,    30] ]
     )
 
 * Velocity distribution from :math:`v_x = -0.1` to :math:`0.1`
   ::
 
     DiagParticleBinning(
-    	deposited_quantity = "weight",
-    	every = 5,
-    	time_average = 1,
-    	species = ["electron1"],
-    	axes = [ ["vx",   -0.1,    0.1,    100] ]
+        deposited_quantity = "weight",
+        every = 5,
+        time_average = 1,
+        species = ["electron1"],
+        axes = [ ["vx",   -0.1,    0.1,    100] ]
     )
 
 * Phase space from :math:`x=0` to 1 and from :math:`px=-1` to 1
   ::
 
     DiagParticleBinning(
-    	deposited_quantity = "weight",
-    	every = 5,
-    	time_average = 1,
-    	species = ["electron1"],
-    	axes = [ ["x",    0.,    1.,    30],
-    	         ["px",   -1.,   1.,    100] ]
+        deposited_quantity = "weight",
+        every = 5,
+        time_average = 1,
+        species = ["electron1"],
+        axes = [ ["x",    0.,    1.,    30],
+                 ["px",   -1.,   1.,    100] ]
     )
 
 * Energy distribution from 0.01 to 1 MeV in logarithmic scale.
@@ -3034,11 +3726,11 @@ for instance::
   ::
 
     DiagParticleBinning(
-    	deposited_quantity = "weight",
-    	every = 5,
-    	time_average = 1,
-    	species = ["electron1"],
-    	axes = [ ["ekin",    0.02,    2.,   100, "logscale"] ]
+        deposited_quantity = "weight",
+        every = 5,
+        time_average = 1,
+        species = ["electron1"],
+        axes = [ ["ekin",    0.02,    2.,   100, "logscale"] ]
     )
 
 * :math:`x`-:math:`y` density maps for three bands of energy: :math:`[0,1]`, :math:`[1,2]`, :math:`[2,\infty]`.
@@ -3046,24 +3738,24 @@ for instance::
   ::
 
     DiagParticleBinning(
-    	deposited_quantity = "weight",
-    	every = 5,
-    	time_average = 1,
-    	species = ["electron1"],
-    	axes = [ ["x",    0.,    1.,    30],
-    	         ["y",    0.,    1.,    30],
-    	         ["ekin", 0.,    6.,    3,  "edge_inclusive"] ]
+        deposited_quantity = "weight",
+        every = 5,
+        time_average = 1,
+        species = ["electron1"],
+        axes = [ ["x",    0.,    1.,    30],
+                 ["y",    0.,    1.,    30],
+                 ["ekin", 0.,    6.,    3,  "edge_inclusive"] ]
     )
 
 * Charge distribution from :math:`Z^\star =0` to 10
   ::
 
     DiagParticleBinning(
-    	deposited_quantity = "weight",
-    	every = 5,
-    	time_average = 1,
-    	species = ["electron1"],
-    	axes = [ ["charge",    -0.5,   10.5,   11] ]
+        deposited_quantity = "weight",
+        every = 5,
+        time_average = 1,
+        species = ["electron1"],
+        axes = [ ["charge",    -0.5,   10.5,   11] ]
     )
 
 
@@ -3076,8 +3768,10 @@ for instance::
 
 A *screen* collects data from the macro-particles when they cross a surface.
 It processes this data similarly to the :ref:`particle binning diagnostics <DiagParticleBinning>`
-as it makes a histogram of the macro-particle properties. The only difference is
-that the histogram is made only by the particles that cross the surface.
+as it makes a histogram of the macro-particle properties. There are two differences:
+
+* the histogram is made only by the particles that cross the surface
+* the data is accumulated for all timesteps.
 
 You can add a screen by including a block ``DiagScreen()`` in the namelist,
 for instance::
@@ -3333,19 +4027,20 @@ for instance::
     def my_filter(particles):
         return (particles.px>-1.)*(particles.px<1.) + (particles.pz>3.)
 
-.. Warning:: The ``px``, ``py`` and ``pz`` quantities are not exactly the momenta.
-  They are actually the velocities multiplied by the lorentz factor, i.e.,
-  :math:`\gamma v_x`, :math:`\gamma v_y` and :math:`\gamma v_z`. This is true only
-  inside the ``filter`` function (not for the output of the diagnostic).
-
-.. Note:: The ``id`` attribute contains the :doc:`particles identification number<ids>`.
-  This number is set to 0 at the beginning of the simulation. **Only after particles have
-  passed the filter**, they acquire a positive ``id``.
-
-.. Note:: For advanced filtration, Smilei provides the quantity ``Main.iteration``,
-  accessible within the ``filter`` function. Its value is always equal to the current
-  iteration number of the PIC loop. The current time of the simulation is thus
-  ``Main.iteration * Main.timestep``.
+.. Note::
+  
+  * In the ``filter`` function only, the ``px``, ``py`` and ``pz`` quantities
+    are not exactly the momenta.
+    They are actually the velocities multiplied by the lorentz factor, i.e.,
+    :math:`\gamma v_x`, :math:`\gamma v_y` and :math:`\gamma v_z`.
+    This is *not* true for the output of the diagnostic.
+  * The ``id`` attribute contains the :doc:`particles identification number<ids>`.
+    This number is set to 0 at the beginning of the simulation. **Only after particles have
+    passed the filter**, they acquire a positive ``id``.
+  * For advanced filtration, Smilei provides the quantity ``Main.iteration``,
+    accessible within the ``filter`` function. Its value is always equal to the current
+    iteration number of the PIC loop. The current time of the simulation is thus
+    ``Main.iteration * Main.timestep``.
 
 .. py:data:: attributes
 
@@ -3357,6 +4052,11 @@ for instance::
   their statistical weight (``"w"``), their quantum parameter
   (``"chi"``, only for species with radiation losses) or the fields interpolated
   at their  positions (``"Ex"``, ``"Ey"``, ``"Ez"``, ``"Bx"``, ``"By"``, ``"Bz"``).
+
+.. Note:: Here, interpolated fields are normally computed after the Maxwell solver.
+  They may thus differ by half a timestep from those computed at the middle of the
+  timestep to push particles. When exact values are needed, use the option
+  :py:data:`keep_interpolated_fields`.
 
 ----
 
@@ -3478,6 +4178,16 @@ For more clarity, this graph illustrates the five syntaxes for time selections:
 
 ----
 
+Profiles
+^^^^^^^^^^^^^^^
+
+Some of the quantities described in the previous sections can be profiles that depend on 
+space and/or time. See the :doc:`documentation on profiles <profiles>` for detailed
+instructions.
+
+
+----
+
 .. _Checkpoints:
 
 Checkpoints
@@ -3579,6 +4289,9 @@ A few things are important to know when you need dumps and restarts.
 
     In a previous run, the simulation state may have been dumped several times.
     These dumps are numbered 0, 1, 2, etc. until the number :py:data:`keep_n_dumps`.
+    In case multiple dumps are kept, the newest one will overwrite the oldest one. 
+    To restart the simulation from the most advanced point, specify the dump number 
+    corresponding to the newest that was created.
 
 
 ----
@@ -3597,9 +4310,16 @@ namelist. They should not be re-defined by the user!
 
   The total number of MPI processes.
 
-..
-  <<Not showing this anymore because of new rand system>>
-  .. py:data:: smilei_rand_max
+.. py:data:: smilei_omp_threads
 
-    The largest random integer.
+  The number of OpenMP threads per MPI.
+
+.. py:data:: smilei_total_cores
+
+  The total number of cores.
+
+.. note::
+  
+  These variables can be access during ``happi`` post-processing, e.g.
+  ``S.namelist.smilei_mpi_size``.
 

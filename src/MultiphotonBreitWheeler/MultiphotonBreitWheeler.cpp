@@ -10,7 +10,7 @@
 #include "MultiphotonBreitWheeler.h"
 #include "Species.h"
 
-#if defined(SMILEI_OPENACC_MODE)
+#if defined(SMILEI_ACCELERATOR_GPU_OACC)
     #define __HIP_PLATFORM_NVCC__
     #define __HIP_PLATFORM_NVIDIA__
     #include "gpuRandom.h"
@@ -57,18 +57,6 @@ MultiphotonBreitWheeler::MultiphotonBreitWheeler( Params &params, Species *speci
 
     // Local random generator
     rand_ = rand;
-
-
-#ifdef _OMPTASKS
-    unsigned int Nbins = species->Nbins;
-
-    //! vector of electron-positron pairs per bin
-    new_pair_per_bin.resize(Nbins);
-    for( unsigned int ibin = 0 ; ibin < Nbins ; ibin++ ) {
-        // the pair electron-positron
-        new_pair_per_bin[ibin]  = new Particles[2];
-    }
-#endif
 
 }
 
@@ -248,7 +236,7 @@ void MultiphotonBreitWheeler::operator()( Particles &particles,
     double *const __restrict__ pair1_chi = new_pair[1]->has_quantum_parameter ? new_pair[1]->getPtrChi() : nullptr;
     double *const __restrict__ pair1_tau = new_pair[1]->has_Monte_Carlo_process ? new_pair[1]->getPtrTau() : nullptr;
 
-#ifdef SMILEI_OPENACC_MODE
+#ifdef SMILEI_ACCELERATOR_GPU_OACC
     // Parameters for random generator
     unsigned long long seed;
     unsigned long long seq;
@@ -325,7 +313,7 @@ void MultiphotonBreitWheeler::operator()( Particles &particles,
                                 Ex[ipart-ipart_ref], Ey[ipart-ipart_ref], Ez[ipart-ipart_ref],
                                 Bx[ipart-ipart_ref], By[ipart-ipart_ref], Bz[ipart-ipart_ref] );
                                 
-#ifndef SMILEI_OPENACC_MODE
+#ifndef SMILEI_ACCELERATOR_GPU_OACC
                                 
     }
 
@@ -349,7 +337,7 @@ void MultiphotonBreitWheeler::operator()( Particles &particles,
                 while( tau[ipart] <= epsilon_tau_ ) {
                     //tau[ipart] = -log( 1.-Rand::uniform() );
                     
-#ifndef SMILEI_OPENACC_MODE
+#ifndef SMILEI_ACCELERATOR_GPU_OACC
                     tau[ipart] = -std::log( 1.-rand_->uniform() );
 #else
                     
@@ -391,9 +379,6 @@ void MultiphotonBreitWheeler::operator()( Particles &particles,
 
                     // Update of the position
                     // Move the photons
-
-// withou tasks
-
                     // pair_energy += MultiphotonBreitWheeler::pair_emission( ipart,
                     //                                         particles,
                     //                                         ( *gamma )[ipart],
@@ -406,7 +391,7 @@ void MultiphotonBreitWheeler::operator()( Particles &particles,
                     double pair_chi[2];
 
                     // Draw random number in [0,1[
-#ifndef SMILEI_OPENACC_MODE
+#ifndef SMILEI_ACCELERATOR_GPU_OACC
                     const double random_number = rand_->uniform();
 #else
                     seed_curand_2 = (int) (ipart + 1)*(initial_seed_2 + 1); //Seed for linear generator
@@ -426,12 +411,11 @@ void MultiphotonBreitWheeler::operator()( Particles &particles,
                     double ux = momentum_x[ipart]/photon_gamma[ipart];
                     double uy = momentum_y[ipart]/photon_gamma[ipart];
                     double uz = momentum_z[ipart]/photon_gamma[ipart];
-#ifndef _OMPTASKS
-                    // Without tasks
+
                     SMILEI_UNUSED( ibin );
                     // Creation of new electrons in the temporary array new_pair[0]
                     new_pair[0]->createParticles( mBW_pair_creation_sampling_[0] );
-#ifndef SMILEI_OPENACC_MODE
+#ifndef SMILEI_ACCELERATOR_GPU_OACC
                     // Final size
                     int nparticles = new_pair[0]->size();
 
@@ -442,13 +426,13 @@ void MultiphotonBreitWheeler::operator()( Particles &particles,
 #endif
 
                     // For all new paticles
-#ifndef SMILEI_OPENACC_MODE
+#ifndef SMILEI_ACCELERATOR_GPU_OACC
                     #pragma omp simd
 #endif
                     for( int ipair=i_pair_start; ipair < i_pair_start+mBW_pair_creation_sampling_[0]; ipair++ ) {
 
                         // Momentum
-                        const double p = std::sqrt( std::pow( 1.+pair_chi[0]*inv_chiph_gammaph, 2 )-1 );
+                        const double p = std::sqrt( ( 1.+pair_chi[0]*inv_chiph_gammaph)*( 1.+pair_chi[0]*inv_chiph_gammaph) - 1 );
                         pair0_momentum_x[ipair] = p*ux;
                         pair0_momentum_y[ipair] = p*uy;
                         pair0_momentum_z[ipair] = p*uz;
@@ -466,7 +450,7 @@ void MultiphotonBreitWheeler::operator()( Particles &particles,
                         }
             //               + new_pair[k].momentum(i,ipair)*remaining_dt*inv_gamma;
 
-#ifndef SMILEI_OPENACC_MODE
+#ifndef SMILEI_ACCELERATOR_GPU_OACC
                         // Old positions
                         if( particles.keepOldPositions() ) {
                             pair0_position_old_x[ipair]=position_x[ipart] ;
@@ -494,7 +478,7 @@ void MultiphotonBreitWheeler::operator()( Particles &particles,
                     // Create particle for the second pair species
                     new_pair[1]->createParticles( mBW_pair_creation_sampling_[1] );
 
-#ifndef SMILEI_OPENACC_MODE
+#ifndef SMILEI_ACCELERATOR_GPU_OACC
                     // Final size
                     nparticles = new_pair[1]->size();
 
@@ -505,13 +489,13 @@ void MultiphotonBreitWheeler::operator()( Particles &particles,
 #endif
 
                     // For all new paticles
-#ifndef SMILEI_OPENACC_MODE
+#ifndef SMILEI_ACCELERATOR_GPU_OACC
                     #pragma omp simd
 #endif
                     for( auto ipair=i_pair_start; ipair < i_pair_start + mBW_pair_creation_sampling_[1]; ipair++ ) {
 
                         // Momentum
-                        const double p = std::sqrt( std::pow( 1.+pair_chi[1]*inv_chiph_gammaph, 2 )-1 );
+                        const double p = std::sqrt( ( 1.+pair_chi[1]*inv_chiph_gammaph) * ( 1.+pair_chi[1]*inv_chiph_gammaph) - 1 );
                         pair1_momentum_x[ipair] = p*ux;
                         pair1_momentum_y[ipair] = p*uy;
                         pair1_momentum_z[ipair] = p*uz;
@@ -530,7 +514,7 @@ void MultiphotonBreitWheeler::operator()( Particles &particles,
                         }
             //               + new_pair[k].momentum(i,ipair)*remaining_dt*inv_gamma;
 
-#ifndef SMILEI_OPENACC_MODE
+#ifndef SMILEI_ACCELERATOR_GPU_OACC
                         // Old positions
                         if( particles.keepOldPositions() ) {
                             pair1_position_old_x[ipair]=position_x[ipart] ;
@@ -555,66 +539,6 @@ void MultiphotonBreitWheeler::operator()( Particles &particles,
                         }
                     }
 
-#else
-                    // With tasks
-                    for( int k=0 ; k < 2 ; k++ ) {
-
-                        // Creation of new electrons in the temporary array new_pair[0]
-                        new_pair_per_bin[ibin][k].createParticles( mBW_pair_creation_sampling_[k] );
-
-                        // Final size
-                        int nparticles = new_pair_per_bin[ibin][k].size();
-
-                        // For all new electrons/positrons ...
-                        for( int idNew=nparticles-mBW_pair_creation_sampling_[k]; idNew<nparticles; idNew++ ) {
-
-                            // Momentum
-                            double p = std::sqrt( std::pow( 1.+pair_chi[k]*inv_chiph_gammaph, 2 )-1 );
-                            
-                            new_pair_per_bin[ibin][k].momentum( 0, idNew ) = p*ux ;
-                            new_pair_per_bin[ibin][k].momentum( 1, idNew ) = p*uy ;
-                            new_pair_per_bin[ibin][k].momentum( 2, idNew ) = p*uz ;
-
-                            // gamma
-                            //inv_gamma = 1./sqrt(1.+p*p);
-
-                            // Positions
-                            new_pair_per_bin[ibin][k].position( 0, idNew )=position_x[ipart];
-                            if (n_dimensions_>1) {
-                                new_pair_per_bin[ibin][k].position( 1, idNew )=position_y[ipart];
-                                if (n_dimensions_>2) {
-                                    new_pair_per_bin[ibin][k].position( 2, idNew )=position_z[ipart];
-                                }
-                            }
-                //               + new_pair[k].momentum(i,ipair)*remaining_dt*inv_gamma;
-
-                            // Old positions
-                            if( particles.Position_old.size() > 0 ) {
-                                new_pair_per_bin[ibin][k].position_old( 0, idNew )=position_x[ipart] ;
-                                if (n_dimensions_>1) {
-                                    new_pair_per_bin[ibin][k].position_old( 1, idNew )=position_y[ipart] ;
-                                }
-                                if (n_dimensions_>2) {
-                                    new_pair_per_bin[ibin][k].position_old( 2, idNew )=position_z[ipart] ;
-                                }
-                            }
-
-
-                            new_pair_per_bin[ibin][k].weight( idNew )=particles.weight( ipart )*mBW_pair_creation_inv_sampling_[k];
-                            new_pair_per_bin[ibin][k].charge( idNew )= new_pair_species[k]->max_charge_;
-
-                            if( new_pair_per_bin[ibin][k].has_quantum_parameter ) {
-                                new_pair_per_bin[ibin][k].chi( idNew ) = pair_chi[k];
-                            }
-
-                            if( new_pair_per_bin[ibin][k].has_Monte_Carlo_process ) {
-                                new_pair_per_bin[ibin][k].tau( idNew ) = -1.;
-                            }
-                        } // end loop on new particles of a given species
-                    } // end loop on pairs
-
-#endif
-
                     // Total energy converted into pairs during the current timestep
                     pair_energy += weight[ipart]*photon_gamma[ipart];
                     // The photon with negtive weight will be deleted latter
@@ -629,7 +553,7 @@ void MultiphotonBreitWheeler::operator()( Particles &particles,
         }
     } // end ipart loop
     
-#ifdef SMILEI_OPENACC_MODE
+#ifdef SMILEI_ACCELERATOR_GPU_OACC
     }
 #endif
 }
@@ -795,7 +719,7 @@ void MultiphotonBreitWheeler::removeDecayedPhotonsWithoutBinCompression(
                 if( ipart < last_photon_index ) {
                     // The last existing photon comes to the position of
                     // the deleted photon
-#ifndef SMILEI_OPENACC_MODE
+#ifndef SMILEI_ACCELERATOR_GPU_OACC
                     particles.overwriteParticle( last_photon_index, ipart );
 #else
 #endif
@@ -804,7 +728,9 @@ void MultiphotonBreitWheeler::removeDecayedPhotonsWithoutBinCompression(
                         Epart[iDim*nparts+ipart] = Epart[iDim*nparts+last_photon_index];
                         Bpart[iDim*nparts+ipart] = Bpart[iDim*nparts+last_photon_index];
                     }
-                    for ( int iDim=n_dimensions_-1 ; iDim>=0 ; iDim-- ) {
+                    int iDim_max_iold = n_dimensions_-1;
+                    if (thetaold) iDim_max_iold = 1; // in AMcylindrical iold and deltaold are defined in 2D
+                    for ( int iDim=iDim_max_iold ; iDim>=0 ; iDim-- ) {
                         iold[iDim*nparts+ipart] = iold[iDim*nparts+last_photon_index];
                         deltaold[iDim*nparts+ipart] = deltaold[iDim*nparts+last_photon_index];
                     }
@@ -836,54 +762,54 @@ void MultiphotonBreitWheeler::removeDecayedPhotonsWithoutBinCompression(
     } // if bmax[ibin] > bmin[ibin]
 }
 
-void MultiphotonBreitWheeler::joinNewElectronPositronPairs(Particles **new_pair, unsigned int Nbins)
-{
+// void MultiphotonBreitWheeler::joinNewElectronPositronPairs(Particles **new_pair, unsigned int Nbins)
+// {
 
-    for( int k=0 ; k < 2 ; k++ ) {
-       for( unsigned int ibin = 0 ; ibin < Nbins ; ibin++ ) {
-           // number of particles to add from the bin
-           unsigned int nparticles_to_add = new_pair_per_bin[ibin][k].size();
-           new_pair[k]->createParticles(nparticles_to_add);
+//     for( int k=0 ; k < 2 ; k++ ) {
+//        for( unsigned int ibin = 0 ; ibin < Nbins ; ibin++ ) {
+//            // number of particles to add from the bin
+//            unsigned int nparticles_to_add = new_pair_per_bin[ibin][k].size();
+//            new_pair[k]->createParticles(nparticles_to_add);
 
-           for (unsigned int ipart = 0; ipart < nparticles_to_add ; ipart++){
+//            for (unsigned int ipart = 0; ipart < nparticles_to_add ; ipart++){
 
-              int idNew = (new_pair[k]->size() - nparticles_to_add) + ipart;
+//               int idNew = (new_pair[k]->size() - nparticles_to_add) + ipart;
 
-              // momenta
-              for( int i=0; i<3; i++ ) {
-                  new_pair[k]->momentum( i, idNew ) = new_pair_per_bin[ibin][k].momentum( i, ipart );
-              }
+//               // momenta
+//               for( int i=0; i<3; i++ ) {
+//                   new_pair[k]->momentum( i, idNew ) = new_pair_per_bin[ibin][k].momentum( i, ipart );
+//               }
 
-              // positions
-              for( int i=0; i<n_dimensions_; i++ ) {
-                  new_pair[k]->position( i, idNew ) = new_pair_per_bin[ibin][k].position( i, ipart );
-              }
+//               // positions
+//               for( int i=0; i<n_dimensions_; i++ ) {
+//                   new_pair[k]->position( i, idNew ) = new_pair_per_bin[ibin][k].position( i, ipart );
+//               }
 
-              // old positions
-              if( new_pair[k]->Position_old.size() > 0 ) {
-                  for( int i=0; i<n_dimensions_; i++ ) {
-                      new_pair[k]->position_old( i, idNew ) = new_pair_per_bin[ibin][k].position_old( i, ipart );
-                  }
-              }
+//               // old positions
+//               if( new_pair[k]->Position_old.size() > 0 ) {
+//                   for( int i=0; i<n_dimensions_; i++ ) {
+//                       new_pair[k]->position_old( i, idNew ) = new_pair_per_bin[ibin][k].position_old( i, ipart );
+//                   }
+//               }
 
-              // weight
-              new_pair[k]->weight( idNew ) = new_pair_per_bin[ibin][k].weight( ipart );
+//               // weight
+//               new_pair[k]->weight( idNew ) = new_pair_per_bin[ibin][k].weight( ipart );
 
-              // charge
-              new_pair[k]->charge( idNew ) = new_pair_per_bin[ibin][k].charge( ipart );
+//               // charge
+//               new_pair[k]->charge( idNew ) = new_pair_per_bin[ibin][k].charge( ipart );
 
-              // chi
-              if( new_pair[k]->has_quantum_parameter ) {
-                  new_pair[k]->chi( idNew ) = new_pair_per_bin[ibin][k].chi( ipart );
-              }
+//               // chi
+//               if( new_pair[k]->has_quantum_parameter ) {
+//                   new_pair[k]->chi( idNew ) = new_pair_per_bin[ibin][k].chi( ipart );
+//               }
 
-              //tau
-              if( new_pair[k]->has_Monte_Carlo_process ) {
-                  new_pair[k]->tau( idNew ) = new_pair_per_bin[ibin][k].tau( ipart );
-              }
-           } // end ipart
-           new_pair_per_bin[ibin][k].clear();
-       } // end ibin loop
-    } // end k loop (different species loop)
+//               //tau
+//               if( new_pair[k]->has_Monte_Carlo_process ) {
+//                   new_pair[k]->tau( idNew ) = new_pair_per_bin[ibin][k].tau( ipart );
+//               }
+//            } // end ipart
+//            new_pair_per_bin[ibin][k].clear();
+//        } // end ibin loop
+//     } // end k loop (different species loop)
 
-} // end joinNewElectronPositronPairs
+// } // end joinNewElectronPositronPairs

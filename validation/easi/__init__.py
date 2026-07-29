@@ -105,7 +105,7 @@ class ValidationOptions(object):
         self.account       = kwargs.pop( "account"      , ""            )
         
         if kwargs:
-            raise Exception(diplay.error("Unknown options for validation: "+", ".join(kwargs)))
+            raise Exception(display.error("Unknown options for validation: "+", ".join(kwargs)))
         
         from numpy import array, sum
         self.max_time_seconds = sum(array(self.max_time.split(":"),dtype=int)*array([3600,60,1]))
@@ -296,7 +296,7 @@ class Validation(object):
                 if date(SMILEI_W) < date(SMILEI_R):
                     # The workdir smilei bin is outdated (recompilation occured), archive the workdir
                     if self.options.verbose:
-                        print(" Achiving the old workdir.")
+                        print(" Archiving the old workdir.")
                     workdir_archiv()
 
             if not exists(SMILEI_W):
@@ -568,8 +568,10 @@ class Validation(object):
         execfile(validation_script, {"Validate":Validate})
         if _dataNotMatching:
             print("The validation procedure failed.")
+            return 0
         else:
             print("PASS")
+            return 1
 
     #Generate reference from an already existing directory
     def generate_reference(self, benchname, simulation_dir):

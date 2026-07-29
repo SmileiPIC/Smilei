@@ -49,37 +49,38 @@ CollisionalIonization::CollisionalIonization( CollisionalIonization *CI )
 
 // Static members
 vector<int> CollisionalIonization::DB_Z;
-vector<vector<vector<double> > > CollisionalIonization::DB_crossSection;
-vector<vector<vector<double> > > CollisionalIonization::DB_transferredEnergy;
-vector<vector<vector<double> > > CollisionalIonization::DB_lostEnergy;
+vector<double> CollisionalIonization::DB_crossSection;
+vector<double> CollisionalIonization::DB_transferredEnergy;
+vector<double> CollisionalIonization::DB_lostEnergy;
 
 // Initializes the databases (by patch master only)
 unsigned int CollisionalIonization::createDatabase( double reference_angular_frequency_SI )
 {
+    size_t offset = 0;
+    
     // Leave if the database already exists with same atomic number
     for( unsigned int i=0; i<DB_Z.size(); i++ ) {
         if( atomic_number == DB_Z[i] ) {
             return i;
         }
+        offset += DB_Z[i] * npoints;
     }
     
     // Otherwise, create the arrays:
     // For each ionization state, calculate the tables of integrated cross-sections
     // Pérez et al., Phys. Plasmas 19, 083104 (2012)
-    vector<vector<double> > cs; // cross section
-    vector<vector<double> > te; // transferred energy
-    vector<vector<double> > le; // lost energy
-    cs.resize( atomic_number );
-    te.resize( atomic_number );
-    le.resize( atomic_number );
+    DB_crossSection     .resize( offset + atomic_number * npoints, 0. );
+    DB_transferredEnergy.resize( offset + atomic_number * npoints, 0. );
+    DB_lostEnergy       .resize( offset + atomic_number * npoints, 0. );
+    vector<double> &cs = DB_crossSection; // cross section
+    vector<double> &te = DB_transferredEnergy; // transferred energy
+    vector<double> &le = DB_lostEnergy; // lost energy
     double e, ep, bp, up, ep2, betae2, betab2, betau2, s0, A1, A2, A3, sk, wk, ek;
     int N; // occupation number
     double normalization = 2.81794e-15 * reference_angular_frequency_SI / ( 2.*299792458. ); // r_e omega / 2c
     for( int Zstar=0; Zstar<atomic_number; Zstar++ ) { // For each ionization state
-        cs[Zstar].resize( npoints, 0. );
-        te[Zstar].resize( npoints, 0. );
-        le[Zstar].resize( npoints, 0. );
         for( int i=0; i<npoints; i++ ) { // For each incident electron energy
+            size_t loc = offset + Zstar * npoints + i; // location in the database
             ep = exp( double( i )/a2 ) / a1; // = incident electron energy
             N = 1;
             for( int k=0; k<atomic_number-Zstar; k++ ) { // For each orbital
@@ -107,166 +108,25 @@ unsigned int CollisionalIonization::createDatabase( double reference_angular_fre
                                 + 0.25*A2*( e-1. ) - A1*( e*log( e )-( e+1. )*log( 0.5*( e+1. ) ) ) );
                     ek = wk + sk;
                     // Sum these data to the total ones
-                    cs[Zstar][i] += sk;
-                    te[Zstar][i] += wk * bp;
-                    le[Zstar][i] += ek * bp;
+                    cs[loc] += sk;
+                    te[loc] += wk * bp;
+                    le[loc] += ek * bp;
                 }
                 // Reset occupation number for next level
                 N = 1;
             }
             // The transferred and lost energies are averages over the orbitals
-            if( cs[Zstar][i]>0. ) {
-                te[Zstar][i] /= cs[Zstar][i];
-                le[Zstar][i] /= cs[Zstar][i];
+            if( cs[loc]>0. ) {
+                te[loc] /= cs[loc];
+                le[loc] /= cs[loc];
             }
         }
     }
     
     // Add the new arrays to the static database
-    DB_Z                .push_back( atomic_number );
-    DB_crossSection     .push_back( cs );
-    DB_transferredEnergy.push_back( te );
-    DB_lostEnergy       .push_back( le );
+    DB_Z.push_back( atomic_number );
     
-    return DB_Z.size()-1;
-}
-
-// Method to apply the ionization
-void CollisionalIonization::apply( Random *random, BinaryProcessData &D )
-{
-    D.gamma1 = D.p1->LorentzFactor( D.i1 );
-    D.gamma2 = D.p2->LorentzFactor( D.i2 );
-    // Calculate lorentz factor in the frame of ion
-    double gamma_s = D.gamma1*D.gamma2
-        - D.p1->momentum( 0, D.i1 )*D.p2->momentum( 0, D.i2 )
-        - D.p1->momentum( 1, D.i1 )*D.p2->momentum( 1, D.i2 )
-        - D.p1->momentum( 2, D.i1 )*D.p2->momentum( 2, D.i2 );
-    // Random numbers
-    double U1 = random->uniform();
-    double U2 = random->uniform();
-    // Calculate the rest of the stuff
-    if( D.electronFirst ) {
-        calculate( gamma_s, D.gamma1, D.gamma2, D.p1, D.i1, D.p2, D.i2, U1, U2, D.dt_correction );
-    } else {
-        calculate( gamma_s, D.gamma2, D.gamma1, D.p2, D.i2, D.p1, D.i1, U1, U2, D.dt_correction );
-    }
-}
-
-// Method used by ::apply so that we are sure that electrons are the first species
-void CollisionalIonization::calculate( double gamma_s, double gammae, double gammai,
-                                       Particles *pe, int ie, Particles *pi, int ii, double U1, double U2, double coeff )
-{
-    // Get ion charge
-    int Zstar = pi->charge( ii );
-    if( Zstar>=atomic_number ) {
-        return;    // if already fully ionized, do nothing
-    }
-    
-    // Calculate weights
-    const double We = pe->weight( ie );
-    const double Wi = pi->weight( ii );
-    
-    // Calculate coefficient (1-ve.vi)*ve' where ve' is in ion frame
-    double K = coeff * sqrt( gamma_s*gamma_s-1. )/gammai;
-    
-    // Fetch cross sections
-    const vector<vector<double> > & crossSection = DB_crossSection[dataBaseIndex];
-    const vector<vector<double> > & transferredEnergy = DB_transferredEnergy[dataBaseIndex];
-    const vector<vector<double> > & lostEnergy = DB_lostEnergy[dataBaseIndex];
-    
-    // Loop for multiple ionization
-    // k+1 is the number of ionizations
-    const int kmax = atomic_number-Zstar-1;
-    double cs, w, e, cum_prob = 0;
-    for( int k = 0; k <= kmax;  k++ ) {
-        // Calculate the location x (~log of energy) in the databases
-        const double x = a2*log( a1*( gamma_s-1. ) );
-        
-        // Interpolate the databases at location x
-        if( x < 0. ) {
-            break;    // if energy below Emin, do nothing
-        }
-        if( x < npointsm1 ) { // if energy within table range, interpolate
-            const int i = int( x );
-            const double a = x - ( double )i;
-            cs = ( crossSection[Zstar][i+1]-crossSection[Zstar][i] )*a + crossSection[Zstar][i];
-            w  = ( transferredEnergy[Zstar][i+1]-transferredEnergy[Zstar][i] )*a + transferredEnergy[Zstar][i];
-            e  = ( lostEnergy[Zstar][i+1]-lostEnergy[Zstar][i] )*a + lostEnergy[Zstar][i];
-        } else { // if energy above table range, extrapolate
-            const double a = x - npointsm1;
-            cs = ( crossSection[Zstar][npoints-1]-crossSection[Zstar][npoints-2] )*a + crossSection[Zstar][npoints-1];
-            w  = transferredEnergy[Zstar][npoints-1];
-            e  = lostEnergy[Zstar][npoints-1];
-        }
-        if( e > gamma_s-1. ) {
-            break;
-        }
-        
-        rate[k] = K*cs/gammae  ; // k-th ionization rate
-        irate[k] = 1./rate[k]  ; // k-th ionization inverse rate
-        prob[k] = exp( -rate[k] ); // k-th ionization probability
-        
-        // Calculate the cumulative probability for k-th ionization (Nuter et al, 2011)
-        if( k==0 ) {
-            cum_prob = prob[k];
-        } else {
-            for( int p=0; p<k; p++ ) {
-                double cp = 1. - rate[k]*irate[p];
-                for( int j=0  ; j<p; j++ ) {
-                    cp *= 1.-rate[p]*irate[j];
-                }
-                for( int j=p+1; j<k; j++ ) {
-                    cp *= 1.-rate[p]*irate[j];
-                }
-                cum_prob += ( prob[k]-prob[p] )/cp;
-            }
-        }
-        
-        // If no more ionization, leave
-        if( U1 < cum_prob ) {
-            break;
-        }
-        
-        // Otherwise, we do the ionization
-        const double p2 = gamma_s*gamma_s - 1.;
-        // Ionize the atom and create electron
-        if( U2 < We/Wi ) {
-            pi->charge( ii )++; // increase ion charge
-            // Calculate the new electron momentum with correction for moving back to lab frame
-            double pr1 = sqrt( w*( w+2. )/p2 );
-            double pr2 = w+1. - pr1*gamma_s;
-            double newpx = pe->momentum( 0, ie ) * pr1 + pi->momentum( 0, ii ) * pr2;
-            double newpy = pe->momentum( 1, ie ) * pr1 + pi->momentum( 1, ii ) * pr2;
-            double newpz = pe->momentum( 2, ie ) * pr1 + pi->momentum( 2, ii ) * pr2;
-             // New electron has ion position
-            new_electrons.makeParticleAt( *pi, ii, Wi, pe->charge( ie ), newpx, newpy, newpz );
-            // If quantum parameter exists for new electron, then calculate it
-            if( new_electrons.has_quantum_parameter ) {
-                new_electrons.Chi.back() = pe->chi( ie ) * (w+1.) / gammae;
-            }
-        }
-        // Lose incident electron energy
-        if( U2 < Wi/We ) {
-            // Calculate the modified electron momentum
-            double pr = sqrt( ( pow( gamma_s-e, 2 )-1. )/p2 );
-            pe->momentum( 0, ie ) *= pr;
-            pe->momentum( 1, ie ) *= pr;
-            pe->momentum( 2, ie ) *= pr;
-            gammae *= pr;
-            K *= pr;
-            // Correction for moving back to the lab frame
-            pr = ( 1.-pr )*gamma_s - e;
-            pe->momentum( 0, ie ) += pr * pi->momentum( 0, ii );
-            pe->momentum( 1, ie ) += pr * pi->momentum( 1, ii );
-            pe->momentum( 2, ie ) += pr * pi->momentum( 2, ii );
-            gammae += pr * gammai;
-            // Decrease gamma for next ionization
-            gamma_s -= e;
-        }
-        
-        Zstar++;
-        
-    }
+    return offset;
 }
 
 

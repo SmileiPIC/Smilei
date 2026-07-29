@@ -174,8 +174,12 @@ of AM simulations scales approximately as 2D simulations multiplied by the
 number of modes. However, a higher number of macro-particles might be necessary
 to obtain convergence of the results (always check the convergence of your
 results by increasing the number of macro-particles and modes).
-A rule of thumb is to use at least 4 times the number of modes as
+A rule of thumb is to use at least 4 times the highest mode number :math:`m` as
 macro-particles along :math:`\theta`.
+For example, with ``number_of_AM=2``, it would correspond to at least 4 
+macro-particles along :math:`\theta` (being :math:`m=1` the highest mode number in that case). 
+As an exception, a case with ``number_of_AM=1`` could in principle be run with only 1 macro-particle 
+along :math:`\theta`, because the fields would have no variation along :math:`\theta`.
 
 
 ----
@@ -449,11 +453,6 @@ Introducing this result in the standard FDTD scheme for :math:`B_r` we get the a
    B_{r}^{m=1,n+1}[i,2] = B_{r}^{m=1,n}[i,2] + dt\left(\frac{i}{dr}E_l^{m=1}[i,3]+\frac{E_{\theta}^{m=1}[i+1,2]-E_{\theta}^{m=1}[i,2]}{dl}\right)
 
 where the :math:`n` indice indicates the time step and :math:`i` the longitudinal indice.
-Exactly as for the electric field, we need to have :math:`B_{r}^{m=1}=iB_{\theta}^{m=1}`.
-With a similar interpolation we obtain the boundary condition on axis for :math:`B_{\theta}^{m=1}`:
-
-.. math::
-   B_{\theta}^{m=1}[2]=-2iB_{r}^{m=1}[2]-B_{\theta}^{m=1}[3]
 
 Longitudinal field on axis
 """""""""""""""""""""""""""""

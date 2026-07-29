@@ -484,10 +484,10 @@ class Diagnostic(object):
 		# self.interact = interact( update, t=self.slider )
 		
 		from matplotlib.widgets import Slider
-		slider_axes = self._plt.axes([0.2, 0.05, 0.55, 0.03])
-		self.slider = Slider(slider_axes, 'time', self._timesteps[0], self._timesteps[-1], valinit=self._timesteps[0])
-		self.slider.on_changed(update)
-		slider_axes.prevent_garbage_collect = self.slider
+		slider_axes = fig.add_axes([0.2, 0.05, 0.55, 0.03])
+		slider = Slider(slider_axes, 'time', self._timesteps[0], self._timesteps[-1], valinit=self._timesteps[0])
+		slider.on_changed(update)
+		fig.prevent_garbage_collect = slider
 		
 		self.info()
 	
@@ -506,7 +506,7 @@ class Diagnostic(object):
 			if ts.size==2:
 				return timesteps[ ts[0]:ts[1] ]
 			elif ts.size==1:
-				return self._np.array(timesteps[ts[0]])
+				return self._np.array([timesteps[ts[0]]])
 			else:
 				raise Exception("Argument `timestep_indices` must be one or two non-negative integers")
 		return timesteps
@@ -578,8 +578,8 @@ class Diagnostic(object):
 					info = operation+" for "+axisname+" from "+axismin+" to "+axismax
 				else:
 					info = operation+" for "+axisname+" from "+str(meshpoints[indices[0]])+" to "+str(meshpoints[indices[-1]])+" "+axisunits
-				selection = slice(indices[0],indices[-1])
-				finalShape = indices[-1] - indices[0]
+				selection = slice(indices[0], indices[-1] + 1)
+				finalShape = indices[-1] - indices[0] + 1
 		return info, selection, finalShape
 
 	# Method to prepare some data before plotting

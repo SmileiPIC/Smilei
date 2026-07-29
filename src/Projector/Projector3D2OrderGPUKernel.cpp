@@ -5,7 +5,7 @@
 // issues (!).
 
 
-#if defined( SMILEI_ACCELERATOR_MODE )
+#if defined( SMILEI_ACCELERATOR_GPU )
 
     //! Simple switch to jump between the reference (omp) implementation and the
     //! hip one.
@@ -69,9 +69,10 @@ currentDeposition3DOnDevice( double *__restrict__ host_Jx,
                            int    k_domain_begin,
                            int    nprimy,
                            int    nprimz,
-                           int    not_spectral )
+                           int    not_spectral,
+                           unsigned int oversize,
+                           bool   cell_sorting )
 {
-    //	printf("We are doing current deposition on GPU \n");
     //#if defined( PRIVATE_SMILEI_USE_OPENMP_PROJECTION_IMPLEMENTATION )
     //acc:: // OpenMP or OpenACC version serves as a reference along with the CPU version
     //#else
@@ -97,7 +98,9 @@ currentDeposition3DOnDevice( double *__restrict__ host_Jx,
                                    dx_ov_dt, dy_ov_dt, dz_ov_dt,
                                    i_domain_begin, j_domain_begin, k_domain_begin,
                                    nprimy, nprimz,
-                                   not_spectral );
+                                   not_spectral,
+                                   oversize,
+                                   cell_sorting );
 }
 
 
@@ -132,10 +135,10 @@ densityDeposition3DOnDevice(
                                      int    k_domain_begin,
                                      int    nprimy,
                                      int    nprimz,
-                                     int    not_spectral )
+                                     int    not_spectral,
+                                     unsigned int oversize,
+                                     bool   cell_sorting )
 {
-  //printf("We are doing a densitydeposition on GPU \n");
-
     	//#if defined( PRIVATE_SMILEI_USE_OPENMP_PROJECTION_IMPLEMENTATION )
     //acc:: // OpenMP or OpenACC version serves as a reference along with the CPU version
     //#else
@@ -161,7 +164,9 @@ densityDeposition3DOnDevice(
                                     dx_ov_dt, dy_ov_dt, dz_ov_dt,
                                     i_domain_begin, j_domain_begin, k_domain_begin,
                                     nprimy, nprimz,
-                                    not_spectral );
+                                    not_spectral,
+                                    oversize,
+                                    cell_sorting );
 }
 
 #endif
