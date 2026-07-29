@@ -26,6 +26,7 @@ Unreferenced pages
   /Use/install_linux_GPU
   /Use/laser_offset
   /Use/maxwell-juttner
+  /Use/kappa-nr
   /Use/particle_initialization
   /Use/profiles
   /Use/tables

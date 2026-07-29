@@ -894,7 +894,7 @@ Each species has to be defined in a ``Species`` block::
   The method for initialization of particle momenta. Options are:
 
   * ``"maxwell-juettner"`` for a relativistic maxwellian (see :doc:`how it is done<maxwell-juttner>`)
-  * ``"kappa-nr"`` for an isotropic, non-relativistic, :math:`\kappa`-distribution (requires to define a :py:data:`kappa` parameter)
+  * ``"kappa-nr"`` for an isotropic, non-relativistic, :math:`\kappa`-distribution (requires to define a :py:data:`kappa` parameter, see :doc:`how it is done<kappa-nr>`)
   * ``"rectangular"`` for a rectangular distribution
   * ``"cold"`` for zero temperature
   * A *numpy* array or an *HDF5* file defining all the momenta of the particles.
@@ -974,7 +974,7 @@ Each species has to be defined in a ``Species`` block::
 
 .. py:data:: kappa
 
-  :type: a float that defines the power-tail of the :math:`\kappa`-distribution.
+  :type: a float that defines the power-tail of the :math:`\kappa`-distribution (must be > 3/2).
   :default: ``0.``
 
 .. py:data:: kappa_gamma_max
