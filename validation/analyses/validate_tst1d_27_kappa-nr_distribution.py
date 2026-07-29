@@ -1,11 +1,4 @@
-# import os, re, numpy as np, math
-# from scipy.interpolate import interp1d
-# from scipy.ndimage import gaussian_filter, maximum_filter1d
-# from h5py import File
-# from glob import glob
-# import happi
-
-import numpy as np
+import os, re, numpy as np, math
 import happi
 
 S = happi.Open(["./restart*"], verbose=False)
