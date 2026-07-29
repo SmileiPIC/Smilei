@@ -9,11 +9,6 @@ Main(
     EM_boundary_conditions = [["periodic"]],
 )
 
-def smilei_sci(x):
-    """Format 0.001 as '1.e-3'."""
-    mantissa, exponent = f"{x:.0e}".split("e")
-    return f"{mantissa}.e{int(exponent)}"
-
 SKIP = {(2.0, 1.e-2)} ### this case is discarded because fE~0.16 induces an ERROR
 
 count=0
