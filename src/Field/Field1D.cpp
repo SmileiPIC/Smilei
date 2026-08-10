@@ -70,7 +70,7 @@ Field1D::Field1D( string name_in, vector<unsigned int> dims ) : Field( dims, nam
 Field1D::~Field1D()
 {
     for( unsigned int iside=0 ; iside<sendFields_.size() ; iside++ ) {
-        if ( sendFields_[iside] != NULL ) {
+        if ( sendFields_[iside] != nullptr ) {
 
 #if defined ( SMILEI_ACCELERATOR_GPU )
             if ( sendFields_[iside]->isOnDevice() )
@@ -84,14 +84,22 @@ Field1D::~Field1D()
             }
 #endif
             delete sendFields_[iside];
-            sendFields_[iside] = NULL;
+            sendFields_[iside] = nullptr;
             delete recvFields_[iside];
-            recvFields_[iside] = NULL;
+            recvFields_[iside] = nullptr;
         }
     }
-    if( data_!=NULL ) {
-#if defined(SMILEI_ACCELERATOR_GPU_OACC)
-        #pragma acc exit data delete (data_[0:number_of_points_]) if (acc_deviceptr(data_) != NULL)
+    if( data_!=nullptr ) {
+#if defined ( SMILEI_ACCELERATOR_GPU )
+//#if defined(SMILEI_ACCELERATOR_GPU_OACC)
+        //#pragma acc exit data delete (data_[0:number_of_points_]) if (acc_deviceptr(data_) != nullptr)
+        //acc_free(data_device_);
+        if ( data_device_ != nullptr){
+            deleteOnDevice();
+        }
+//#else
+//        omp_target_free(device_array, omp_get_default_device());
+//#endif
 #endif
         delete [] data_;
     }
@@ -216,23 +224,23 @@ double Field1D::norm2OnDevice( unsigned int istart[3][2], unsigned int bufsize[3
     idxlocalstart[0] = istart[0][isDual_[0]];
     idxlocalend[0]   = istart[0][isDual_[0]]+bufsize[0][isDual_[0]];
 
-    const double *const __restrict__ field = data();
+    //const double *const __restrict__ field = data();
+    const double *const __restrict__ field = data_device_;
 
 #if defined( SMILEI_ACCELERATOR_GPU_OMP )
     #pragma omp target teams distribute parallel for\
-		      map(tofrom: nrj)  \
-                      map(to: idxlocalstart[0]) \
-		      /* is_device_ptr( data_ )*/ \
+              is_device_ptr(field) \
 		      reduction(+:nrj) 
+		      /*map(tofrom: nrj)  \
+                      map(to: idxlocalstart[0]) \
+		      /* is_device_ptr( data_ ) \*/
 #elif defined( SMILEI_ACCELERATOR_GPU_OACC )
-    #pragma acc parallel present(field) //deviceptr( data_ )
+    #pragma acc parallel deviceptr(field)//present(field) //deviceptr( data_ )
     #pragma acc loop gang worker vector reduction(+:nrj)
 #endif
-
     for( unsigned int i=idxlocalstart[0] ; i< idxlocalend[0] ; i++) {
             nrj += field[i]*field[i];
     }
-
     return nrj;
 
 }
@@ -316,10 +324,14 @@ void Field1D::extract_fields_exch( int iDim, int iNeighbor, int ghost_size )
 
     unsigned int NX = size[0];
 
-    double *__restrict__ sub = sendFields_[iDim*2+iNeighbor]->data_;
-    const double*__restrict__ field = data_;
+    const bool is_on_device = ( name[0] == 'B' ) && ( data_device_ != nullptr );
+    double *__restrict__ sub   = is_on_device ? sendFields_[iDim*2+iNeighbor]->data_device_ : sendFields_[iDim*2+iNeighbor]->data_;
+    const double *__restrict__ field = is_on_device ? data_device_ : data_;
 
-#if defined( SMILEI_ACCELERATOR_GPU_OMP )
+    //double *__restrict__ sub = sendFields_[iDim*2+iNeighbor]->data_;
+    //const double*__restrict__ field = data_;
+
+/*#if defined( SMILEI_ACCELERATOR_GPU_OMP )
     // At initialization, this data is NOT on the GPU
     const bool should_manipulate_gpu_memory = name[0] == 'B' &&
                                               smilei::tools::gpu::HostDeviceMemoryManagement::IsHostPointerMappedOnDevice( sub );
@@ -333,11 +345,19 @@ void Field1D::extract_fields_exch( int iDim, int iNeighbor, int ghost_size )
     const int subSize = sendFields_[iDim*2+iNeighbor]->size();
     const int fSize = number_of_points_;
     bool fieldName( (name.substr(0,1) == "B") );
-    #pragma acc parallel present( field[0:fSize], sub[0:subSize] ) if (fieldName)
+//    #pragma acc parallel present( field[0:fSize], sub[0:subSize] ) if (fieldName)
+    #pragma acc loop gang worker vector
+#endif*/
+#if defined( SMILEI_ACCELERATOR_GPU_OMP )
+    SMILEI_ASSERT( ( sendFields_[iDim*2+iNeighbor]->data_device_ != nullptr ) == ( data_device_ != nullptr ) );
+    #pragma omp target if( is_on_device ) is_device_ptr(field, sub)
+    #pragma omp teams distribute parallel for
+#elif defined( SMILEI_ACCELERATOR_GPU_OACC )
+    #pragma acc parallel deviceptr(field, sub) if( is_on_device )
     #pragma acc loop gang worker vector
 #endif
     for( unsigned int i=0; i<NX; i++ ) {
-        sub[i] = field[ (ix+i) ];
+        sub[i] = field[ ix + i ];
     }
 }
 void Field1D::inject_fields_exch ( int iDim, int iNeighbor, int ghost_size )
@@ -352,10 +372,16 @@ void Field1D::inject_fields_exch ( int iDim, int iNeighbor, int ghost_size )
 
     unsigned int NX = size[0];
 
-    const double *__restrict__ sub = recvFields_[iDim*2+(iNeighbor+1)%2]->data_;
-    double *__restrict__ field = data_;
+    //const double *__restrict__ sub = recvFields_[iDim*2+(iNeighbor+1)%2]->data_;
+    //double *__restrict__ field = data_;
 
-#if defined( SMILEI_ACCELERATOR_GPU_OMP )
+    const bool is_on_device = ( name[0] == 'B' ) && ( data_device_ != nullptr );
+
+    const double *__restrict__ sub = is_on_device ? recvFields_[iDim*2+(iNeighbor+1)%2]->data_device_ : recvFields_[iDim*2+(iNeighbor+1)%2]->data_;
+    double *__restrict__ field     = is_on_device ? data_device_ : data_;
+
+
+/*#if defined( SMILEI_ACCELERATOR_GPU_OMP )
     // At initialization, this data is NOT on the GPU
     const bool should_manipulate_gpu_memory = name[0] == 'B' &&
                                               smilei::tools::gpu::HostDeviceMemoryManagement::IsHostPointerMappedOnDevice( sub );
@@ -368,7 +394,15 @@ void Field1D::inject_fields_exch ( int iDim, int iNeighbor, int ghost_size )
     int subSize = recvFields_[iDim*2+(iNeighbor+1)%2]->size();
     const int fSize = number_of_points_;
     bool fieldName( name.substr(0,1) == "B" );
-    #pragma acc parallel present( field[0:fSize], sub[0:subSize] ) if (fieldName)
+//    #pragma acc parallel present( field[0:fSize], sub[0:subSize] ) if (fieldName)
+    #pragma acc loop gang worker vector
+#endif*/
+#if defined( SMILEI_ACCELERATOR_GPU_OMP )
+    SMILEI_ASSERT( ( recvFields_[iDim*2+(iNeighbor+1)%2]->data_device_ != nullptr ) == ( data_device_ != nullptr ) );
+    #pragma omp target if( is_on_device ) is_device_ptr(field, sub)
+    #pragma omp teams distribute parallel for
+#elif defined( SMILEI_ACCELERATOR_GPU_OACC )
+    #pragma acc parallel deviceptr(field, sub) if( is_on_device )
     #pragma acc loop gang worker vector
 #endif
     for( unsigned int i=0; i<NX; i++ ) {
@@ -388,10 +422,16 @@ void Field1D::extract_fields_sum ( int iDim, int iNeighbor, int ghost_size )
 
     unsigned int NX = size[0];
 
-    double *__restrict__ sub         = sendFields_[iDim*2+iNeighbor]->data_;
-    const double *__restrict__ field = data_;
+    //double *__restrict__ sub         = sendFields_[iDim*2+iNeighbor]->data_;
+    //const double *__restrict__ field = data_;
 
-#if defined( SMILEI_ACCELERATOR_GPU_OMP )
+    const bool is_on_device = ( name[0] == 'J' || name[0] == 'R' ) && ( data_device_ != nullptr );
+
+    double *__restrict__ sub         = is_on_device ? sendFields_[iDim*2+iNeighbor]->data_device_ : sendFields_[iDim*2+iNeighbor]->data_;
+    const double *__restrict__ field = is_on_device ? data_device_ : data_;
+
+
+/*#if defined( SMILEI_ACCELERATOR_GPU_OMP )
     // At initialization, this data is NOT on the GPU
     const bool should_manipulate_gpu_memory = (name[0] == 'J' || name[0] == 'R') &&
                                               smilei::tools::gpu::HostDeviceMemoryManagement::IsHostPointerMappedOnDevice( sub );
@@ -406,9 +446,17 @@ void Field1D::extract_fields_sum ( int iDim, int iNeighbor, int ghost_size )
     bool fieldName( ((name.substr(0,1) == "J") || (name.substr(0,1) == "R") ) && smilei::tools::gpu::HostDeviceMemoryManagement::IsHostPointerMappedOnDevice( sub ));
     #pragma acc parallel copy(field[0:fSize]) present(  sub[0:subSize] ) if (fieldName)
     #pragma acc loop gang worker vector
+#endif*/
+#if defined( SMILEI_ACCELERATOR_GPU_OMP )
+    SMILEI_ASSERT( ( sendFields_[iDim*2+iNeighbor]->data_device_ != nullptr ) == ( data_device_ != nullptr ) );
+    #pragma omp target if( is_on_device ) is_device_ptr(field, sub)
+    #pragma omp teams distribute parallel for
+#elif defined( SMILEI_ACCELERATOR_GPU_OACC )
+    #pragma acc parallel deviceptr(field, sub) if( is_on_device )
+    #pragma acc loop gang worker vector
 #endif
     for( unsigned int i=0; i<NX; i++ ) {
-        sub[i] = field[ (ix+i) ];
+        sub[i] = field[ix + i];
     }
 }
 void Field1D::inject_fields_sum  ( int iDim, int iNeighbor, int ghost_size )
@@ -423,10 +471,15 @@ void Field1D::inject_fields_sum  ( int iDim, int iNeighbor, int ghost_size )
 
     unsigned int NX = size[0];
 
-    const double *__restrict__ sub = recvFields_[iDim*2+(iNeighbor+1)%2]->data_;
-    double *__restrict__ field     = data_;
+    //const double *__restrict__ sub = recvFields_[iDim*2+(iNeighbor+1)%2]->data_;
+    //double *__restrict__ field     = data_;
 
-#if defined( SMILEI_ACCELERATOR_GPU_OMP )
+    const bool is_on_device = ( name[0] == 'J' || name[0] == 'R' ) && ( data_device_ != nullptr );
+
+    const double *__restrict__ sub = is_on_device ? recvFields_[iDim*2+(iNeighbor+1)%2]->data_device_ : recvFields_[iDim*2+(iNeighbor+1)%2]->data_;
+    double *__restrict__ field     = is_on_device ? data_device_ : data_;
+
+/*#if defined( SMILEI_ACCELERATOR_GPU_OMP )
     // At initialization, this data is NOT on the GPU
     const bool should_manipulate_gpu_memory = (name[0] == 'J' || name[0] == 'R') &&
                                               smilei::tools::gpu::HostDeviceMemoryManagement::IsHostPointerMappedOnDevice( sub );
@@ -441,9 +494,22 @@ void Field1D::inject_fields_sum  ( int iDim, int iNeighbor, int ghost_size )
     bool fieldName( name.substr(0,1) == "J" || name.substr(0,1) == "R");
     #pragma acc parallel copy(field[0:fSize]) present( sub[0:subSize] ) if (fieldName)
     #pragma acc loop gang worker vector
+#endif*/
+#if defined( SMILEI_ACCELERATOR_GPU_OMP )
+    SMILEI_ASSERT( ( recvFields_[iDim*2+(iNeighbor+1)%2]->data_device_ != nullptr ) == ( data_device_ != nullptr ) );
+    #pragma omp target if( is_on_device ) is_device_ptr(field, sub)
+    #pragma omp teams distribute parallel for
+#elif defined( SMILEI_ACCELERATOR_GPU_OACC )
+    #pragma acc parallel deviceptr(field, sub) if( is_on_device )
+    #pragma acc loop gang worker vector
 #endif
     for( unsigned int i=0; i<NX; i++ ) {
         field[ (ix+i) ] += sub[i];
     }
 }
-
+/* WARNING:  the old OpenACC pragma used copy() on field, 
+implying an implicit host↔device transfer was happening around the kernel for J/R fields. 
+The new deviceptr(field) assumes field is already current on device.
+ Since this function writes back into field (via +=), 
+ it is especially important that the device copy is up to date on entry and that the result is eventually synced back to host when needed
+  — that responsibility now falls entirely on the caller, no longer on the pragma.*/

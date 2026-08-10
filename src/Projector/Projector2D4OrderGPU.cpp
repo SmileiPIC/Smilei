@@ -54,7 +54,7 @@ currentDepositionKernel2D4OrderOnDevice( double *__restrict__ Jx,
                          const double *__restrict__ particle_momentum_z,
                          const short *__restrict__ particle_charge,
                          const double *__restrict__ particle_weight,
-                         const int *__restrict__ host_bin_index,
+                         const int *__restrict__ device_bin_index,
                          unsigned int x_dimension_bin_count,
                          unsigned int y_dimension_bin_count,
                          const double *__restrict__ invgf_,
@@ -85,7 +85,7 @@ currentAndDensityDepositionKernel2D4OrderOnDevice( double *__restrict__ Jx,
                                    const double *__restrict__ particle_momentum_z,
                                    const short *__restrict__ particle_charge,
                                    const double *__restrict__ particle_weight,
-                                   const int *__restrict__ host_bin_index,
+                                   const int *__restrict__ device_bin_index,
                                    unsigned int x_dimension_bin_count,
                                    unsigned int y_dimension_bin_count,
                                    const double *__restrict__ invgf_,
@@ -146,7 +146,7 @@ namespace { // Unnamed namespace == static == internal linkage == no exported sy
                                  particles.getPtrMomentum( 2 ),
                                  particles.getPtrCharge(),
                                  particles.getPtrWeight(),
-                                 particles.last_index.data(),
+                                 particles.last_index_device_, //.data(),
                                  x_dimension_bin_count,
                                  y_dimension_bin_count,
                                  invgf_,
@@ -217,7 +217,7 @@ namespace { // Unnamed namespace == static == internal linkage == no exported sy
                                            particles.getPtrMomentum( 2 ),
                                            particles.getPtrCharge(),
                                            particles.getPtrWeight(),
-                                           particles.last_index.data(),
+                                           particles.last_index_device_, //last_index.data(),
                                            x_dimension_bin_count,
                                            y_dimension_bin_count,
                                            invgf_,
@@ -373,16 +373,16 @@ void Projector2D4OrderGPU::currentsAndDensityWrapper( ElectroMagn *EMfields,
         // double *const b_Jz  = EMfields->Jz_s[ispec] ? &( *EMfields->Jz_s[ispec] )( 0 ) : Jz_;
         // double *const b_rho = EMfields->rho_s[ispec] ? &( *EMfields->rho_s[ispec] )( 0 ) : rho_;
 
-        double *const __restrict__ b_Jx = EMfields->Jx_s[ispec] ? EMfields->Jx_s[ispec]->data() : EMfields->Jx_->data();
+        double *const __restrict__ b_Jx = EMfields->Jx_s[ispec] ? EMfields->Jx_s[ispec]->data_device() : EMfields->Jx_->data_device();
         unsigned int Jx_size            = EMfields->Jx_s[ispec] ? EMfields->Jx_s[ispec]->size() : EMfields->Jx_->size();
 
-        double *const __restrict__ b_Jy = EMfields->Jy_s[ispec] ? EMfields->Jy_s[ispec]->data() : EMfields->Jy_->data();
+        double *const __restrict__ b_Jy = EMfields->Jy_s[ispec] ? EMfields->Jy_s[ispec]->data_device() : EMfields->Jy_->data_device();
         unsigned int Jy_size            = EMfields->Jy_s[ispec] ? EMfields->Jy_s[ispec]->size() : EMfields->Jy_->size();
 
-        double *const __restrict__ b_Jz = EMfields->Jz_s[ispec] ? EMfields->Jz_s[ispec]->data() : EMfields->Jz_->data();
+        double *const __restrict__ b_Jz = EMfields->Jz_s[ispec] ? EMfields->Jz_s[ispec]->data_device() : EMfields->Jz_->data_device();
         unsigned int Jz_size            = EMfields->Jz_s[ispec] ? EMfields->Jz_s[ispec]->size() : EMfields->Jz_->size();
 
-        double *const __restrict__ b_rho = EMfields->rho_s[ispec] ? EMfields->rho_s[ispec]->data() : EMfields->rho_->data();
+        double *const __restrict__ b_rho = EMfields->rho_s[ispec] ? EMfields->rho_s[ispec]->data_device() : EMfields->rho_->data_device();
         unsigned int rho_size            = EMfields->rho_s[ispec] ? EMfields->rho_s[ispec]->size() : EMfields->rho_->size();
 
         // for( int ipart = istart; ipart < iend; ipart++ ) {
@@ -433,10 +433,10 @@ void Projector2D4OrderGPU::currentsAndDensityWrapper( ElectroMagn *EMfields,
             // }
         } else {
 
-            Jx_                        = EMfields->Jx_->data();
-            Jy_                        = EMfields->Jy_->data();
-            Jz_                        = EMfields->Jz_->data();
-            rho_                       = EMfields->rho_->data();
+            Jx_                        = EMfields->Jx_->data_device();
+            Jy_                        = EMfields->Jy_->data_device();
+            Jz_                        = EMfields->Jz_->data_device();
+            rho_                       = EMfields->rho_->data_device();
 
             currents( Jx_, Jy_, Jz_,
                       EMfields->Jx_->size(), EMfields->Jy_->size(), EMfields->Jz_->size(),

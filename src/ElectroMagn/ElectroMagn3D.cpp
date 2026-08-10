@@ -1055,19 +1055,26 @@ void ElectroMagn3D::saveMagneticFields( bool is_spectral )
     const unsigned int nz_d = dimDual[2];
     // Static cast of the fields
     if( !is_spectral ) {
-        /* const */ double *const Bx3D   = Bx_->data();
-        /* const */ double *const By3D   = By_->data();
-        /* const */ double *const Bz3D   = Bz_->data();
+        /*double *const Bx3D   = Bx_->data();
+        double *const By3D   = By_->data();
+        double *const Bz3D   = Bz_->data();
         double *const             Bx3D_m = Bx_m->data();
         double *const             By3D_m = By_m->data();
-        double *const             Bz3D_m = Bz_m->data();
-
+        double *const             Bz3D_m = Bz_m->data();*/
+        double *const __restrict__ Bx3D   = Bx_->data_device_   != nullptr ? Bx_->data_device_   : Bx_->data();
+        double *const __restrict__ By3D   = By_->data_device_   != nullptr ? By_->data_device_   : By_->data();
+        double *const __restrict__ Bz3D   = Bz_->data_device_   != nullptr ? Bz_->data_device_   : Bz_->data();
+        double *const __restrict__ Bx3D_m = Bx_m->data_device_ != nullptr ? Bx_m->data_device_ : Bx_m->data();
+        double *const __restrict__ By3D_m = By_m->data_device_ != nullptr ? By_m->data_device_ : By_m->data();
+        double *const __restrict__ Bz3D_m = Bz_m->data_device_ != nullptr ? Bz_m->data_device_ : Bz_m->data();
+    
         // TODO(Etienne M): Can we somehow get CPU pointer when GPU mode is enabled ? If not, remove the
         // is_memory_on_device check.
-        const bool is_memory_on_device = smilei::tools::gpu::HostDeviceMemoryManagement::IsHostPointerMappedOnDevice( Bx3D );
+        //const bool is_memory_on_device = smilei::tools::gpu::HostDeviceMemoryManagement::IsHostPointerMappedOnDevice( Bx3D );
+        const bool is_memory_on_device = Bx_->data_device_ != nullptr;
 
         if( is_memory_on_device ) {
-            smilei::tools::gpu::HostDeviceMemoryManagement::DeviceMemoryCopy( smilei::tools::gpu::HostDeviceMemoryManagement::GetDevicePointer( Bx3D_m ),
+            /*smilei::tools::gpu::HostDeviceMemoryManagement::DeviceMemoryCopy( smilei::tools::gpu::HostDeviceMemoryManagement::GetDevicePointer( Bx3D_m ),
                                                                               smilei::tools::gpu::HostDeviceMemoryManagement::GetDevicePointer( Bx3D ),
                                                                               nx_p * ny_d * nz_d );
 
@@ -1077,7 +1084,10 @@ void ElectroMagn3D::saveMagneticFields( bool is_spectral )
 
             smilei::tools::gpu::HostDeviceMemoryManagement::DeviceMemoryCopy( smilei::tools::gpu::HostDeviceMemoryManagement::GetDevicePointer( Bz3D_m ),
                                                                               smilei::tools::gpu::HostDeviceMemoryManagement::GetDevicePointer( Bz3D ),
-                                                                              nx_d * ny_d * nz_p );
+                                                                              nx_d * ny_d * nz_p );*/
+            smilei::tools::gpu::HostDeviceMemoryManagement::DeviceMemoryCopy( Bx3D_m, Bx3D, nx_p * ny_d );
+            smilei::tools::gpu::HostDeviceMemoryManagement::DeviceMemoryCopy( By3D_m, By3D, ( nx_p + 1 ) * ny_p );
+            smilei::tools::gpu::HostDeviceMemoryManagement::DeviceMemoryCopy( Bz3D_m, Bz3D, ( nx_p + 1 ) * ny_d );
         } else {
             // Magnetic field Bx^(p,d,d)
             memcpy( Bx3D_m, Bx3D, nx_p*ny_d*nz_d*sizeof( double ) );
@@ -1199,12 +1209,20 @@ void ElectroMagn3D::centerMagneticFields()
     const unsigned int nz_d = dimDual[2];
     // Static cast of the fields
 
-    const double *const __restrict__ Bx3D = Bx_->data();
+    /*const double *const __restrict__ Bx3D = Bx_->data();
     const double *const __restrict__ By3D = By_->data();
     const double *const __restrict__ Bz3D = Bz_->data();
     double *const __restrict__ Bx3D_m     = Bx_m->data();
     double *const __restrict__ By3D_m     = By_m->data();
-    double *const __restrict__ Bz3D_m     = Bz_m->data();
+    double *const __restrict__ Bz3D_m     = Bz_m->data();*/
+
+    double *const __restrict__ Bx3D   = Bx_->data_device_   != nullptr ? Bx_->data_device_   : Bx_->data();
+    double *const __restrict__ By3D   = By_->data_device_   != nullptr ? By_->data_device_   : By_->data();
+    double *const __restrict__ Bz3D   = Bz_->data_device_   != nullptr ? Bz_->data_device_   : Bz_->data();
+    double *const __restrict__ Bx3D_m = Bx_m->data_device_ != nullptr ? Bx_m->data_device_ : Bx_m->data();
+    double *const __restrict__ By3D_m = By_m->data_device_ != nullptr ? By_m->data_device_ : By_m->data();
+    double *const __restrict__ Bz3D_m = Bz_m->data_device_ != nullptr ? Bz_m->data_device_ : Bz_m->data();
+
 
     // Magnetic field Bx^(p,d,d)
 #if defined( SMILEI_ACCELERATOR_GPU_OACC )
@@ -1212,10 +1230,11 @@ void ElectroMagn3D::centerMagneticFields()
     const int sizeofBy = By_->size();
     const int sizeofBz = Bz_->size();
 
-    #pragma acc parallel present(Bx3D[0:sizeofBx],Bx3D_m[0:sizeofBx])
+    //#pragma acc parallel present(Bx3D[0:sizeofBx],Bx3D_m[0:sizeofBx])
+    #pragma acc parallel deviceptr(Bx3D, Bx3D_m)
     #pragma acc loop gang
 #elif defined( SMILEI_ACCELERATOR_GPU_OMP )
-    #pragma omp target
+    #pragma omp target is_device_ptr(Bx3D, Bx3D_m)
     #pragma omp teams distribute parallel for collapse( 3 )
 #endif
     for( unsigned int i=0 ; i<nx_p ; i++ ) {
@@ -1241,10 +1260,11 @@ void ElectroMagn3D::centerMagneticFields()
 
     // Magnetic field By^(d,p,d)
 #if defined( SMILEI_ACCELERATOR_GPU_OACC )
-    #pragma acc parallel present(By3D[0:sizeofBy],By3D_m[0:sizeofBy])
+   // #pragma acc parallel present(By3D[0:sizeofBy],By3D_m[0:sizeofBy])
+    #pragma acc parallel deviceptr(By3D, By3D_m)
     #pragma acc loop gang
 #elif defined( SMILEI_ACCELERATOR_GPU_OMP )
-    #pragma omp target
+    #pragma omp target is_device_ptr(By3D, By3D_m)
     #pragma omp teams distribute parallel for collapse( 3 )
 #endif
     for( unsigned int i=0 ; i<nx_d ; i++ ) {
@@ -1268,10 +1288,11 @@ void ElectroMagn3D::centerMagneticFields()
 
     // Magnetic field Bz^(d,d,p)
 #if defined( SMILEI_ACCELERATOR_GPU_OACC )
-    #pragma acc parallel present(Bz3D[0:sizeofBz],Bz3D_m[0:sizeofBz])
+    //#pragma acc parallel present(Bz3D[0:sizeofBz],Bz3D_m[0:sizeofBz])
+    #pragma acc parallel deviceptr(Bz3D, Bz3D_m)
     #pragma acc loop gang
 #elif defined( SMILEI_ACCELERATOR_GPU_OMP )
-    #pragma omp target
+    #pragma omp target is_device_ptr(Bz3D, Bz3D_m)
     #pragma omp teams distribute parallel for collapse( 3 )
 #endif
     for( unsigned int i=0 ; i<nx_d ; i++ ) {
@@ -1294,14 +1315,18 @@ void ElectroMagn3D::centerMagneticFields()
     
     if (use_BTIS3){
         // Static-cast of the fields
-        double *const __restrict__ BymBTIS3 = By_mBTIS3->data();
-        double *const __restrict__ BzmBTIS3 = Bz_mBTIS3->data();
+        //double *const __restrict__ BymBTIS3 = By_mBTIS3->data();
+        //double *const __restrict__ BzmBTIS3 = Bz_mBTIS3->data();
+        double *const __restrict__ BymBTIS3 = By_mBTIS3->data_device_ != nullptr ? By_mBTIS3->data_device_ : By_mBTIS3->data();
+        double *const __restrict__ BzmBTIS3 = Bz_mBTIS3->data_device_ != nullptr ? Bz_mBTIS3->data_device_ : Bz_mBTIS3->data();
+
 #if defined( SMILEI_ACCELERATOR_GPU_OACC )
     const int sizeofByBTIS3 = By_mBTIS3->size();
-    #pragma acc parallel present(By3D[0:sizeofBy],BymBTIS3[0:sizeofByBTIS3])
+    //#pragma acc parallel present(By3D[0:sizeofBy],BymBTIS3[0:sizeofByBTIS3])
+    #pragma acc parallel deviceptr(By3D, BymBTIS3)
     #pragma acc loop gang
 #elif defined( SMILEI_ACCELERATOR_GPU_OMP )
-    #pragma omp target
+    #pragma omp target is_device_ptr(By3D, BymBTIS3)
     #pragma omp teams distribute parallel for collapse( 3 )
 #endif
         for( unsigned int i=0 ; i<nx_p-1 ; i++ ) {
@@ -1325,10 +1350,11 @@ void ElectroMagn3D::centerMagneticFields()
          }
 #if defined( SMILEI_ACCELERATOR_GPU_OACC )
     const int sizeofBzBTIS3 = Bz_mBTIS3->size();
-    #pragma acc parallel present(Bz3D[0:sizeofBz],BzmBTIS3[0:sizeofBzBTIS3])
+    //#pragma acc parallel present(Bz3D[0:sizeofBz],BzmBTIS3[0:sizeofBzBTIS3])
+    #pragma acc parallel deviceptr(Bz3D, BzmBTIS3)
     #pragma acc loop gang
 #elif defined( SMILEI_ACCELERATOR_GPU_OMP )
-    #pragma omp target
+    #pragma omp target is_device_ptr(Bz3D, BzmBTIS3)
     #pragma omp teams distribute parallel for collapse( 3 )
 #endif
         for( unsigned int i=0 ; i<nx_p-1 ; i++ ) {

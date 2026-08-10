@@ -100,7 +100,7 @@ public:
     };
     
     int * getPtrLastIndex() override {
-        return smilei::tools::gpu::HostDeviceMemoryManagement::GetDevicePointer( last_index.data() );
+        return last_index_device_;//smilei::tools::gpu::HostDeviceMemoryManagement::GetDevicePointer( last_index.data() );
     };
     int * getPtrCellLastIndex() override {
         return thrust::raw_pointer_cast( cell_last_index_.data() );

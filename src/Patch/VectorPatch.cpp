@@ -4459,18 +4459,18 @@ void VectorPatch::allocateDataOnDevice(Params &params,
 
     // Tables for radiation processes
     if( params.has_Niel_radiation_ || params.has_MC_radiation_ || params.has_LL_radiation_ ) {
-        #pragma acc enter data copyin (radiation_tables)
+        //#pragma acc enter data copyin (radiation_tables)  // no more #pragma acc enter data copyin ; TODO: replace with explicit allocation & copy
     }
 
     std::string niel_computation_method = radiation_tables->getNielHComputationMethod();
 
     if( params.has_Niel_radiation_ && niel_computation_method == "table") {
 
-        #pragma acc enter data copyin (radiation_tables->niel_)
+        //#pragma acc enter data copyin (radiation_tables->niel_)
 
         const int niel_table_size         = radiation_tables->niel_.size_;
         const double *const niel_table    = &( radiation_tables->niel_.data_[0] );
-        smilei::tools::gpu::HostDeviceMemoryManagement::DeviceAllocateAndCopyHostToDevice( niel_table, niel_table_size );
+        //smilei::tools::gpu::HostDeviceMemoryManagement::DeviceAllocateAndCopyHostToDevice( niel_table, niel_table_size, niel_table_device );
     }
 
     if( params.has_MC_radiation_ ) {
@@ -4483,9 +4483,9 @@ void VectorPatch::allocateDataOnDevice(Params &params,
         const double *const min_photon_chi_table = &( radiation_tables->xi_.axis1_min_[0] );
         const double *const xi_table             = &( radiation_tables->xi_.data_[0] );
 
-        smilei::tools::gpu::HostDeviceMemoryManagement::DeviceAllocateAndCopyHostToDevice( integfochi_table, integfochi_table_size );
-        smilei::tools::gpu::HostDeviceMemoryManagement::DeviceAllocateAndCopyHostToDevice( min_photon_chi_table, min_photon_chi_size );
-        smilei::tools::gpu::HostDeviceMemoryManagement::DeviceAllocateAndCopyHostToDevice( xi_table, xi_table_size );
+        //smilei::tools::gpu::HostDeviceMemoryManagement::DeviceAllocateAndCopyHostToDevice( integfochi_table, integfochi_table_size, integfochi_table_device);
+        //smilei::tools::gpu::HostDeviceMemoryManagement::DeviceAllocateAndCopyHostToDevice( min_photon_chi_table, min_photon_chi_size, min_photon_chi_table_device);
+        //smilei::tools::gpu::HostDeviceMemoryManagement::DeviceAllocateAndCopyHostToDevice( xi_table, xi_table_size, xi_table_device);
     }
 
     // Table for multiphoton Breit-Wheeler pair creation
@@ -4499,9 +4499,9 @@ void VectorPatch::allocateDataOnDevice(Params &params,
         const double *const min_particle_chi_table = &( multiphoton_Breit_Wheeler_tables->xi_.axis1_min_[0] );
         const double *const xi_table               = &( multiphoton_Breit_Wheeler_tables->xi_.data_[0] );
 
-        smilei::tools::gpu::HostDeviceMemoryManagement::DeviceAllocateAndCopyHostToDevice( T_table, T_table_size );
-        smilei::tools::gpu::HostDeviceMemoryManagement::DeviceAllocateAndCopyHostToDevice( min_particle_chi_table, min_particle_chi_size );
-        smilei::tools::gpu::HostDeviceMemoryManagement::DeviceAllocateAndCopyHostToDevice( xi_table, xi_table_size );
+        //smilei::tools::gpu::HostDeviceMemoryManagement::DeviceAllocateAndCopyHostToDevice( T_table, T_table_size, T_table);
+        //smilei::tools::gpu::HostDeviceMemoryManagement::DeviceAllocateAndCopyHostToDevice( min_particle_chi_table, min_particle_chi_size );
+        //smilei::tools::gpu::HostDeviceMemoryManagement::DeviceAllocateAndCopyHostToDevice( xi_table, xi_table_size );
     }
 }
 #else
@@ -4552,23 +4552,6 @@ void VectorPatch::cleanDataOnDevice( Params &params, SmileiMPI *smpi,
         // double *const By = patches_[ipatch]->EMfields->By_->data();
         // double *const Bz = patches_[ipatch]->EMfields->Bz_->data();
 
-        // smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( Jx, sizeofJx );
-        // smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( Jy, sizeofJy );
-        // smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( Jz, sizeofJz );
-        // smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( Rho, sizeofRho );
-
-        // smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( Ex, sizeofJx );
-        // smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( Ey, sizeofJy );
-        // smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( Ez, sizeofJz );
-
-        // smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( Bmx, sizeofBx );
-        // smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( Bmy, sizeofBy );
-        // smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( Bmz, sizeofBz );
-
-        // smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( Bx, sizeofBx );
-        // smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( By, sizeofBy );
-        // smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( Bz, sizeofBz );
-
         patches_[ipatch]->EMfields->Jx_->deleteOnDevice();
         patches_[ipatch]->EMfields->Jy_->deleteOnDevice();
         patches_[ipatch]->EMfields->Jz_->deleteOnDevice();
@@ -4592,11 +4575,11 @@ void VectorPatch::cleanDataOnDevice( Params &params, SmileiMPI *smpi,
 
     if( params.has_Niel_radiation_ && niel_computation_method == "table") {
 
-        #pragma acc enter data copyin (radiation_tables->niel_)
+        //#pragma acc enter data copyin (radiation_tables->niel_)
 
         const int niel_table_size         = radiation_tables->niel_.size_;
         double *const niel_table    = &( radiation_tables->niel_.data_[0] );
-        smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( niel_table, niel_table_size );
+        //smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( niel_table, niel_table_size );
     }
 
     if( params.has_MC_radiation_ ) {
@@ -4609,9 +4592,9 @@ void VectorPatch::cleanDataOnDevice( Params &params, SmileiMPI *smpi,
         double *const min_photon_chi_table = &( radiation_tables->xi_.axis1_min_[0] );
         double *const xi_table             = &( radiation_tables->xi_.data_[0] );
 
-        smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( integfochi_table, integfochi_table_size );
-        smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( min_photon_chi_table, min_photon_chi_size );
-        smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( xi_table, xi_table_size );
+        //smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( integfochi_table, integfochi_table_size );
+        //smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( min_photon_chi_table, min_photon_chi_size );
+        //smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( xi_table, xi_table_size );
     }
 
     // Table for multiphoton Breit-Wheeler pair creation
@@ -4625,9 +4608,9 @@ void VectorPatch::cleanDataOnDevice( Params &params, SmileiMPI *smpi,
         double *const min_particle_chi_table = &( multiphoton_Breit_Wheeler_tables->xi_.axis1_min_[0] );
         double *const xi_table               = &( multiphoton_Breit_Wheeler_tables->xi_.data_[0] );
 
-        smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( T_table, T_table_size );
-        smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( min_particle_chi_table, min_particle_chi_size );
-        smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( xi_table, xi_table_size );
+        //smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( T_table, T_table_size );
+        //smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( min_particle_chi_table, min_particle_chi_size );
+        //smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( xi_table, xi_table_size );
 
     }
 }
@@ -4649,14 +4632,6 @@ void VectorPatch::copyFieldsFromHostToDevice()
     // TODO(Etienne M): Check if we can get better throughput by using async calls
 
     const int npatches = this->size();
-
-    // const int sizeofEx = patches_[0]->EMfields->Ex_->size();
-    // const int sizeofEy = patches_[0]->EMfields->Ey_->size();
-    // const int sizeofEz = patches_[0]->EMfields->Ez_->size();
-
-    // const int sizeofBx = patches_[0]->EMfields->Bx_m->size();
-    // const int sizeofBy = patches_[0]->EMfields->By_m->size();
-    // const int sizeofBz = patches_[0]->EMfields->Bz_m->size();
 
     for( int ipatch = 0; ipatch < npatches; ipatch++ ) {
 
@@ -4743,25 +4718,15 @@ VectorPatch::copySpeciesFieldsFromDeviceToHost()
 
         for( unsigned int ispec = 0; ispec < ( *this )( ipatch )->vecSpecies.size(); ispec++ ) {
             if (patches_[ipatch]->EMfields->Jx_s[ispec]) {
-                // unsigned int size = patches_[ipatch]->EMfields->Jx_s[ispec]->size();
-                // double *const __restrict__ pointer  = patches_[ipatch]->EMfields->Jx_s[ispec]->data() ;
-                // smilei::tools::gpu::HostDeviceMemoryManagement::CopyDeviceToHost( pointer, size );
 
                 patches_[ipatch]->EMfields->Jx_s[ispec]->copyFromDeviceToHost();
 
             }
             if (patches_[ipatch]->EMfields->Jy_s[ispec]) {
-                // unsigned int size = patches_[ipatch]->EMfields->Jy_s[ispec]->size();
-                // double *const __restrict__ pointer  = patches_[ipatch]->EMfields->Jy_s[ispec]->data() ;
-                // smilei::tools::gpu::HostDeviceMemoryManagement::CopyDeviceToHost( pointer, size );
-
                 patches_[ipatch]->EMfields->Jy_s[ispec]->copyFromDeviceToHost();
 
             }
             if (patches_[ipatch]->EMfields->Jz_s[ispec]) {
-                // unsigned int size = patches_[ipatch]->EMfields->Jz_s[ispec]->size();
-                // double *const __restrict__ pointer  = patches_[ipatch]->EMfields->Jz_s[ispec]->data() ;
-                // smilei::tools::gpu::HostDeviceMemoryManagement::CopyDeviceToHost( pointer, size );
 
                 patches_[ipatch]->EMfields->Jz_s[ispec]->copyFromDeviceToHost();
 

@@ -559,12 +559,19 @@ void ElectroMagn1D::saveMagneticFields( bool is_spectral )
 void ElectroMagn1D::centerMagneticFields()
 {
     // Static cast of the fields
-    const double *const __restrict__ Bx1D = Bx_->data();
+    /*const double *const __restrict__ Bx1D = Bx_->data();
     const double *const __restrict__ By1D = By_->data();
     const double *const __restrict__ Bz1D = Bz_->data();
     double *const __restrict__ Bx1D_m     = Bx_m->data();
     double *const __restrict__ By1D_m     = By_m->data();
-    double *const __restrict__ Bz1D_m     = Bz_m->data();
+    double *const __restrict__ Bz1D_m     = Bz_m->data();*/
+    double *const __restrict__ Bx1D = Bx_->data_device_ != nullptr ? Bx_->data_device_ : Bx_->data();
+    double *const __restrict__ By1D = By_->data_device_ != nullptr ? By_->data_device_ : By_->data();
+    double *const __restrict__ Bz1D = Bz_->data_device_ != nullptr ? Bz_->data_device_ : Bz_->data();
+    double *const __restrict__ Bx1D_m = Bx_m->data_device_ != nullptr ? Bx_m->data_device_ : Bx_m->data();
+    double *const __restrict__ By1D_m = By_m->data_device_ != nullptr ? By_m->data_device_ : By_m->data();
+    double *const __restrict__ Bz1D_m = Bz_m->data_device_ != nullptr ? Bz_m->data_device_ : Bz_m->data();
+    
     const unsigned int nx_p = dimPrim[0];
     const unsigned int nx_d = dimDual[0];
 
@@ -575,7 +582,7 @@ void ElectroMagn1D::centerMagneticFields()
     const int sizeofBy = By_->size();
     const int sizeofBz = Bz_->size();
 
-    #pragma acc parallel present(Bx1D[0:sizeofBx],Bx1D_m[0:sizeofBx])
+    #pragma acc parallel deviceptr(Bx1D,Bx1D_m)//present(Bx1D[0:sizeofBx],Bx1D_m[0:sizeofBx])
     #pragma acc loop gang worker vector
 #elif defined( SMILEI_ACCELERATOR_GPU_OMP )
     #pragma omp target
@@ -587,7 +594,7 @@ void ElectroMagn1D::centerMagneticFields()
 
     // for By^(d) & Bz^(d)
 #if defined( SMILEI_ACCELERATOR_GPU_OACC )
-    #pragma acc parallel present(Bz1D[0:sizeofBz],Bz1D_m[0:sizeofBz],By1D[0:sizeofBy],By1D_m[0:sizeofBy])
+    #pragma acc parallel deviceptr(Bz1D,Bz1D_m, By1D,By1D_m)//present(Bz1D[0:sizeofBz],Bz1D_m[0:sizeofBz],By1D[0:sizeofBy],By1D_m[0:sizeofBy])
     #pragma acc loop gang worker vector
 #elif defined( SMILEI_ACCELERATOR_GPU_OMP )
     #pragma omp target
@@ -599,16 +606,16 @@ void ElectroMagn1D::centerMagneticFields()
     }
     
     if (use_BTIS3){
-        double *const By1D_oldBTIS3 = By_mBTIS3->data();
-        double *const Bz1D_oldBTIS3 = Bz_mBTIS3->data();
+        double *const By1D_oldBTIS3 = By_mBTIS3->data_device_ != nullptr ? By_mBTIS3->data_device_ : By_mBTIS3->data();
+        double *const Bz1D_oldBTIS3 = Bz_mBTIS3->data_device_ != nullptr ? Bz_mBTIS3->data_device_ : Bz_mBTIS3->data();
 #if defined( SMILEI_ACCELERATOR_GPU_OACC )
-    const int sizeofByBTIS3 = By_mBTIS3->size();
-    const int sizeofBzBTIS3 = Bz_mBTIS3->size();
-    #pragma acc parallel present(By1D_oldBTIS3[0:sizeofByBTIS3],By1D[0:sizeofBy],Bz1D_oldBTIS3[0:sizeofBzBTIS3],Bz1D[0:sizeofBz])
-    #pragma acc loop gang vector
+        const int sizeofByBTIS3 = By_mBTIS3->size();
+        const int sizeofBzBTIS3 = Bz_mBTIS3->size();
+        #pragma acc parallel deviceptr(Bz1D,Bz1D_oldBTIS3, By1D,By1D_oldBTIS3)//present(By1D_oldBTIS3[0:sizeofByBTIS3],By1D[0:sizeofBy],Bz1D_oldBTIS3[0:sizeofBzBTIS3],Bz1D[0:sizeofBz])
+        #pragma acc loop gang vector
 #elif defined( SMILEI_ACCELERATOR_GPU_OMP )
-    #pragma omp target
-    #pragma omp teams distribute parallel for
+        #pragma omp target
+        #pragma omp teams distribute parallel for
 #endif
 #if !defined( SMILEI_ACCELERATOR_GPU )
         #pragma omp simd

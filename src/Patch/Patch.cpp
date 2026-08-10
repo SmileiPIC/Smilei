@@ -920,7 +920,8 @@ void Patch::initExchange( Field *field, int iDim, SmileiMPI *smpi, bool devPtr )
         if( is_a_MPI_neighbor( iDim, iNeighbor ) ) {
             int tag = field->MPIbuff.send_tags_[iDim][iNeighbor];
             if (devPtr) {
-                double* sendField = smilei::tools::gpu::HostDeviceMemoryManagement::GetDevicePointer( field->sendFields_[iDim*2+iNeighbor]->data_ );
+                double* sendField = field->sendFields_[iDim*2+iNeighbor]->data_device_ != nullptr ? field->sendFields_[iDim*2+iNeighbor]->data_device_ : field->sendFields_[iDim*2+iNeighbor]->data_ ; 
+                //smilei::tools::gpu::HostDeviceMemoryManagement::GetDevicePointer( field->sendFields_[iDim*2+iNeighbor]->data_ );
                 // Assumes a GPU compatible MPI implementation
                 MPI_Isend( sendField, field->sendFields_[iDim*2+iNeighbor]->size(),
                            MPI_DOUBLE, MPI_neighbor_[iDim][iNeighbor], tag,
@@ -935,7 +936,8 @@ void Patch::initExchange( Field *field, int iDim, SmileiMPI *smpi, bool devPtr )
         if( is_a_MPI_neighbor( iDim, ( iNeighbor+1 )%2 ) ) {
             int tag = field->MPIbuff.recv_tags_[iDim][iNeighbor];
             if (devPtr) {
-                double* recvField = smilei::tools::gpu::HostDeviceMemoryManagement::GetDevicePointer( field->recvFields_[iDim*2+(iNeighbor+1)%2]->data_ );
+                double* recvField = field->recvFields_[iDim*2+(iNeighbor+1)%2]->data_device_ != nullptr ? field->recvFields_[iDim*2+(iNeighbor+1)%2]->data_device_ : field->recvFields_[iDim*2+(iNeighbor+1)%2]->data_ ;  
+                //smilei::tools::gpu::HostDeviceMemoryManagement::GetDevicePointer( field->recvFields_[iDim*2+(iNeighbor+1)%2]->data_ );
                 // Assumes a GPU compatible MPI implementation
                 MPI_Irecv( recvField, field->recvFields_[iDim*2+(iNeighbor+1)%2]->size(),
                            MPI_DOUBLE, MPI_neighbor_[iDim][( iNeighbor+1 )%2], tag,
@@ -1045,7 +1047,8 @@ void Patch::initSumField( Field *field, int iDim, SmileiMPI *smpi, bool devPtr )
             int tag = field->MPIbuff.send_tags_[iDim][iNeighbor];
             if (devPtr) {
                 // At initialization, we may not have everything on GPU SMILEI_GPU_ASSERT_MEMORY_IS_ON_DEVICE( field->sendFields_[iDim * 2 + iNeighbor]->data_ );
-                double* sendField = smilei::tools::gpu::HostDeviceMemoryManagement::GetDeviceOrHostPointer(field->sendFields_[iDim*2+iNeighbor]->data_);
+                double* sendField = field->sendFields_[iDim*2+iNeighbor]->data_device_ != nullptr ? field->sendFields_[iDim*2+iNeighbor]->data_device_ : field->sendFields_[iDim*2+iNeighbor]->data_ ;
+                // smilei::tools::gpu::HostDeviceMemoryManagement::GetDeviceOrHostPointer(field->sendFields_[iDim*2+iNeighbor]->data_);
                 // Assumes a GPU compatible MPI implementation
                 MPI_Isend( sendField, field->sendFields_[iDim*2+iNeighbor]->size(),
                            MPI_DOUBLE, MPI_neighbor_[iDim][iNeighbor], tag,
@@ -1061,7 +1064,8 @@ void Patch::initSumField( Field *field, int iDim, SmileiMPI *smpi, bool devPtr )
             int tag = field->MPIbuff.recv_tags_[iDim][iNeighbor];
             if (devPtr) {
                 // At initialization, we may not have everything on GPU SMILEI_GPU_ASSERT_MEMORY_IS_ON_DEVICE( field->recvFields_[iDim*2+(iNeighbor+1)%2]->data_ );
-                double* recvField = smilei::tools::gpu::HostDeviceMemoryManagement::GetDeviceOrHostPointer(field->recvFields_[iDim*2+(iNeighbor+1)%2]->data_);
+                double* recvField = field->recvFields_[iDim*2+(iNeighbor+1)%2]->data_device_ != nullptr ? field->recvFields_[iDim*2+(iNeighbor+1)%2]->data_device_ : field->recvFields_[iDim*2+(iNeighbor+1)%2]->data_ ;  
+                //smilei::tools::gpu::HostDeviceMemoryManagement::GetDeviceOrHostPointer(field->recvFields_[iDim*2+(iNeighbor+1)%2]->data_);
                 // Assumes a GPU compatible MPI implementation
                 MPI_Irecv( recvField, field->recvFields_[iDim*2+(iNeighbor+1)%2]->size(),
                            MPI_DOUBLE, MPI_neighbor_[iDim][( iNeighbor+1 )%2], tag,
@@ -1326,23 +1330,6 @@ void Patch::deleteFieldsOnDevice()
         // double* Bx = &(EMfields->Bx_->data_[0]);
         // double* By = &(EMfields->By_->data_[0]);
         // double* Bz = &(EMfields->Bz_->data_[0]);
-
-        // smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( Jx, sizeofJx );
-        // smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( Jy, sizeofJy );
-        // smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( Jz, sizeofJz );
-        // smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( rho, sizeofRho );
-
-        // smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( Ex, sizeofJx );
-        // smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( Ey, sizeofJy );
-        // smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( Ez, sizeofJz );
-
-        // smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( Bxm, sizeofBx );
-        // smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( Bym, sizeofBy );
-        // smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( Bzm, sizeofBz );
-
-        // smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( Bx, sizeofBx );
-        // smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( By, sizeofBy );
-        // smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( Bz, sizeofBz );
 
         EMfields->Jx_->deleteOnDevice();
         EMfields->Jy_->deleteOnDevice();
