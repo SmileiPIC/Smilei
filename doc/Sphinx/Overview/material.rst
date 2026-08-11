@@ -31,7 +31,7 @@ Papers involving Smilei
 ^^^^^^^^^^^^^^^^^^^^^^^^
 
 Only papers published in peer-reviewed journals are listed (for the complete list of citing papers see `Google Scholar <https://scholar.google.com/scholar?hl=fr&as_sdt=2005&sciodt=0,5&cites=17416460455672944837&scipsc=&q=&scisbd=1>`_).
-As of August 2026, at least 336 papers have been published covering a broad range of topics:
+As of August 2026, at least 338 papers have been published covering a broad range of topics:
 
 * laser-plasma interaction (LPI), including inertial fusion (FCI)
 * ultra-high intensity (UHI) applications
@@ -50,6 +50,18 @@ Following is the distribution of these topics in the listed publications up to D
    There is now a utility to add new entries to this list.
    Use the python script doc/doi2publications.py to generate entries from a DOI number, and paste them here
    You can count the number of papers in the list with the vim command :%s/.. \[//gn.
+
+.. [Laishram2026b]
+
+    M. Laishram, and Y. D. Yoon,
+    `Canonical vorticity perspective on magnetogenesis: unifying Weibel, Biermann, and beyond`,
+    `Review of Modern Plasma Physics 10, 16 (2026) <https://doi.org/10.1007/s41614-026-00226-w>`_
+       
+.. [Qin2026]
+
+    C. Y. Qin, X. S. Geng, H. Zhang, L. H. Yu, L. G. Zhang, Y. Z. Dai, J. Wang, B. W. Zhang, X. J. Guo, D. R. Xu, S. Xu, C. L. Ding, Y. Xu, Y. Q. Liu, C. Wang, B. N. Shi, Z. X. Zhang, X. Y. Liu, Y. X. Leng, X. Y. Liang, B. F. Shen, L. L. Ji, and R. X. Li, 
+    `Transition Radiation Field Enhanced Laser Proton Acceleration Employing Near-Critical-Density Foam`,
+    `Nature Communications 17, 7540 (2026)  <https://doi.org/10.1038/s41467-026-74298-0>`_
 
 .. [Flores2026]
 
@@ -141,7 +153,7 @@ Following is the distribution of these topics in the listed publications up to D
     `Self-seeded single-laser quantum electrodynamics cascades with a curved plasma mirror`,
     `Matter and Radiation at Extremes 11, 057202 (2026) <https://doi.org/10.1063/5.0296339>`_
 
-.. [Laishram2026]
+.. [Laishram2026a]
 
     M. Laishram, S. Basnet, and Y. D. Yoon,
     `Kineclinic magnetogenesis in relativistic collisionless plasmas`,
