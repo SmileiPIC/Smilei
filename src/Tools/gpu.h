@@ -176,7 +176,7 @@ namespace smilei {
                 static void CopyDeviceToHostAndDeviceFree( Container& a_vector, T*& a_device_pointer );
 
                 template <typename T>
-                static void DeviceFree( T* a_device_pointer );//, std::size_t a_count );
+                static void DeviceFree( T*& a_device_pointer );//, std::size_t a_count );
                 /*template <typename Container>
                 static void DeviceFree( Container& a_vector );*/
 
@@ -463,12 +463,13 @@ namespace smilei {
             }
 
             template <typename T>
-            void HostDeviceMemoryManagement::DeviceFree( T* a_device_pointer )//, std::size_t a_count )
+            void HostDeviceMemoryManagement::DeviceFree( T*& a_device_pointer )//, std::size_t a_count )
             {
                 static_assert( !std::is_const<T>::value, "" );
                 static_assert( std::is_pod<T>::value, "" );
                 void* device_pointer = a_device_pointer;
                 DoDeviceFree( device_pointer);//, a_count, sizeof( T ) );
+                a_device_pointer = static_cast<T*>( device_pointer );
             }
 
             // freeing an std::vector on a device makes no sense with explicit device pointers

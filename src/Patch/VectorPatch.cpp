@@ -4634,25 +4634,7 @@ void VectorPatch::copyFieldsFromHostToDevice()
     const int npatches = this->size();
 
     for( int ipatch = 0; ipatch < npatches; ipatch++ ) {
-
         patches_[ipatch]->copyFieldsFromHostToDevice();
-
-        // patches_[ipatch]->EMfields->Ex_->copyFromHostToDevice();
-
-        // patches_[ipatch]->EMfields->Ex_->copyFromHostToDevice();
-        // patches_[ipatch]->EMfields->Ey_->copyFromHostToDevice();
-        // patches_[ipatch]->EMfields->Ez_->copyFromHostToDevice();
-
-
-        // patches_[ipatch]->EMfields->Bx_m->copyFromHostToDevice();
-        // patches_[ipatch]->EMfields->By_m->copyFromHostToDevice();
-        // patches_[ipatch]->EMfields->Bz_m->copyFromHostToDevice();
- 
-
-        // patches_[ipatch]->EMfields->Bx_->copyFromHostToDevice();
-        // patches_[ipatch]->EMfields->By_->copyFromHostToDevice();
-        // patches_[ipatch]->EMfields->Bz_->copyFromHostToDevice();
-
     }
 }
 

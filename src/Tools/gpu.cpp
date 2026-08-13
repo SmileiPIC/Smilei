@@ -53,6 +53,7 @@ namespace smilei {
 #elif defined( SMILEI_ACCELERATOR_GPU_OACC )
                 //#pragma acc enter data create( byte_array [0:a_count * an_object_size] )
                 a_device_pointer = acc_malloc(a_count * an_object_size); // maybe we can map with the host pointer
+                //printf( "allocating on device from %p with %d object at %p  \n",a_host_pointer, a_count, a_device_pointer);
 #else
                 SMILEI_UNUSED( a_host_pointer );
                 SMILEI_UNUSED( a_count );
@@ -73,6 +74,7 @@ namespace smilei {
                 //#pragma acc enter data copyin( byte_array [0:a_count * an_object_size] )
                 a_device_pointer = acc_malloc(a_count * an_object_size);
                 acc_memcpy_to_device(a_device_pointer, a_host_pointer, a_count * an_object_size);
+                //printf( "allocating and copy on device from %p with %d object at %p \n",a_host_pointer, a_count, a_device_pointer);
 #else
                 SMILEI_UNUSED( a_host_pointer );
                 SMILEI_UNUSED( a_count );

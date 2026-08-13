@@ -132,11 +132,7 @@ void ElectroMagnBC2D_SM::disableExternalFields()
 // ---------------------------------------------------------------------------------------------------------------------
 void ElectroMagnBC2D_SM::apply( ElectroMagn *EMfields, double time_dual, Patch *patch )
 {
-#ifdef SMILEI_ACCELERATOR_GPU
-        bool device_computing = true;
-#else
-        bool device_computing = false;
-#endif
+    bool device_computing = EMfields->Ex_->data_device_ != nullptr;
     if( patch->isBoundary( i_boundary_ ) ) {
         
         const Field  *E[3]{ EMfields->Ex_, EMfields->Ey_, EMfields->Ez_ };
@@ -148,7 +144,6 @@ void ElectroMagnBC2D_SM::apply( ElectroMagn *EMfields, double time_dual, Patch *
         double *const __restrict__ B0 = EMfields->Bx_->data_device_ != nullptr  ? EMfields->Bx_->data_device_ : B[0]->data_;
         double *const __restrict__ B1 = EMfields->By_->data_device_ != nullptr  ? EMfields->By_->data_device_ : B[1]->data_;
         double *const __restrict__ B2 = EMfields->Bz_->data_device_ != nullptr  ? EMfields->Bz_->data_device_ : B[2]->data_;
-
         const double *const __restrict__ B_ext0 = device_computing ? B_val_device[0] : B_val[0].data();
         const double *const __restrict__ B_ext1 = device_computing ? B_val_device[1] : B_val[1].data();
         const double *const __restrict__ B_ext2 = device_computing ? B_val_device[2] : B_val[2].data();
@@ -237,11 +232,10 @@ void ElectroMagnBC2D_SM::apply( ElectroMagn *EMfields, double time_dual, Patch *
                     + B_ext0[j];
             }
         }
-        smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( db1_device );//, b1_size);
+        smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( db1_device );
 
         // Lasers polarized along axis 2
         std::vector<double> b2( n_d[axis1_], 0. );
-        //double * __restrict__ db2 = b2.data();
         double *__restrict__ db2_host = b2.data();
         double *db2_device, *db2;
 
@@ -249,7 +243,7 @@ void ElectroMagnBC2D_SM::apply( ElectroMagn *EMfields, double time_dual, Patch *
             for( unsigned int j=isBoundary1min; j<n1d-isBoundary1max ; j++ ) {
                 pos[0] = patch->getDomainLocalMin( axis1_ ) + ( ( int )j - 0.5 - ( int )EMfields->oversize[axis1_] )*d[axis1_];
                 for( unsigned int ilaser=0; ilaser< vecLaser.size(); ilaser++ ) {
-                    db2[j] += vecLaser[ilaser]->getAmplitude1( pos, time_dual, j, 0 );
+                    db2_host[j] += vecLaser[ilaser]->getAmplitude1( pos, time_dual, j, 0 );
                 }
             }
         }
@@ -285,6 +279,6 @@ void ElectroMagnBC2D_SM::apply( ElectroMagn *EMfields, double time_dual, Patch *
                     + Gamma_ * db2[j] + B_ext2[j];
             }
         }
-        smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( db2_device );//, b2_size );
+        smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( db2_device );
     }
 }

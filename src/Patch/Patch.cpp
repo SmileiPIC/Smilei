@@ -1235,12 +1235,26 @@ void Patch::copyFieldsFromDeviceToHost()
     EMfields->rho_->copyFromDeviceToHost();
 
 
+    const unsigned int nx_p = EMfields->dimPrim[0];
+    const unsigned int nx_d = EMfields->dimDual[0];
+    const unsigned int ny_p = EMfields->dimPrim[1];
+    const unsigned int ny_d = EMfields->dimDual[1];
+    double *const __restrict__ Ey2D = EMfields->Ey_->data();
+    /*printf(" > 1e-12 Ey values before copyFromDeviceToHost \n");
+    for( unsigned int y = 0; y < ny_p; ++y ) {
+        if (std::abs(Ey2D[y]) > 1e-12) printf(" Ey2D[y] = %5.14e \n", Ey2D[y]);
+    } */  
     // Electric field ----------------------
 
     EMfields->Ex_->copyFromDeviceToHost();
     EMfields->Ey_->copyFromDeviceToHost();
     EMfields->Ez_->copyFromDeviceToHost();
 
+    //EMfields->Ey_->copyFromDeviceToHost();
+    /*printf(" > 1e-12 Ey values after copyFromDeviceToHost \n");
+    for( unsigned int y = 0; y < ny_p; ++y ) {
+        if (std::abs(Ey2D[y]) > 1e-12) printf(" Ey2D[y] = %5.14e \n", Ey2D[y]);
+    } */  
     // Magnetic field ----------------------
 
     EMfields->Bx_->copyFromDeviceToHost();
@@ -1277,6 +1291,20 @@ void Patch::copyFieldsFromHostToDevice()
     EMfields->Ey_->copyFromHostToDevice();
     EMfields->Ez_->copyFromHostToDevice();
 
+    const unsigned int nx_p = EMfields->dimPrim[0];
+    const unsigned int nx_d = EMfields->dimDual[0];
+    const unsigned int ny_p = EMfields->dimPrim[1];
+    const unsigned int ny_d = EMfields->dimDual[1];
+    double *const __restrict__ Ey2D = EMfields->Ey_->data();
+    /*printf(" > 1e-12 Ey values before copyFromDeviceToHost in copyFromHostToDevice \n");
+    for( unsigned int y = 0; y < ny_p; ++y ) {
+        if (std::abs(Ey2D[y]) > 1e-12) printf(" Ey2D[y] = %f \n", Ey2D[y]);
+    }  */ 
+    //EMfields->Ey_->copyFromDeviceToHost();
+    /*printf(" > 1e-12 Ey values after copyFromDeviceToHost in copyFromHostToDevice \n");
+    for( unsigned int y = 0; y < ny_p; ++y ) {
+        if (std::abs(Ey2D[y]) > 1e-12) printf(" Ey2D[y] = %f \n", Ey2D[y]);
+    }*/   
     // Magnetic field ----------------------
 
     EMfields->Bx_->copyFromHostToDevice();
