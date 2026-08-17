@@ -187,6 +187,12 @@ void Interpolator2D2Order::fieldsWrapper(   ElectroMagn *EMfields,
     const double *const __restrict__ Bx2D = is_on_device ? static_cast<Field2D *>( EMfields->Bx_m )->data_device_ : static_cast<Field2D *>( EMfields->Bx_m )->data();
     const double *const __restrict__ By2D = is_on_device ? static_cast<Field2D *>( EMfields->By_m )->data_device_ : static_cast<Field2D *>( EMfields->By_m )->data();
     const double *const __restrict__ Bz2D = is_on_device ? static_cast<Field2D *>( EMfields->Bz_m )->data_device_ : static_cast<Field2D *>( EMfields->Bz_m )->data();
+
+    /*printf ( " SMPI pointers in interpolator 2D %p %p %p %p %p %p %p %p  \n", smpi->dynamics_Epart_device[ithread],smpi->dynamics_Epart[ithread].data(), 
+                smpi->dynamics_Bpart_device[ithread], smpi->dynamics_Bpart[ithread].data(), smpi->dynamics_iold_device[ithread] , smpi->dynamics_iold[ithread].data() , 
+                smpi->dynamics_deltaold_device[ithread] , smpi->dynamics_deltaold[ithread].data() );
+    printf ( "pointers in interpolator 2D %p %p %p %p %p %p %p %p %p %p %p %p  \n", Ex2D,Ey2D, Ey2D,Bx2D, By2D, Bz2D,position_x, position_y, iold, delta, ELoc, BLoc);
+    */
 #if defined(SMILEI_ACCELERATOR_GPU_OACC)    
     /*const int sizeofEx = EMfields->Ex_->size();
     const int sizeofEy = EMfields->Ey_->size();
@@ -204,6 +210,9 @@ void Interpolator2D2Order::fieldsWrapper(   ElectroMagn *EMfields,
 
     const int first_index = *istart;
     const int last_index  = *iend;
+
+    const double d_inv_x = d_inv_[0];
+    const double d_inv_y = d_inv_[1];
 
     if (!smpi->use_BTIS3){ // without B-TIS3 interpolation
 #if defined( SMILEI_ACCELERATOR_GPU_OMP )
@@ -227,15 +236,15 @@ void Interpolator2D2Order::fieldsWrapper(   ElectroMagn *EMfields,
     deviceptr(position_x, position_y)              \
     copyin(d_inv_[0:2])
 
-    #pragma acc parallel deviceptr(position_x, position_y, ELoc, BLoc, iold, delta, Ex2D, Ey2D, Ez2D, Bx2D, By2D, Bz2D) copyin(d_inv_[0:2])
+    #pragma acc parallel deviceptr(position_x, position_y, ELoc, BLoc, iold, delta, Ex2D, Ey2D, Ez2D, Bx2D, By2D, Bz2D) //copyin(d_inv_[0:2])
     #pragma acc loop gang worker vector
 #endif
     for( int ipart = first_index; ipart < last_index; ipart++ ) {
         // Interpolation on current particle
 
         // Normalized particle position
-        const double xpn = position_x[ipart] * d_inv_[0];
-        const double ypn = position_y[ipart] * d_inv_[1];
+        const double xpn = position_x[ipart] * d_inv_x;//d_inv_[0];
+        const double ypn = position_y[ipart] * d_inv_y;//d_inv_[1];
 
         // Calculate coeffs
         int    idx_p[2], idx_d[2];
@@ -276,7 +285,7 @@ void Interpolator2D2Order::fieldsWrapper(   ElectroMagn *EMfields,
 #if defined( SMILEI_ACCELERATOR_GPU_OMP )
 
     #pragma omp target map( to : i_domain_begin, j_domain_begin )  \
-        is_device_ptr  ( position_x , position_y, ELoc, BLoc, iold, delta, Ex2D, Ey2D, Ez2D, Bx2D, By2D, Bz2D, By2D_mBTIS3, Bz2D_mBTIS3, BypartBTIS3, BzpartBTIS3) copyin(d_inv_[0:2])
+        is_device_ptr  ( position_x , position_y, ELoc, BLoc, iold, delta, Ex2D, Ey2D, Ez2D, Bx2D, By2D, Bz2D, By2D_mBTIS3, Bz2D_mBTIS3, BypartBTIS3, BzpartBTIS3) 
     #pragma omp teams distribute parallel for
 #elif defined(SMILEI_ACCELERATOR_GPU_OACC)
     //#pragma acc enter data create(this)
@@ -298,14 +307,14 @@ void Interpolator2D2Order::fieldsWrapper(   ElectroMagn *EMfields,
                                  Bz2D_mBTIS3 [0:sizeofEy])\
     deviceptr(position_x, position_y)              \
     copyin(d_inv_[0:2])
-    #pragma acc parallel deviceptr(position_x, position_y, ELoc, BLoc, iold, delta, Ex2D, Ey2D, Ez2D, Bx2D, By2D, Bz2D, By2D_mBTIS3, Bz2D_mBTIS3, BypartBTIS3, BzpartBTIS3) copyin(d_inv_[0:2])
+    #pragma acc parallel deviceptr(position_x, position_y, ELoc, BLoc, iold, delta, Ex2D, Ey2D, Ez2D, Bx2D, By2D, Bz2D, By2D_mBTIS3, Bz2D_mBTIS3, BypartBTIS3, BzpartBTIS3) //copyin(d_inv_[0:2])
     #pragma acc loop gang worker vector
 #endif
         for( int ipart=*istart ; ipart<*iend; ipart++ ) {
 
             // Normalized particle position
-            const double xpn = position_x[ipart]*d_inv_[0];
-            const double ypn = position_y[ipart]*d_inv_[1];
+            const double xpn = position_x[ipart]* d_inv_x;//d_inv_[0];
+            const double ypn = position_y[ipart]* d_inv_y;//d_inv_[1];
 
             // Calculate coeffs
 

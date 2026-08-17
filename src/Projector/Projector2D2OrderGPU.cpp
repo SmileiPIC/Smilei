@@ -347,10 +347,12 @@ void Projector2D2OrderGPU::currentsAndDensityWrapper( ElectroMagn *EMfields,
                                                       int  /*icell*/,
                                                       int  /*ipart_ref */)
 {
-    std::vector<int>    &iold  = smpi->dynamics_iold[ithread];
-    std::vector<double> &delta = smpi->dynamics_deltaold[ithread];
-    std::vector<double> &invgf = smpi->dynamics_invgf[ithread];
-
+    /*std::vector<int>    &iold  = smpi->dynamics_iold_device[ithread];
+    std::vector<double> &delta = smpi->dynamics_deltaold_device[ithread];
+    std::vector<double> &invgf = smpi->dynamics_invgf_device[ithread];*/
+    int *iold  = smpi->dynamics_iold_device[ithread];
+    double *delta = smpi->dynamics_deltaold_device[ithread];
+    double *invgf = smpi->dynamics_invgf_device[ithread];
     if( diag_flag ) {
         // TODO(Etienne M): DIAGS. Find a way to get rho. We could:
         // - Pull everything we need from the GPU and compute on the host
@@ -365,16 +367,16 @@ void Projector2D2OrderGPU::currentsAndDensityWrapper( ElectroMagn *EMfields,
         // double *const b_Jz  = EMfields->Jz_s[ispec] ? &( *EMfields->Jz_s[ispec] )( 0 ) : Jz_;
         // double *const b_rho = EMfields->rho_s[ispec] ? &( *EMfields->rho_s[ispec] )( 0 ) : rho_;
 
-        double *const __restrict__ b_Jx = EMfields->Jx_s[ispec] ? EMfields->Jx_s[ispec]->data() : EMfields->Jx_->data();
+        double *const __restrict__ b_Jx = EMfields->Jx_s[ispec] ? EMfields->Jx_s[ispec]->data_device_ : EMfields->Jx_->data_device_;
         unsigned int Jx_size            = EMfields->Jx_s[ispec] ? EMfields->Jx_s[ispec]->size() : EMfields->Jx_->size();
 
-        double *const __restrict__ b_Jy = EMfields->Jy_s[ispec] ? EMfields->Jy_s[ispec]->data() : EMfields->Jy_->data();
+        double *const __restrict__ b_Jy = EMfields->Jy_s[ispec] ? EMfields->Jy_s[ispec]->data_device_ : EMfields->Jy_->data_device_;
         unsigned int Jy_size            = EMfields->Jy_s[ispec] ? EMfields->Jy_s[ispec]->size() : EMfields->Jy_->size();
 
-        double *const __restrict__ b_Jz = EMfields->Jz_s[ispec] ? EMfields->Jz_s[ispec]->data() : EMfields->Jz_->data();
+        double *const __restrict__ b_Jz = EMfields->Jz_s[ispec] ? EMfields->Jz_s[ispec]->data_device_ : EMfields->Jz_->data_device_;
         unsigned int Jz_size            = EMfields->Jz_s[ispec] ? EMfields->Jz_s[ispec]->size() : EMfields->Jz_->size();
 
-        double *const __restrict__ b_rho = EMfields->rho_s[ispec] ? EMfields->rho_s[ispec]->data() : EMfields->rho_->data();
+        double *const __restrict__ b_rho = EMfields->rho_s[ispec] ? EMfields->rho_s[ispec]->data_device_ : EMfields->rho_->data_device_;
         unsigned int rho_size            = EMfields->rho_s[ispec] ? EMfields->rho_s[ispec]->size() : EMfields->rho_->size();
 
         // for( int ipart = istart; ipart < iend; ipart++ ) {
@@ -397,7 +399,7 @@ void Projector2D2OrderGPU::currentsAndDensityWrapper( ElectroMagn *EMfields,
         currentsAndDensity( b_Jx, b_Jy, b_Jz, b_rho,
                             Jx_size, Jy_size, Jz_size, rho_size,
                             particles, x_dimension_bin_count_, y_dimension_bin_count_,
-                            invgf.data(), iold.data(), delta.data(),
+                            invgf, iold, delta,
                             inv_cell_volume,
                             dx_inv_, dy_inv_,
                             dx_ov_dt_, dy_ov_dt_,
@@ -425,15 +427,15 @@ void Projector2D2OrderGPU::currentsAndDensityWrapper( ElectroMagn *EMfields,
             // }
         } else {
 
-            Jx_                        = EMfields->Jx_->data();
-            Jy_                        = EMfields->Jy_->data();
-            Jz_                        = EMfields->Jz_->data();
-            rho_                       = EMfields->rho_->data();
+            Jx_                        = EMfields->Jx_->data_device_;
+            Jy_                        = EMfields->Jy_->data_device_;
+            Jz_                        = EMfields->Jz_->data_device_;
+            rho_                       = EMfields->rho_->data_device_;
 
             currents( Jx_, Jy_, Jz_,
                       EMfields->Jx_->size(), EMfields->Jy_->size(), EMfields->Jz_->size(),
                       particles, x_dimension_bin_count_, y_dimension_bin_count_,
-                      invgf.data(), iold.data(), delta.data(),
+                      invgf, iold, delta,
                       inv_cell_volume,
                       dx_inv_, dy_inv_,
                       dx_ov_dt_, dy_ov_dt_,

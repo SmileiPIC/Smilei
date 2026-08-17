@@ -829,7 +829,7 @@ namespace cudahip2d {
                             0 // Stream
                        >>>
                        (
-                            device_Jx ,// ACTUALLY DEVICE_JX 
+                            device_Jx ,
                             device_Jy ,
                             device_Jz ,
                             Jx_size, Jy_size, Jz_size,
@@ -944,7 +944,7 @@ namespace cudahip2d {
                             0 // Stream
                        >>>
                        (
-                            device_Jx ,// ACTUALLY DEVICE_JX 
+                            device_Jx ,
                             device_Jy ,
                             device_Jz ,
                             device_rho ,

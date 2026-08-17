@@ -658,10 +658,10 @@ void ElectroMagn::applyAntenna( unsigned int iAntenna, double intensity )
 void ElectroMagn::computeTotalRhoJOnDevice()
 {
 
-    double *const __restrict__ Jxp = Jx_->data();
-    double *const __restrict__ Jyp = Jy_->data();
-    double *const __restrict__ Jzp = Jz_->data();
-    double *const __restrict__ rhop = rho_->data();
+    double *const __restrict__ Jxp = Jx_->data_device_;
+    double *const __restrict__ Jyp = Jy_->data_device_;
+    double *const __restrict__ Jzp = Jz_->data_device_;
+    double *const __restrict__ rhop = rho_->data_device_;
 
     unsigned int Jx_size = Jx_->number_of_points_;
     unsigned int Jy_size = Jy_->number_of_points_;
@@ -670,23 +670,14 @@ void ElectroMagn::computeTotalRhoJOnDevice()
 
     for( unsigned int ispec=0; ispec<n_species; ispec++ ) {
 
-        double *const __restrict__ Jxsp = Jx_s[ispec] ? Jx_s[ispec]->data() : nullptr;
-        double *const __restrict__ Jysp = Jy_s[ispec] ? Jy_s[ispec]->data() : nullptr;
-        double *const __restrict__ Jzsp = Jz_s[ispec] ? Jz_s[ispec]->data() : nullptr;
-        double *const __restrict__ rhosp = rho_s[ispec] ? rho_s[ispec]->data() : nullptr;
+        double *const __restrict__ Jxsp = Jx_s[ispec] ? Jx_s[ispec]->data_device_ : nullptr;
+        double *const __restrict__ Jysp = Jy_s[ispec] ? Jy_s[ispec]->data_device_ : nullptr;
+        double *const __restrict__ Jzsp = Jz_s[ispec] ? Jz_s[ispec]->data_device_ : nullptr;
+        double *const __restrict__ rhosp = rho_s[ispec] ? rho_s[ispec]->data_device_ : nullptr;
 
 
 #if defined( SMILEI_ACCELERATOR_GPU_OACC )
-            #pragma acc parallel present( \
-                                          Jxp[0:Jx_size],     \
-                                          Jyp[0:Jy_size],     \
-                                          Jzp[0:Jz_size],     \
-                                          rhop[0:rho_size],   \
-                                          Jxsp[0:Jx_size],    \
-                                          Jysp[0:Jy_size],    \
-                                          Jzsp[0:Jz_size],    \
-                                          rhosp[0:rho_size]   \
-                                          )  
+            #pragma acc parallel deviceptr( Jxp, Jyp, Jzp, rhop, Jxsp, Jysp, Jzsp, rhosp )  
             {
 #endif
         if (Jxsp) {

@@ -255,9 +255,7 @@ public:
         const double *const __restrict__ field = data_device_;
 
 #if defined( SMILEI_ACCELERATOR_GPU_OMP )
-    #pragma omp target teams distribute parallel for \
-		    is_device_ptr( field ) \ 
-		    reduction(+:sum) 
+    #pragma omp target teams distribute parallel for is_device_ptr( field ) reduction(+:sum) 
             //map(tofrom: sum)  map(to: number_of_points_)
 #elif defined( SMILEI_ACCELERATOR_GPU_OACC )
     #pragma acc parallel deviceptr( field ) //present(field) //deviceptr( field )
