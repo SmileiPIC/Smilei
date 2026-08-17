@@ -2611,7 +2611,7 @@ void SmileiMPI::resizeDeviceBuffers( unsigned int ithread,
         TryFreeDeviceCapacity( dynamics_deltaold[ithread], dynamics_deltaold_device[ithread] );
 
         const unsigned int new_particle_capacity = static_cast<unsigned int>( particle_count * growth_factor ); // growth_factor = 1.3 typically
-    printf("in resizeDeviceBuffers, kCurrentParticleCapacity = %d particle_count = %d ; ie smpi = %d\n",kCurrentParticleCapacity,particle_count, particle_count * growth_factor * (7+2*ndim_field)    );
+    printf("in resizeDeviceBuffers, kCurrentParticleCapacity = %d particle_count = %d ; ie new_particle_capacity = %d and smpi = %d \n",kCurrentParticleCapacity,particle_count, new_particle_capacity, static_cast<unsigned int>(particle_count * growth_factor * (7+2*ndim_field) )   );
 
         dynamics_Epart[ithread].reserve( new_particle_capacity * 3 );
         dynamics_Bpart[ithread].reserve( new_particle_capacity * 3 );

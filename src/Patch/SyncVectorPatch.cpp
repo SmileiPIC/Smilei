@@ -1092,7 +1092,7 @@ void SyncVectorPatch::exchangeSynchronizedPerDirection( std::vector<Field *> fie
 #if defined( SMILEI_ACCELERATOR_GPU )
     field2 = static_cast<F *>( fields[0] ); 
     //const bool is_memory_on_device = smilei::tools::gpu::HostDeviceMemoryManagement::GetDevicePointer( &( *field2 )( 0 ) )  != nullptr;
-    const bool is_memory_on_device = field2->data_device_ != nullptr;
+    const bool is_memory_on_device = field2->data_device() != nullptr;
 #else
     const bool is_memory_on_device = false;
 #endif
@@ -1297,7 +1297,7 @@ void SyncVectorPatch::exchangeSynchronizedPerDirection( std::vector<Field *> fie
                 smilei::tools::gpu::HostDeviceMemoryManagement::DeviceMemoryCopy( smilei::tools::gpu::HostDeviceMemoryManagement::GetDevicePointer( pt1 ) + gsp[0] * ny_ * nz_,
                                                                                     smilei::tools::gpu::HostDeviceMemoryManagement::GetDevicePointer( pt2 ) + gsp[0] * ny_ * nz_,
                                                                                     oversize[0] * ny_ * nz_ );*/
-                smilei::tools::gpu::HostDeviceMemoryManagement::DeviceMemoryCopy( pt1, pt2, oversize[0] * ny_ * nz_);
+                smilei::tools::gpu::HostDeviceMemoryManagement::DeviceMemoryCopy( pt1 + gsp[0] * ny_ * nz_, pt2 + gsp[0] * ny_ * nz_, oversize[0] * ny_ * nz_);
             } else {
                 memcpy( pt2, pt1, oversize[0]*ny_*nz_*sizeof( T ) );
                 memcpy( pt1+gsp[0]*ny_*nz_, pt2+gsp[0]*ny_*nz_, oversize[0]*ny_*nz_*sizeof( T ) );
