@@ -585,7 +585,7 @@ void ElectroMagn1D::centerMagneticFields()
     #pragma acc parallel deviceptr(Bx1D,Bx1D_m)//present(Bx1D[0:sizeofBx],Bx1D_m[0:sizeofBx])
     #pragma acc loop gang worker vector
 #elif defined( SMILEI_ACCELERATOR_GPU_OMP )
-    #pragma omp target
+    #pragma omp target is_device_ptr(Bx1D, Bx1D_m)
     #pragma omp teams distribute parallel for //simd
 #endif
     for( unsigned int i=0 ; i<nx_p ; i++ ) {
@@ -597,7 +597,7 @@ void ElectroMagn1D::centerMagneticFields()
     #pragma acc parallel deviceptr(Bz1D,Bz1D_m, By1D,By1D_m)//present(Bz1D[0:sizeofBz],Bz1D_m[0:sizeofBz],By1D[0:sizeofBy],By1D_m[0:sizeofBy])
     #pragma acc loop gang worker vector
 #elif defined( SMILEI_ACCELERATOR_GPU_OMP )
-    #pragma omp target
+    #pragma omp target  is_device_ptr(Bx1D, Bx1D_m, By1D, By1D_m)
     #pragma omp teams distribute parallel for //simd
 #endif
     for( unsigned int i=0 ; i<nx_d ; i++ ) {
@@ -614,7 +614,7 @@ void ElectroMagn1D::centerMagneticFields()
         #pragma acc parallel deviceptr(Bz1D,Bz1D_oldBTIS3, By1D,By1D_oldBTIS3)//present(By1D_oldBTIS3[0:sizeofByBTIS3],By1D[0:sizeofBy],Bz1D_oldBTIS3[0:sizeofBzBTIS3],Bz1D[0:sizeofBz])
         #pragma acc loop gang vector
 #elif defined( SMILEI_ACCELERATOR_GPU_OMP )
-        #pragma omp target
+        #pragma omp target is_devicep_tr(Bz1D,Bz1D_oldBTIS3, By1D,By1D_oldBTIS3)
         #pragma omp teams distribute parallel for
 #endif
 #if !defined( SMILEI_ACCELERATOR_GPU )

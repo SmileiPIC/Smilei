@@ -59,8 +59,8 @@ void ElectroMagnBC2D_refl::apply( ElectroMagn *EMfields, double, Patch *patch )
         #pragma acc parallel deviceptr(By2D)
         #pragma acc loop gang
 #elif defined( SMILEI_ACCELERATOR_GPU_OMP )
-        #pragma omp target
-        #pragma omp teams distribute parallel for is_device_ptr(By2D) 
+        #pragma omp target is_device_ptr(By2D)
+        #pragma omp teams distribute parallel for 
 #endif
         for( unsigned int i=oversize_; i>0; i-- ) {
 #ifdef SMILEI_ACCELERATOR_GPU_OACC
@@ -78,8 +78,8 @@ void ElectroMagnBC2D_refl::apply( ElectroMagn *EMfields, double, Patch *patch )
         #pragma acc parallel deviceptr(Bz2D)
         #pragma acc loop gang
 #elif defined( SMILEI_ACCELERATOR_GPU_OMP )
-        #pragma omp target
-        #pragma omp teams distribute parallel for is_device_ptr(Bz2D) 
+        #pragma omp target is_device_ptr(Bz2D)
+        #pragma omp teams distribute parallel for 
 #endif
         for( unsigned int i=oversize_; i>0; i-- ) {
 #ifdef SMILEI_ACCELERATOR_GPU_OACC
@@ -161,8 +161,8 @@ void ElectroMagnBC2D_refl::apply( ElectroMagn *EMfields, double, Patch *patch )
         #pragma acc parallel deviceptr(By2D)
         #pragma acc loop gang
 #elif defined( SMILEI_ACCELERATOR_GPU_OMP )
-        #pragma omp target
-        #pragma omp teams distribute parallel for is_device_ptr(By2D)
+        #pragma omp target is_device_ptr(By2D)
+        #pragma omp teams distribute parallel for
 #endif
         for( unsigned int i = nxd - oversize_; i < nxd; i++ ) {
 #ifdef SMILEI_ACCELERATOR_GPU_OACC
@@ -180,8 +180,8 @@ void ElectroMagnBC2D_refl::apply( ElectroMagn *EMfields, double, Patch *patch )
         #pragma acc parallel deviceptr(Bz2D)
         #pragma acc loop gang
 #elif defined( SMILEI_ACCELERATOR_GPU_OMP )
-        #pragma omp target
-        #pragma omp teams distribute parallel for is_device_ptr(Bz2D)
+        #pragma omp target is_device_ptr(Bz2D)
+        #pragma omp teams distribute parallel for
 #endif
         for( unsigned int i = nxd - oversize_; i < nxd; i++ ) {
 #ifdef SMILEI_ACCELERATOR_GPU_OACC
@@ -266,8 +266,8 @@ void ElectroMagnBC2D_refl::apply( ElectroMagn *EMfields, double, Patch *patch )
         #pragma acc parallel deviceptr(Bx2D)
         #pragma acc loop gang
 #elif defined( SMILEI_ACCELERATOR_GPU_OMP )
-        #pragma omp target
-        #pragma omp teams distribute parallel for is_device_ptr(Bx2D)
+        #pragma omp target is_device_ptr(Bx2D)
+        #pragma omp teams distribute parallel for
 #endif
         for( unsigned int i=0; i<nxp; i++ ) {
 #ifdef SMILEI_ACCELERATOR_GPU_OACC
@@ -285,8 +285,8 @@ void ElectroMagnBC2D_refl::apply( ElectroMagn *EMfields, double, Patch *patch )
         #pragma acc parallel deviceptr(Bz2D)
         #pragma acc loop gang
 #elif defined( SMILEI_ACCELERATOR_GPU_OMP )
-        #pragma omp target
-        #pragma omp teams distribute parallel for is_device_ptr(Bz2D)
+        #pragma omp target is_device_ptr(Bz2D)
+        #pragma omp teams distribute parallel for
 #endif
         for( unsigned int i=0; i<nxd; i++ ) {
 #ifdef SMILEI_ACCELERATOR_GPU_OACC
@@ -367,8 +367,8 @@ void ElectroMagnBC2D_refl::apply( ElectroMagn *EMfields, double, Patch *patch )
         #pragma acc parallel deviceptr(Bx2D)
         #pragma acc loop gang
 #elif defined( SMILEI_ACCELERATOR_GPU_OMP )
-        #pragma omp target
-        #pragma omp teams distribute parallel for is_device_ptr(Bx2D)
+        #pragma omp target is_device_ptr(Bx2D)
+        #pragma omp teams distribute parallel for
 #endif
         for( unsigned int i=0; i<nxp; i++ ) {
 #ifdef SMILEI_ACCELERATOR_GPU_OACC
@@ -386,8 +386,8 @@ void ElectroMagnBC2D_refl::apply( ElectroMagn *EMfields, double, Patch *patch )
         #pragma acc parallel deviceptr(Bz2D)
         #pragma acc loop gang
 #elif defined( SMILEI_ACCELERATOR_GPU_OMP )
-        #pragma omp target
-        #pragma omp teams distribute parallel for  is_device_ptr(Bz2D)
+        #pragma omp target is_device_ptr(Bz2D)
+        #pragma omp teams distribute parallel for
 #endif
         for( unsigned int i=0; i<nxd; i++ ) {
 #ifdef SMILEI_ACCELERATOR_GPU_OACC

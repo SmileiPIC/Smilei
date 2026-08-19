@@ -533,8 +533,7 @@ void Field3D::inject_fields_exch ( int iDim, int iNeighbor, int ghost_size )
     const int  fSize              = number_of_points_;
     //const bool is_the_right_field = name[0] == 'B';
 
-    #pragma omp target if( is_on_device ) \ //if( is_the_right_field ) 
-        map( tofrom : field [0:fSize] )
+    #pragma omp target if( is_on_device ) map( tofrom : field [0:fSize] )
     #pragma omp teams distribute parallel for collapse( 3 )
 #elif defined( SMILEI_ACCELERATOR_GPU_OACC )
     //int subSize = recvFields_[iDim*2+(iNeighbor+1)%2]->size();
@@ -589,8 +588,7 @@ void Field3D::extract_fields_sum ( int iDim, int iNeighbor, int ghost_size )
     const int  fSize              = number_of_points_;
     //const bool is_the_right_field = name[0] == 'J' || name[0] == 'R';
 
-    #pragma omp target if( is_on_device ) \ //if( is_the_right_field ) 
-        map( to : field [0:fSize] )
+    #pragma omp target if( is_on_device ) map( to : field [0:fSize] )
     #pragma omp teams distribute parallel for collapse( 3 )
 #elif defined( SMILEI_ACCELERATOR_GPU_OACC )
     //const int subSize = sendFields_[iDim*2+iNeighbor]->size();
@@ -644,8 +642,7 @@ void Field3D::inject_fields_sum  ( int iDim, int iNeighbor, int ghost_size )
     const int  fSize              = number_of_points_;
     //const bool is_the_right_field = name[0] == 'J' || name[0] == 'R';
 
-    #pragma omp target  if( is_on_device ) is_device_ptr(field, sub)\ //if( is_the_right_field ) 
-        map( tofrom : field [0:fSize] )
+    #pragma omp target  if( is_on_device ) map( tofrom : field [0:fSize] )
     #pragma omp teams distribute parallel for collapse( 3 )
 #elif defined( SMILEI_ACCELERATOR_GPU_OACC )
     //int subSize = recvFields_[iDim*2+(iNeighbor+1)%2]->size();

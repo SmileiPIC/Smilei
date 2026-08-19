@@ -78,8 +78,8 @@ void ElectroMagnBC3D_refl::apply( ElectroMagn *EMfields, double, Patch *patch )
         #pragma acc parallel deviceptr(By3D)
         #pragma acc loop gang
 #elif defined( SMILEI_ACCELERATOR_GPU_OMP )
-        #pragma omp target
-        #pragma omp teams distribute parallel for is_device_ptr(By3D) 
+        #pragma omp target is_device_ptr(By3D)
+        #pragma omp teams distribute parallel for 
 #endif
         for( unsigned int i=oversize_x; i>0; i-- ) {
             for( unsigned int j=0 ; j<nyp ; j++ ) {
@@ -99,8 +99,8 @@ void ElectroMagnBC3D_refl::apply( ElectroMagn *EMfields, double, Patch *patch )
             #pragma acc parallel deviceptr(Bz3D)
             #pragma acc loop gang
 #elif defined( SMILEI_ACCELERATOR_GPU_OMP )
-            #pragma omp target
-            #pragma omp teams distribute parallel for is_device_ptr(Bz3D) 
+            #pragma omp target is_device_ptr(Bz3D)
+            #pragma omp teams distribute parallel for 
 #endif
         for( unsigned int i=oversize_x; i>0; i-- ) {
             for( unsigned int j=0 ; j<nyd ; j++ ) {
@@ -127,8 +127,8 @@ void ElectroMagnBC3D_refl::apply( ElectroMagn *EMfields, double, Patch *patch )
         #pragma acc parallel deviceptr(By3D)
         #pragma acc loop gang
 #elif defined( SMILEI_ACCELERATOR_GPU_OMP )
-        #pragma omp target
-        #pragma omp teams distribute parallel for is_device_ptr(By3D)  
+        #pragma omp target  is_device_ptr(By3D)
+        #pragma omp teams distribute parallel for  
 #endif
         for( unsigned int i=nxd-oversize_x; i<nxd; i++ ) {
             for( unsigned int j=0 ; j<nyp ; j++ ) {
@@ -148,8 +148,8 @@ void ElectroMagnBC3D_refl::apply( ElectroMagn *EMfields, double, Patch *patch )
         #pragma acc parallel deviceptr(Bz3D)
         #pragma acc loop gang
 #elif defined( SMILEI_ACCELERATOR_GPU_OMP )
-        #pragma omp target
-        #pragma omp teams distribute parallel for is_device_ptr(Bz3D)  
+        #pragma omp target is_device_ptr(Bz3D)
+        #pragma omp teams distribute parallel for  
 #endif
         for( unsigned int i=nxd-oversize_x; i<nxd; i++ ) {
             for( unsigned int j=0 ; j<nyd ; j++ ) {
@@ -177,8 +177,8 @@ void ElectroMagnBC3D_refl::apply( ElectroMagn *EMfields, double, Patch *patch )
         #pragma acc parallel deviceptr(Bx3D)
         #pragma acc loop gang
 #elif defined( SMILEI_ACCELERATOR_GPU_OMP )
-        #pragma omp target
-        #pragma omp teams distribute parallel for is_device_ptr(Bx3D)  
+        #pragma omp target is_device_ptr(Bx3D)
+        #pragma omp teams distribute parallel for  
 #endif
         for( unsigned int i=0; i<nxp; i++ ) {
             for( unsigned int j=oversize_y ; j>0 ; j-- ) {
@@ -198,8 +198,8 @@ void ElectroMagnBC3D_refl::apply( ElectroMagn *EMfields, double, Patch *patch )
         #pragma acc parallel deviceptr(Bz3D)
         #pragma acc loop gang
 #elif defined( SMILEI_ACCELERATOR_GPU_OMP )
-        #pragma omp target
-        #pragma omp teams distribute parallel for is_device_ptr(Bz3D)  
+        #pragma omp target is_device_ptr(Bz3D)
+        #pragma omp teams distribute parallel for  
 #endif
         for( unsigned int i=0; i<nxd; i++ ) {
             for( unsigned int j=oversize_y ; j>0 ; j-- ) {
@@ -224,8 +224,8 @@ void ElectroMagnBC3D_refl::apply( ElectroMagn *EMfields, double, Patch *patch )
         #pragma acc parallel deviceptr(Bx3D)
         #pragma acc loop gang
 #elif defined( SMILEI_ACCELERATOR_GPU_OMP )
-            #pragma omp target
-            #pragma omp teams distribute parallel for is_device_ptr(Bx3D)  
+            #pragma omp target is_device_ptr(Bx3D)
+            #pragma omp teams distribute parallel for  
 #endif
         for( unsigned int i=0; i<nxp; i++ ) {
             for( unsigned int j=nyd-oversize_y; j<nyd ; j++ ) {
@@ -245,8 +245,8 @@ void ElectroMagnBC3D_refl::apply( ElectroMagn *EMfields, double, Patch *patch )
         #pragma acc parallel deviceptr(Bz3D)
         #pragma acc loop gang
 #elif defined( SMILEI_ACCELERATOR_GPU_OMP )
-            #pragma omp target
-            #pragma omp teams distribute parallel for is_device_ptr(Bz3D)  
+            #pragma omp target is_device_ptr(Bz3D)
+            #pragma omp teams distribute parallel for  
 #endif
         for( unsigned int i=0; i<nxd; i++ ) {
             for( unsigned int j=nyd-oversize_y; j<nyd ; j++ ) {
@@ -274,8 +274,8 @@ void ElectroMagnBC3D_refl::apply( ElectroMagn *EMfields, double, Patch *patch )
             #pragma acc parallel deviceptr(Bx3D)
             #pragma acc loop gang
 #elif defined( SMILEI_ACCELERATOR_GPU_OMP )
-            #pragma omp target
-            #pragma omp teams distribute parallel for is_device_ptr(Bx3D)  
+            #pragma omp target is_device_ptr(Bx3D)
+            #pragma omp teams distribute parallel for  
 #endif
         for( unsigned int i=0; i<nxp; i++ ) {
             for( unsigned int j=0 ; j<nyd ; j++ ) {
@@ -295,8 +295,8 @@ void ElectroMagnBC3D_refl::apply( ElectroMagn *EMfields, double, Patch *patch )
         #pragma acc parallel deviceptr(By3D)
         #pragma acc loop gang
 #elif defined( SMILEI_ACCELERATOR_GPU_OMP )
-        #pragma omp target
-        #pragma omp teams distribute parallel for is_device_ptr(By3D)  
+        #pragma omp target is_device_ptr(By3D)
+        #pragma omp teams distribute parallel for  
 #endif
         for( unsigned int i=0; i<nxd; i++ ) {
             for( unsigned int j=0 ; j<nyp ; j++ ) {
@@ -324,8 +324,8 @@ void ElectroMagnBC3D_refl::apply( ElectroMagn *EMfields, double, Patch *patch )
         #pragma acc parallel deviceptr(Bx3D)
         #pragma acc loop gang
 #elif defined( SMILEI_ACCELERATOR_GPU_OMP )
-        #pragma omp target
-        #pragma omp teams distribute parallel for is_device_ptr(Bx3D)  
+        #pragma omp target is_device_ptr(Bx3D)
+        #pragma omp teams distribute parallel for  
 #endif
         for( unsigned int i=0; i<nxp; i++ ) {
             for( unsigned int j=0 ; j<nyd ; j++ ) {
@@ -345,8 +345,8 @@ void ElectroMagnBC3D_refl::apply( ElectroMagn *EMfields, double, Patch *patch )
         #pragma acc parallel deviceptr(By3D)
         #pragma acc loop gang
 #elif defined( SMILEI_ACCELERATOR_GPU_OMP )
-        #pragma omp target
-        #pragma omp teams distribute parallel for is_device_ptr(By3D)  
+        #pragma omp target is_device_ptr(By3D)
+        #pragma omp teams distribute parallel for  
 #endif
         for( unsigned int i=0; i<nxd; i++ ) {
             for( unsigned int j=0 ; j<nyp ; j++ ) {

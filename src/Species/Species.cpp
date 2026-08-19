@@ -556,6 +556,8 @@ void Species::dynamics( double time_dual,
     diag_PartEventTracing = smpi->diagPartEventTracing( time_dual, params.timestep);
 # endif
 
+	TITLE("in species::dynamics, entering resizeDeviceBuffers");
+
     // -------------------------------
     // calculate the particle dynamics
     // -------------------------------

@@ -110,8 +110,8 @@ void ElectroMagnBC1D_SM::apply( ElectroMagn *EMfields, double time_dual, Patch *
         //#pragma acc parallel present(E1[0:sizeofE1],E2[0:sizeofE2],B1[0:sizeofB1],B2[0:sizeofB2])
         #pragma acc parallel deviceptr(E1, E2, B1, B2)
 #elif defined( SMILEI_ACCELERATOR_GPU_OMP )
-        #pragma omp target
-        #pragma omp teams distribute parallel for is_device_ptr(E1, E2, B1, B2)
+        #pragma omp target is_device_ptr(E1, E2, B1, B2)
+        #pragma omp teams distribute parallel for
 	for (int i=0; i<1;++i)
 #endif
         {

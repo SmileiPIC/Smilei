@@ -56,8 +56,8 @@ void ElectroMagnBC1D_refl::apply( ElectroMagn *EMfields, double, Patch *patch )
             #pragma acc parallel deviceptr(By1D,Bz1D)
             #pragma acc loop gang worker vector
 #elif defined( SMILEI_ACCELERATOR_GPU_OMP )
-            #pragma omp target
-            #pragma omp teams distribute parallel for is_device_ptr(By1D,Bz1D)
+            #pragma omp target is_device_ptr(By1D,Bz1D)
+            #pragma omp teams distribute parallel for 
 #endif
             for( unsigned int i=oversize_; i>0; i-- ) {
                 //( *By1D )( i-1 ) = ( *By1D )( i );
@@ -113,8 +113,8 @@ void ElectroMagnBC1D_refl::apply( ElectroMagn *EMfields, double, Patch *patch )
             #pragma acc parallel deviceptr(By1D,Bz1D)
             #pragma acc loop gang worker vector
 #elif defined( SMILEI_ACCELERATOR_GPU_OMP )
-            #pragma omp target
-            #pragma omp teams distribute parallel for is_device_ptr(By1D,Bz1D)
+            #pragma omp target is_device_ptr(By1D,Bz1D)
+            #pragma omp teams distribute parallel for 
 #endif
             for( unsigned int i=nxd-oversize_; i<nxd; i++ ) {
                 //( *By1D )( i ) = ( *By1D )( i-1 );

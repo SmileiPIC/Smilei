@@ -2671,7 +2671,7 @@ void SmileiMPI::resizeDeviceBuffers( unsigned int ithread,
 
 #if defined( SMILEI_ACCELERATOR_GPU_OACC )
 #else
-    SMILEI_ERROR();
+    //SMILEI_ERROR();
     //SMILEI_GPU_ASSERT_MEMORY_IS_ON_DEVICE( dynamics_Epart[ithread].data() );
     //SMILEI_GPU_ASSERT_MEMORY_IS_ON_DEVICE( dynamics_Bpart[ithread].data() );
     //SMILEI_GPU_ASSERT_MEMORY_IS_ON_DEVICE( dynamics_invgf[ithread].data() );

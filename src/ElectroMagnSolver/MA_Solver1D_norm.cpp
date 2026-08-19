@@ -62,7 +62,7 @@ void MA_Solver1D_norm::operator()( ElectroMagn *fields )
     #pragma acc parallel deviceptr(Ex1D, Jx1D) if( is_on_device )
     #pragma acc loop gang worker vector
 #elif defined( SMILEI_ACCELERATOR_GPU_OMP )
-    #pragma omp target is_device_ptr(Ex1D, Jx1D) is_device_ptr(Ex1D, Jx1D)
+    #pragma omp target is_device_ptr(Ex1D, Jx1D)
     #pragma omp teams distribute parallel for
 #endif
 #if !defined( SMILEI_ACCELERATOR_GPU )
@@ -88,7 +88,7 @@ void MA_Solver1D_norm::operator()( ElectroMagn *fields )
     #pragma acc parallel deviceptr(Ey1D, Jy1D, By1D, Ez1D, Jz1D, Bz1D) if( is_on_device )
     #pragma acc loop gang worker vector
 #elif defined( SMILEI_ACCELERATOR_GPU_OMP )
-    #pragma omp target is_device_ptr(Ey1D, Jy1D, By1D, Ez1D, Jz1D, Bz1D) is_device_ptr(Ey1D, Jy1D, By1D, Ez1D, Jz1D, Bz1D)
+    #pragma omp target is_device_ptr(Ey1D, Jy1D, By1D, Ez1D, Jz1D, Bz1D)
     #pragma omp teams distribute parallel for
 #endif
 #if !defined( SMILEI_ACCELERATOR_GPU )

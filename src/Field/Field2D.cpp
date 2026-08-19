@@ -264,11 +264,7 @@ double Field2D::norm2OnDevice( unsigned int istart[3][2], unsigned int bufsize[3
 
 #if defined( SMILEI_ACCELERATOR_GPU_OMP )
     #pragma omp target teams distribute parallel for collapse(2) \
-              is_device_ptr(field) \
-		      /*map(tofrom: nrj)  \
-                      map(to: ny, idxlocalstart[0], idxlocalstart[1], iystart, iyend) \
-		      /* is_device_ptr( data_ )*/ \
-		      reduction(+:nrj) 
+              is_device_ptr(field) reduction(+:nrj) 
 #elif defined( SMILEI_ACCELERATOR_GPU_OACC )
     #pragma acc parallel deviceptr(field)//present(field) //deviceptr( data_ )
     #pragma acc loop gang worker vector collapse(2) reduction(+:nrj)
@@ -396,8 +392,6 @@ void Field2D::extract_fields_exch( int iDim, int iNeighbor, int ghost_size )
     // At initialization, this data is NOT on the GPU
     //const bool should_manipulate_gpu_memory = name[0] == 'B' &&
     //                                          smilei::tools::gpu::HostDeviceMemoryManagement::IsHostPointerMappedOnDevice( sub );
-    SMILEI_ASSERT( smilei::tools::gpu::HostDeviceMemoryManagement::IsHostPointerMappedOnDevice( field ) ==
-                   smilei::tools::gpu::HostDeviceMemoryManagement::IsHostPointerMappedOnDevice( sub ) );
     const unsigned field_first = ix * dimY + iy;
     const unsigned field_last  = ( ix + NX - 1 ) * dimY + iy + NY;
 
@@ -451,8 +445,7 @@ void Field2D::inject_fields_exch ( int iDim, int iNeighbor, int ghost_size )
     const unsigned field_first = ix * dimY + iy;
     const unsigned field_last  = ( ix + NX - 1 ) * dimY + iy + NY;
 
-    #pragma omp target  if( is_on_device ) \ //if( should_manipulate_gpu_memory ) 
-        map( tofrom field [field_first:field_last - field_first] )
+    #pragma omp target  if( is_on_device ) //map( tofrom field [field_first:field_last - field_first] )
     #pragma omp teams distribute parallel for collapse( 2 )
 #elif defined( SMILEI_ACCELERATOR_GPU_OACC )
     int subSize = recvFields_[iDim*2+(iNeighbor+1)%2]->size();
@@ -502,8 +495,7 @@ void Field2D::extract_fields_sum ( int iDim, int iNeighbor, int ghost_size )
     const unsigned field_first = ix * dimY + iy;
     const unsigned field_last  = ( ix + NX - 1 ) * dimY + iy + NY;
 
-    #pragma omp target if( is_on_device )\ //if( should_manipulate_gpu_memory )
-        map( to : field [field_first:field_last - field_first] )
+    #pragma omp target if( is_on_device ) map( to : field [field_first:field_last - field_first] )
     #pragma omp teams distribute parallel for collapse( 2 )
 #elif defined( SMILEI_ACCELERATOR_GPU_OACC )
     //const int subSize = sendFields_[iDim*2+iNeighbor]->size();
@@ -552,8 +544,7 @@ void Field2D::inject_fields_sum  ( int iDim, int iNeighbor, int ghost_size )
     const unsigned field_first = ix * dimY + iy;
     const unsigned field_last  = ( ix + NX - 1 ) * dimY + iy + NY;
 
-    #pragma omp target if( is_on_device ) is_device_ptr(field, sub) \  //if( should_manipulate_gpu_memory )
-        map( tofrom : field [field_first:field_last - field_first] )
+    #pragma omp target if( is_on_device ) map( tofrom : field [field_first:field_last - field_first] )
     #pragma omp teams distribute parallel for collapse( 2 )
 #elif defined( SMILEI_ACCELERATOR_GPU_OACC )
     //int subSize = recvFields_[iDim*2+(iNeighbor+1)%2]->size();

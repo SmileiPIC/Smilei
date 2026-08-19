@@ -248,8 +248,8 @@ void ElectroMagnBC3D_SM::apply( ElectroMagn *EMfields, double time_dual, Patch *
             #pragma acc parallel deviceptr(E2, B0, B1, B_ext1, B_ext0, db1)
             #pragma acc loop gang
 #elif defined( SMILEI_ACCELERATOR_GPU_OMP )
-            #pragma omp target
-            #pragma omp teams distribute parallel for is_device_ptr(E2, B0, B1, B_ext1, B_ext0, db1) collapse( 2 )
+            #pragma omp target is_device_ptr(E2, B0, B1, B_ext1, B_ext0, db1)
+            #pragma omp teams distribute parallel for collapse( 2 )
 #endif
             for( unsigned int j=isBoundary1min; j<n1p-isBoundary1max ; j++ ) {
 #ifdef SMILEI_ACCELERATOR_GPU_OACC
@@ -271,8 +271,8 @@ void ElectroMagnBC3D_SM::apply( ElectroMagn *EMfields, double time_dual, Patch *
             #pragma acc parallel deviceptr(E2, B0, B1, B_ext1, B_ext0, db1)
             #pragma acc loop gang
 #elif defined( SMILEI_ACCELERATOR_GPU_OMP )
-            #pragma omp target
-            #pragma omp teams distribute parallel for is_device_ptr(E2, B0, B1, B_ext1, B_ext0, db1) collapse( 2 )
+            #pragma omp target is_device_ptr(E2, B0, B1, B_ext1, B_ext0, db1) 
+            #pragma omp teams distribute parallel for collapse( 2 )
 #endif
             for( unsigned int i=isBoundary1min; i<n1p-isBoundary1max ; i++ ) {
 #ifdef SMILEI_ACCELERATOR_GPU_OACC
@@ -294,8 +294,8 @@ void ElectroMagnBC3D_SM::apply( ElectroMagn *EMfields, double time_dual, Patch *
             #pragma acc parallel deviceptr(E2, B0, B1, B_ext1, B_ext0, db1)
             #pragma acc loop gang
 #elif defined( SMILEI_ACCELERATOR_GPU_OMP )
-            #pragma omp target
-            #pragma omp teams distribute parallel for is_device_ptr(E2, B0, B1, B_ext1, B_ext0, db1) collapse( 2 )
+            #pragma omp target is_device_ptr(E2, B0, B1, B_ext1, B_ext0, db1)
+            #pragma omp teams distribute parallel for collapse( 2 )
 #endif
             for( unsigned int i=isBoundary1min; i<n1p-isBoundary1max ; i++ ) {
 #ifdef SMILEI_ACCELERATOR_GPU_OACC
@@ -341,8 +341,8 @@ void ElectroMagnBC3D_SM::apply( ElectroMagn *EMfields, double time_dual, Patch *
             #pragma acc parallel deviceptr(E1, B0, B2, B_ext2, B_ext0, db2)
             #pragma acc loop gang
 #elif defined( SMILEI_ACCELERATOR_GPU_OMP )
-            #pragma omp target
-            #pragma omp teams distribute parallel for is_device_ptr(E1, B0, B2, B_ext2, B_ext0, db2) collapse( 2 )
+            #pragma omp target is_device_ptr(E1, B0, B2, B_ext2, B_ext0, db2)
+            #pragma omp teams distribute parallel for collapse( 2 )
 #endif
             for( unsigned int j=isBoundary1min; j<n1d-isBoundary1max ; j++ ) {
 #ifdef SMILEI_ACCELERATOR_GPU_OACC
@@ -364,8 +364,8 @@ void ElectroMagnBC3D_SM::apply( ElectroMagn *EMfields, double time_dual, Patch *
             #pragma acc parallel deviceptr(E1, B0, B2, B_ext2, B_ext0, db2)
             #pragma acc loop gang
 #elif defined( SMILEI_ACCELERATOR_GPU_OMP )
-            #pragma omp target
-            #pragma omp teams distribute parallel for is_device_ptr(E1, B0, B2, B_ext2, B_ext0, db2)collapse( 2 )
+            #pragma omp target is_device_ptr(E1, B0, B2, B_ext2, B_ext0, db2)
+            #pragma omp teams distribute parallel for collapse( 2 )
 #endif
             for( unsigned int i=isBoundary1min; i<n1d-isBoundary1max ; i++ ) {
 #ifdef SMILEI_ACCELERATOR_GPU_OACC
@@ -387,8 +387,8 @@ void ElectroMagnBC3D_SM::apply( ElectroMagn *EMfields, double time_dual, Patch *
             #pragma acc parallel deviceptr(E1, B0, B2, B_ext2, B_ext0, db2)
             #pragma acc loop gang
 #elif defined( SMILEI_ACCELERATOR_GPU_OMP )
-            #pragma omp target
-            #pragma omp teams distribute parallel for is_device_ptr(E1, B0, B2, B_ext2, B_ext0, db2) collapse( 2 )
+            #pragma omp target is_device_ptr(E1, B0, B2, B_ext2, B_ext0, db2)
+            #pragma omp teams distribute parallel for collapse( 2 )
 #endif
             for( unsigned int i=isBoundary1min; i<n1d-isBoundary1max ; i++ ) {
 #ifdef SMILEI_ACCELERATOR_GPU_OACC

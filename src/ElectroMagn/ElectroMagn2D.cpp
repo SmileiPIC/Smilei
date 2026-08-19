@@ -1232,8 +1232,6 @@ void ElectroMagn2D::centerMagneticFields()
     double *const __restrict__ By2D_m = By_m->data_device_ != nullptr ? By_m->data_device_ : By_m->data();
     double *const __restrict__ Bz2D_m = Bz_m->data_device_ != nullptr ? Bz_m->data_device_ : Bz_m->data();
 
-
-
 // Magnetic field Bx^(p,d)
 #if defined( SMILEI_ACCELERATOR_GPU_OACC )
     const int sizeofBx = Bx_->size();
@@ -1244,7 +1242,7 @@ void ElectroMagn2D::centerMagneticFields()
     #pragma acc parallel deviceptr(Bx2D, Bx2D_m)
     #pragma acc loop gang worker
 #elif defined( SMILEI_ACCELERATOR_GPU_OMP )
-    #pragma omp target
+    #pragma omp target is_device_ptr(Bx2D, Bx2D_m)
     #pragma omp teams distribute parallel for collapse( 2 )
 #endif
     for( unsigned int x = 0; x < nx_p; ++x ) {
@@ -1258,14 +1256,13 @@ void ElectroMagn2D::centerMagneticFields()
             Bx2D_m[x * ny_d + y] = ( Bx2D[x * ny_d + y] + Bx2D_m[x * ny_d + y] ) * 0.5;
         }
     }
-
     // Magnetic field By^(d,p)
 #if defined( SMILEI_ACCELERATOR_GPU_OACC )
     //#pragma acc parallel present(By2D[0:sizeofBy],By2D_m[0:sizeofBy])
     #pragma acc parallel deviceptr(By2D, By2D_m)
     #pragma acc loop gang worker
 #elif defined( SMILEI_ACCELERATOR_GPU_OMP )
-    #pragma omp target
+    #pragma omp target is_device_ptr(By2D, By2D_m)
     #pragma omp teams distribute parallel for collapse( 2 )
 #endif
     for( unsigned int x = 0; x < ( nx_p + 1 ); ++x ) {
@@ -1285,7 +1282,7 @@ void ElectroMagn2D::centerMagneticFields()
     #pragma acc parallel deviceptr(Bz2D, Bz2D_m)
     #pragma acc loop gang worker
 #elif defined( SMILEI_ACCELERATOR_GPU_OMP )
-    #pragma omp target
+    #pragma omp target is_device_ptr(Bz2D, Bz2D_m)
     #pragma omp teams distribute parallel for collapse( 2 )
 #endif
     for( unsigned int x = 0; x < ( nx_p + 1 ); ++x ) {
@@ -1310,9 +1307,9 @@ void ElectroMagn2D::centerMagneticFields()
     const int sizeofByBTIS3 = By_mBTIS3->size();
     //#pragma acc parallel present(By2D_oldBTIS3[0:sizeofByBTIS3],By2D[0:sizeofBy])
     #pragma acc parallel deviceptr(By2D, By2D_oldBTIS3)
-    #pragma acc loop gang
+    #pragma acc loop gang is_device_ptr(By2D, By2D_oldBTIS3)
 #elif defined( SMILEI_ACCELERATOR_GPU_OMP )
-    #pragma omp target
+    #pragma omp target  is_device_ptr(By2D, By2D_oldBTIS3)
     #pragma omp teams distribute parallel for collapse( 2 )
 #endif
         for( unsigned int x = 0; x < ( nx_p - 1 ); ++x ) {
@@ -1332,7 +1329,7 @@ void ElectroMagn2D::centerMagneticFields()
     #pragma acc parallel deviceptr(Bz2D, Bz2D_oldBTIS3)
     #pragma acc loop gang
 #elif defined( SMILEI_ACCELERATOR_GPU_OMP )
-    #pragma omp target
+    #pragma omp target is_device_ptr(Bz2D, Bz2D_oldBTIS3)
     #pragma omp teams distribute parallel for collapse( 2 )
 #endif
         for( unsigned int x = 0; x < ( nx_p - 1 ); ++x ) {
@@ -1347,6 +1344,7 @@ void ElectroMagn2D::centerMagneticFields()
             }
         }
     }
+
 }//END centerMagneticFields
 
 // Create a new field

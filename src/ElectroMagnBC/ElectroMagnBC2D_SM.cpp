@@ -201,8 +201,8 @@ void ElectroMagnBC2D_SM::apply( ElectroMagn *EMfields, double time_dual, Patch *
             #pragma acc parallel deviceptr(E2, B0, B1, B_ext1, B_ext0, db1)
             #pragma acc loop gang worker vector
 #elif defined( SMILEI_ACCELERATOR_GPU_OMP )
-            #pragma omp target
-            #pragma omp teams distribute parallel for is_device_ptr(E2, B0, B1, B_ext1, B_ext0, db1)
+            #pragma omp target is_device_ptr(E2, B0, B1, B_ext1, B_ext0, db1)
+            #pragma omp teams distribute parallel for
 #endif
             for( unsigned int j=isBoundary1min; j<n1p-isBoundary1max ; j++ ) {
                 B1[ iB1*nyp + j ]
@@ -219,8 +219,8 @@ void ElectroMagnBC2D_SM::apply( ElectroMagn *EMfields, double time_dual, Patch *
             #pragma acc parallel deviceptr(E2, B0, B1, B_ext1, B_ext0, db1)
             #pragma acc loop gang worker vector
 #elif defined( SMILEI_ACCELERATOR_GPU_OMP )
-            #pragma omp target
-            #pragma omp teams distribute parallel for is_device_ptr(E2, B0, B1, B_ext1, B_ext0, db1)
+            #pragma omp target is_device_ptr(E2, B0, B1, B_ext1, B_ext0, db1)
+            #pragma omp teams distribute parallel for
 #endif
             for( unsigned int j=isBoundary1min; j<n1p-isBoundary1max ; j++ ) {
                 B0[ iB0 + nyd * j ]
@@ -257,8 +257,8 @@ void ElectroMagnBC2D_SM::apply( ElectroMagn *EMfields, double time_dual, Patch *
             #pragma acc parallel deviceptr(E1, B2, B_ext2, db2)
             #pragma acc loop gang worker vector
 #elif defined( SMILEI_ACCELERATOR_GPU_OMP )
-            #pragma omp target
-            #pragma omp teams distribute parallel for is_device_ptr(E1, B2, B_ext2, db2)
+            #pragma omp target is_device_ptr(E1, B2, B_ext2, db2)
+            #pragma omp teams distribute parallel for
 #endif
             for( unsigned int j=isBoundary1min; j<n1d-isBoundary1max ; j++ ) {
                 B2[ iB2*nyd + j ] = -Alpha_ * E1[iB0*nyd + j] + Beta_ * (B2[ p2*nyd + j] - B_ext2[j]) 
@@ -271,8 +271,8 @@ void ElectroMagnBC2D_SM::apply( ElectroMagn *EMfields, double time_dual, Patch *
             #pragma acc parallel deviceptr(E0, B2, B_ext2, db2)
             #pragma acc loop gang worker vector
 #elif defined( SMILEI_ACCELERATOR_GPU_OMP )
-            #pragma omp target
-            #pragma omp teams distribute parallel for is_device_ptr(E0, B2, B_ext2, db2)
+            #pragma omp target is_device_ptr(E0, B2, B_ext2, db2)
+            #pragma omp teams distribute parallel for
 #endif
             for( unsigned int j=isBoundary1min; j<n1d-isBoundary1max ; j++ ) {
                 B2[ j*nyd + iB2 ] = Alpha_ * E0[j*nyp + iB1] + Beta_ * (B2[j*nyd + p2] - B_ext2[j])
