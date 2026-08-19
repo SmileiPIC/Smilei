@@ -1307,7 +1307,7 @@ void ElectroMagn2D::centerMagneticFields()
     const int sizeofByBTIS3 = By_mBTIS3->size();
     //#pragma acc parallel present(By2D_oldBTIS3[0:sizeofByBTIS3],By2D[0:sizeofBy])
     #pragma acc parallel deviceptr(By2D, By2D_oldBTIS3)
-    #pragma acc loop gang is_device_ptr(By2D, By2D_oldBTIS3)
+    #pragma acc loop gang
 #elif defined( SMILEI_ACCELERATOR_GPU_OMP )
     #pragma omp target  is_device_ptr(By2D, By2D_oldBTIS3)
     #pragma omp teams distribute parallel for collapse( 2 )

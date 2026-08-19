@@ -157,6 +157,12 @@ void SmileiMPI::init( Params &params, DomainDecomposition *domain_decomposition 
     dynamics_invgf.resize( omp_get_max_threads() );
     dynamics_iold.resize( omp_get_max_threads() );
     dynamics_deltaold.resize( omp_get_max_threads() );
+    dynamics_Epart_device.resize( 1); // 1 dynamics_Epart_device per GPU
+    dynamics_Bpart_device.resize( 1 );
+    dynamics_invgf_device.resize( 1 );
+    dynamics_iold_device.resize( 1 );
+    dynamics_deltaold_device.resize( 1 );
+
     if (use_BTIS3){
         dynamics_Bpart_yBTIS3.resize( omp_get_max_threads() );
         dynamics_Bpart_zBTIS3.resize( omp_get_max_threads() );
