@@ -1299,10 +1299,12 @@ int nvidiaParticles::prepareBinIndex()
 
     // By definition it should be zero, so this is a redundant assignment
     first_index.back() = 0;
-
+    //printf("last_index_device_ = %p \n ",last_index_device_ );
     // Dont try to allocate 2 times, even if it's harmless, that would be a bug!
-    SMILEI_ASSERT( last_index_device_ != nullptr );// !smilei::tools::gpu::HostDeviceMemoryManagement::IsHostPointerMappedOnDevice( last_index.data() ) );
+    //SMILEI_ASSERT( last_index_device_ != nullptr );// !smilei::tools::gpu::HostDeviceMemoryManagement::IsHostPointerMappedOnDevice( last_index.data() ) );
 
+    //last index size should be the number of cluster in the patch ie for a domain of 32x32x32 there are 512 clusters of size 4x4x4
+    if (last_index_device_ != nullptr ) { printf ("Error: trying to allocate a second time last_index on the device ( last_index_device_ != nullptr ) \n");}
     // We'll need last_index to be on the GPU.
     smilei::tools::gpu::HostDeviceMemoryManagement::DeviceAllocate( last_index, last_index_device_ );
 
