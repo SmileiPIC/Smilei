@@ -395,7 +395,7 @@ void Field2D::extract_fields_exch( int iDim, int iNeighbor, int ghost_size )
     const unsigned field_first = ix * dimY + iy;
     const unsigned field_last  = ( ix + NX - 1 ) * dimY + iy + NY;
 
-    #pragma omp target if (is_on_device)//if( should_manipulate_gpu_memory )
+    #pragma omp target if (is_on_device) is_device_ptr(field,sub) //if( should_manipulate_gpu_memory )
     #pragma omp teams distribute parallel for collapse( 2 )
 #elif defined( SMILEI_ACCELERATOR_GPU_OACC )
     //const int subSize = sendFields_[iDim*2+iNeighbor]->size();
@@ -445,7 +445,7 @@ void Field2D::inject_fields_exch ( int iDim, int iNeighbor, int ghost_size )
     const unsigned field_first = ix * dimY + iy;
     const unsigned field_last  = ( ix + NX - 1 ) * dimY + iy + NY;
 
-    #pragma omp target  if( is_on_device ) //map( tofrom field [field_first:field_last - field_first] )
+    #pragma omp target  if( is_on_device ) is_device_ptr(field,sub)  //map( tofrom field [field_first:field_last - field_first] )
     #pragma omp teams distribute parallel for collapse( 2 )
 #elif defined( SMILEI_ACCELERATOR_GPU_OACC )
     int subSize = recvFields_[iDim*2+(iNeighbor+1)%2]->size();
@@ -495,7 +495,7 @@ void Field2D::extract_fields_sum ( int iDim, int iNeighbor, int ghost_size )
     const unsigned field_first = ix * dimY + iy;
     const unsigned field_last  = ( ix + NX - 1 ) * dimY + iy + NY;
 
-    #pragma omp target if( is_on_device ) map( to : field [field_first:field_last - field_first] )
+    #pragma omp target if( is_on_device ) is_device_ptr(field,sub)  // map( to : field [field_first:field_last - field_first] )
     #pragma omp teams distribute parallel for collapse( 2 )
 #elif defined( SMILEI_ACCELERATOR_GPU_OACC )
     //const int subSize = sendFields_[iDim*2+iNeighbor]->size();
@@ -544,7 +544,7 @@ void Field2D::inject_fields_sum  ( int iDim, int iNeighbor, int ghost_size )
     const unsigned field_first = ix * dimY + iy;
     const unsigned field_last  = ( ix + NX - 1 ) * dimY + iy + NY;
 
-    #pragma omp target if( is_on_device ) map( tofrom : field [field_first:field_last - field_first] )
+    #pragma omp target if( is_on_device ) is_device_ptr(field,sub)  ///map( tofrom : field [field_first:field_last - field_first] )
     #pragma omp teams distribute parallel for collapse( 2 )
 #elif defined( SMILEI_ACCELERATOR_GPU_OACC )
     //int subSize = recvFields_[iDim*2+(iNeighbor+1)%2]->size();
