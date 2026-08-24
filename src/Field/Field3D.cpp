@@ -109,7 +109,7 @@ Field3D::~Field3D()
         if ( data_device_ != nullptr){
             deleteOnDevice();
         }
-#endif*
+#endif
         delete [] data_;
         for( unsigned int i=0; i<dims_[0]; i++ ) {
             delete [] this->data_3D[i];
@@ -154,9 +154,11 @@ void Field3D::deallocateDataAndSetTo( Field* f )
 {
     delete [] data_;
     data_ = NULL;
+#if defined ( SMILEI_ACCELERATOR_GPU )
     if ( data_device_ != nullptr){
         deleteOnDevice();
     }
+#endif
     for( unsigned int i=0; i<dims_[0]; i++ ) {
         delete [] data_3D[i];
     }

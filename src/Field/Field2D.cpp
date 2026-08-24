@@ -98,7 +98,7 @@ Field2D::~Field2D()
         if ( data_device_ != nullptr){
             deleteOnDevice();
         }
-#endif*
+#endif
 /*#if defined(SMILEI_ACCELERATOR_GPU_OACC)
         //#pragma acc exit data delete (data_[0:number_of_points_]) if (acc_deviceptr(data_) != NULL)
         acc_free(data_device_);
@@ -146,9 +146,11 @@ void Field2D::deallocateDataAndSetTo( Field* f )
 {
     delete [] data_;
     data_ = NULL;
+#if defined ( SMILEI_ACCELERATOR_GPU )
     if ( data_device_ != nullptr){
         deleteOnDevice();
     }
+#endif
     data_device_   = NULL;
     delete [] data_2D;
     data_2D = NULL;
