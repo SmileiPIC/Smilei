@@ -164,6 +164,10 @@ void Interpolator2D2Order::fieldsWrapper(   ElectroMagn *EMfields,
                                             unsigned int,
                                             int )
 {
+
+    const int first_index = *istart;
+    const int last_index  = *iend;
+    if (last_index>0){
     double *const __restrict__ ELoc  = smpi->dynamics_Epart_device[ithread] != nullptr ? smpi->dynamics_Epart_device[ithread] : smpi->dynamics_Epart[ithread].data();
     double *const __restrict__ BLoc  = smpi->dynamics_Bpart_device[ithread] != nullptr ? smpi->dynamics_Bpart_device[ithread] : smpi->dynamics_Bpart[ithread].data() ;
 
@@ -178,7 +182,7 @@ void Interpolator2D2Order::fieldsWrapper(   ElectroMagn *EMfields,
     const double *const __restrict__ Ez2D = static_cast<Field2D *>( EMfields->Ez_ )->data();
     const double *const __restrict__ Bx2D = static_cast<Field2D *>( EMfields->Bx_m )->data();
     const double *const __restrict__ By2D = static_cast<Field2D *>( EMfields->By_m )->data();
-    const double *const __restrict__ Bz2D = static_cast<Field2D *>( EMfields->Bz_m )->data();*/
+    const double *const __restrict__ Bz2D = static_cast<Field2D *>( EMfields->Bz_m )->data();//*/
 
     const bool is_on_device = static_cast<Field2D *>( EMfields->Ex_ )->data_device_ != nullptr;
     const double *const __restrict__ Ex2D = is_on_device ? static_cast<Field2D *>( EMfields->Ex_ )->data_device_ : static_cast<Field2D *>( EMfields->Ex_ )->data();
@@ -186,13 +190,12 @@ void Interpolator2D2Order::fieldsWrapper(   ElectroMagn *EMfields,
     const double *const __restrict__ Ez2D = is_on_device ? static_cast<Field2D *>( EMfields->Ez_ )->data_device_ : static_cast<Field2D *>( EMfields->Ez_ )->data();
     const double *const __restrict__ Bx2D = is_on_device ? static_cast<Field2D *>( EMfields->Bx_m )->data_device_ : static_cast<Field2D *>( EMfields->Bx_m )->data();
     const double *const __restrict__ By2D = is_on_device ? static_cast<Field2D *>( EMfields->By_m )->data_device_ : static_cast<Field2D *>( EMfields->By_m )->data();
-    const double *const __restrict__ Bz2D = is_on_device ? static_cast<Field2D *>( EMfields->Bz_m )->data_device_ : static_cast<Field2D *>( EMfields->Bz_m )->data();
+    const double *const __restrict__ Bz2D = is_on_device ? static_cast<Field2D *>( EMfields->Bz_m )->data_device_ : static_cast<Field2D *>( EMfields->Bz_m )->data();//*/
 
     /*printf ( " SMPI pointers in interpolator 2D %p %p %p %p %p %p %p %p  \n", smpi->dynamics_Epart_device[ithread],smpi->dynamics_Epart[ithread].data(), 
                 smpi->dynamics_Bpart_device[ithread], smpi->dynamics_Bpart[ithread].data(), smpi->dynamics_iold_device[ithread] , smpi->dynamics_iold[ithread].data() , 
-                smpi->dynamics_deltaold_device[ithread] , smpi->dynamics_deltaold[ithread].data() );
-    printf ( "pointers in interpolator 2D %p %p %p %p %p %p %p %p %p %p %p %p  \n", Ex2D,Ey2D, Ey2D,Bx2D, By2D, Bz2D,position_x, position_y, iold, delta, ELoc, BLoc);
-    */
+                smpi->dynamics_deltaold_device[ithread] , smpi->dynamics_deltaold[ithread].data() ); */
+    //*/
 #if defined(SMILEI_ACCELERATOR_GPU_OACC)    
     /*const int sizeofEx = EMfields->Ex_->size();
     const int sizeofEy = EMfields->Ey_->size();
@@ -210,6 +213,7 @@ void Interpolator2D2Order::fieldsWrapper(   ElectroMagn *EMfields,
 
     const int first_index = *istart;
     const int last_index  = *iend;
+    //printf ( "pointers in interpolator 2D %p %p %p %p %p %p %p %p %p %p %p %p for particles first_index %d last_index %d \n", Ex2D,Ey2D, Ey2D,Bx2D, By2D, Bz2D,position_x, position_y, iold, delta, ELoc, BLoc,first_index, last_index);
 
     const double d_inv_x = d_inv_[0];
     const double d_inv_y = d_inv_[1];
@@ -277,6 +281,7 @@ void Interpolator2D2Order::fieldsWrapper(   ElectroMagn *EMfields,
     //#if defined(SMILEI_ACCELERATOR_GPU_OACC)
     //    #pragma acc exit data delete(this)
     //#endif
+    //printf("finished interpolation\n");
     } else{ // with B-TIS3 interpolation
         double *const __restrict__ BypartBTIS3  = smpi->dynamics_Bpart_yBTIS3[ithread].data();
         double *const __restrict__ BzpartBTIS3  = smpi->dynamics_Bpart_zBTIS3[ithread].data();
@@ -350,9 +355,10 @@ void Interpolator2D2Order::fieldsWrapper(   ElectroMagn *EMfields,
 
         } // end ipart loop
     #if defined(SMILEI_ACCELERATOR_GPU_OACC)
-        #pragma acc exit data delete(this)
+        //#pragma acc exit data delete(this)
     #endif
     } // end with B-TIS interpolation
+  }
 }
 
 // -----------------------------------------------------------------------------

@@ -195,21 +195,6 @@ public:
     //! z-component of the total charge current
     Field *Jz_;
 
-    /*double *Ex_device_;
-    double *Ey_device_;
-    double *Ez_device_;
-
-    double *Bx_device_;
-    double *By_device_;
-    double *Bz_device_;
-    double *Bx_m_device_;
-    double *By_m_device_;
-    double *Bz_m_device_;
-
-    double *Jx_device_;
-    double *Jy_device_;
-    double *Jz_device_;*/
-
     //! Total charge density
     Field *rho_;
     Field *rhoold_;
