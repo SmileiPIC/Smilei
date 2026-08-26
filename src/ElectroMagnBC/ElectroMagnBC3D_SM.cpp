@@ -146,27 +146,12 @@ void ElectroMagnBC3D_SM::disableExternalFields()
 // ---------------------------------------------------------------------------------------------------------------------
 void ElectroMagnBC3D_SM::apply( ElectroMagn *EMfields, double time_dual, Patch *patch )
 {
-#ifdef SMILEI_ACCELERATOR_GPU
-        bool device_computing = true;
-#else
-        bool device_computing = false;
-#endif
+    bool device_computing = EMfields->Ex_->data_device_ != nullptr;
     if( patch->isBoundary( i_boundary_ ) ) {
 
         // Static cast of the fields
         const Field  *E[3]{ EMfields->Ex_, EMfields->Ey_, EMfields->Ez_ };
         const Field  *B[3]{ EMfields->Bx_, EMfields->By_, EMfields->Bz_ };
-
-        // double *E0 = E[axis0_]->data_;
-        /*const double *const __restrict__ E1 = E[axis1_]->data_;
-        const double *const __restrict__ E2 = E[axis2_]->data_;
-        const double *const __restrict__ B0 = B[axis0_]->data_;
-        double *const __restrict__ B1       = B[axis1_]->data_;
-        double *const __restrict__ B2       = B[axis2_]->data_;
-
-        const double *const __restrict__ B_ext0 = B_val[axis0_]->data_;
-        const double *const __restrict__ B_ext1 = B_val[axis1_]->data_;
-        const double *const __restrict__ B_ext2 = B_val[axis2_]->data_;*/
 
         double *const __restrict__ E0 = EMfields->Ex_->data_device_ != nullptr  ? EMfields->Ex_->data_device_ : E[0]->data_;
         double *const __restrict__ E1 = EMfields->Ey_->data_device_ != nullptr  ? EMfields->Ey_->data_device_ : E[1]->data_;
@@ -237,7 +222,6 @@ void ElectroMagnBC3D_SM::apply( ElectroMagn *EMfields, double time_dual, Patch *
             }
         }
 
-        //smilei::tools::gpu::HostDeviceMemoryManagement::DeviceAllocateAndCopyHostToDevice( db1, b1_size );
         smilei::tools::gpu::HostDeviceMemoryManagement::DeviceAllocateAndCopyHostToDevice( db1_host, b1_size, db1_device );
         db1 = device_computing ? db1_device : db1_host;
 
@@ -313,7 +297,6 @@ void ElectroMagnBC3D_SM::apply( ElectroMagn *EMfields, double time_dual, Patch *
             }
         }
         
-        //smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( db1, b1_size );
         smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( db1_device ) ;//, b1_size);
 
         // Component along axis 2
@@ -324,13 +307,12 @@ void ElectroMagnBC3D_SM::apply( ElectroMagn *EMfields, double time_dual, Patch *
                 for( unsigned int k=isBoundary2min; k<n2p-isBoundary2max; k++ ) {
                     pos[1] = patch->getDomainLocalMin( axis2_ ) + ( ( int )k - ( int )EMfields->oversize[axis2_] )*d[axis2_];
                     for( unsigned int ilaser=0; ilaser< vecLaser.size(); ilaser++ ) {
-                        db2[ j*n2p+k ] += vecLaser[ilaser]->getAmplitude1( pos, time_dual, j, k );
+                        db2_host[ j*n2p+k ] += vecLaser[ilaser]->getAmplitude1( pos, time_dual, j, k );
                     }
                 }
             }
         }
 
-        //smilei::tools::gpu::HostDeviceMemoryManagement::DeviceAllocateAndCopyHostToDevice( db2, b2_size );
         smilei::tools::gpu::HostDeviceMemoryManagement::DeviceAllocateAndCopyHostToDevice( db2_host, b2_size, db2_device );
         db2 = device_computing ? db2_device : db2_host;
 
@@ -406,7 +388,6 @@ void ElectroMagnBC3D_SM::apply( ElectroMagn *EMfields, double time_dual, Patch *
             }
         }
 
-        //smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( db2, b2_size );
         smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( db2_device );//, b2_size );
     }
 }
