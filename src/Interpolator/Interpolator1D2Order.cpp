@@ -202,9 +202,9 @@ void Interpolator1D2Order::fieldsWrapper( ElectroMagn *EMfields,
     const int nparts = particles.numberOfParticles();
     const int first_index = *istart;
     const int last_index  = *iend;
-    double accdx_inv[2];
-    accdx_inv[0]= dx_inv_;
-
+    const double accdx_inv = dx_inv_;//[2];
+    //accdx_inv[0]= dx_inv_;
+    
     if (!smpi->use_BTIS3){
 #if defined( SMILEI_ACCELERATOR_GPU_OMP )
     #pragma omp target map( to : i_domain_begin_) is_device_ptr (position_x)
@@ -225,12 +225,12 @@ void Interpolator1D2Order::fieldsWrapper( ElectroMagn *EMfields,
                                  Bz1D [0:sizeofBz])\
     deviceptr(position_x)              \
     copyin(accdx_inv[0:2]) 
-    #pragma acc parallel deviceptr(position_x, ELoc, BLoc, iold, delta, Ex1D, Ey1D, Ez1D, Bx2D, By1D, Bz1D) copyin(accdx_inv_inv_[0:2])
+    #pragma acc parallel deviceptr(position_x, ELoc, BLoc, iold, delta, Ex1D, Ey1D, Ez1D, Bx1D, By1D, Bz1D) //copyin(accdx_inv_inv_[0:2])
     #pragma acc loop gang worker vector
 #endif
     for( int ipart = first_index; ipart < last_index; ipart++ ) {
             // Normalized particle position
-            const double xpn = position_x[ipart] *  accdx_inv[0];
+            const double xpn = position_x[ipart] *  accdx_inv;//[0];
             // Calculate coeffs
             int idx_p[1], idx_d[1];
             double delta_p[1];

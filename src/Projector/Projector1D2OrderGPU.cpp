@@ -206,10 +206,9 @@ void Projector1D2OrderGPU::currentsAndDensityWrapper( ElectroMagn *EMfields,
                                                       int  icell, 
                                                       int  ipart_ref ) // icell and ipart_ref unused
 {
-    std::vector<int>    &iold  = smpi->dynamics_iold[ithread];
-    std::vector<double> &delta = smpi->dynamics_deltaold[ithread];
-    std::vector<double> &invgf = smpi->dynamics_invgf[ithread];
-
+    int *iold  = smpi->dynamics_iold_device[ithread];
+    double *delta = smpi->dynamics_deltaold_device[ithread];
+    double *invgf = smpi->dynamics_invgf_device[ithread];
     if( diag_flag ) {
 
         double *const __restrict__ b_Jx = EMfields->Jx_s[ispec] ? EMfields->Jx_s[ispec]->data_device() : EMfields->Jx_->data_device();
@@ -237,9 +236,9 @@ void Projector1D2OrderGPU::currentsAndDensityWrapper( ElectroMagn *EMfields,
                             particles.getPtrWeight(),
                             particles.last_index_device_, //last_index.data(),
                             x_dimension_bin_count_,
-                            invgf.data(),
-                            iold.data(),
-                            delta.data(),
+                            invgf,
+                            iold,
+                            delta,
                             inv_cell_volume,
                             dx_inv_,
                             dx_ov_dt_,
@@ -267,9 +266,9 @@ void Projector1D2OrderGPU::currentsAndDensityWrapper( ElectroMagn *EMfields,
                     particles.getPtrWeight(),
                     particles.last_index_device_, //last_index.data(),
                     x_dimension_bin_count_,
-                    invgf.data(),
-                    iold.data(),
-                    delta.data(),
+                    invgf,
+                    iold,
+                    delta,
                     inv_cell_volume,
                     dx_inv_,
                     dx_ov_dt_,

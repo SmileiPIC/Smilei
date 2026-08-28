@@ -147,13 +147,14 @@ void ElectroMagnBC3D_SM::disableExternalFields()
 void ElectroMagnBC3D_SM::apply( ElectroMagn *EMfields, double time_dual, Patch *patch )
 {
     bool device_computing = EMfields->Ex_->data_device_ != nullptr;
+    printf("device_computing = %d \n", device_computing );
     if( patch->isBoundary( i_boundary_ ) ) {
 
         // Static cast of the fields
         const Field  *E[3]{ EMfields->Ex_, EMfields->Ey_, EMfields->Ez_ };
         const Field  *B[3]{ EMfields->Bx_, EMfields->By_, EMfields->Bz_ };
 
-        double *const __restrict__ E0 = EMfields->Ex_->data_device_ != nullptr  ? EMfields->Ex_->data_device_ : E[0]->data_;
+        //double *const __restrict__ E0 = EMfields->Ex_->data_device_ != nullptr  ? EMfields->Ex_->data_device_ : E[0]->data_;
         double *const __restrict__ E1 = EMfields->Ey_->data_device_ != nullptr  ? EMfields->Ey_->data_device_ : E[1]->data_;
         double *const __restrict__ E2 = EMfields->Ez_->data_device_ != nullptr  ? EMfields->Ez_->data_device_ : E[2]->data_;
         double *const __restrict__ B0 = EMfields->Bx_->data_device_ != nullptr  ? EMfields->Bx_->data_device_ : B[0]->data_;
@@ -187,8 +188,8 @@ void ElectroMagnBC3D_SM::apply( ElectroMagn *EMfields, double time_dual, Patch *
 
         double *const __restrict__ db1_host = b1.data();
         double *const __restrict__ db2_host = b2.data();
-        double *db1_device, *db1;
-        double *db2_device, *db2;
+        double *db1_device=nullptr, *db1;
+        double *db2_device=nullptr, *db2;
 
         const int isBoundary1min = patch->isBoundary( axis1_, 0 );
         const int isBoundary1max = patch->isBoundary( axis1_, 1 );
