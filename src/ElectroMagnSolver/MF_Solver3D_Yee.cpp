@@ -18,9 +18,6 @@ MF_Solver3D_Yee::~MF_Solver3D_Yee()
 void MF_Solver3D_Yee::operator()( ElectroMagn *fields )
 {
     // Static-cast of the fields
-    /*double *const __restrict__ Bx3D = fields->Bx_->data();
-    double *const __restrict__ By3D = fields->By_->data();
-    double *const __restrict__ Bz3D = fields->Bz_->data();*/
 
     const unsigned int nx_p = fields->dimPrim[0];
     const unsigned int nx_d = fields->dimDual[0];
@@ -28,10 +25,6 @@ void MF_Solver3D_Yee::operator()( ElectroMagn *fields )
     const unsigned int ny_d = fields->dimDual[1];
     const unsigned int nz_p = fields->dimPrim[2];
     const unsigned int nz_d = fields->dimDual[2];
-    //double *__restrict__ Ex3D ;
-    /*const double * __restrict__ Ex3D = isEFilterApplied ? fields->filter_->Ex_[0]->data() : fields->Ex_->data();
-    const double * __restrict__ Ey3D = isEFilterApplied ? fields->filter_->Ey_[0]->data() : fields->Ey_->data();
-    const double * __restrict__ Ez3D = isEFilterApplied ? fields->filter_->Ez_[0]->data() : fields->Ez_->data();*/
 
     const bool is_on_device = fields->Bx_->data_device_ != nullptr;
 
@@ -53,20 +46,6 @@ void MF_Solver3D_Yee::operator()( ElectroMagn *fields )
 
 
     // Magnetic field Bx^(p,d,d)
-/*#if defined( SMILEI_ACCELERATOR_GPU_OACC )
-    const int sizeofEx = fields->Ex_->number_of_points_;
-    const int sizeofEy = fields->Ey_->number_of_points_;
-    const int sizeofEz = fields->Ez_->number_of_points_;
-    const int sizeofBx = fields->Bx_->number_of_points_;
-    const int sizeofBy = fields->By_->number_of_points_;
-    const int sizeofBz = fields->Bz_->number_of_points_;
-
-    #pragma acc parallel present( Bx3D[0:sizeofBx], Ey3D[0:sizeofEy], Ez3D[0:sizeofEz] )
-    #pragma acc loop gang
-#elif defined( SMILEI_ACCELERATOR_GPU_OMP )
-    #pragma omp target
-    #pragma omp teams distribute parallel for collapse( 3 )
-#endif*/
 #if defined( SMILEI_ACCELERATOR_GPU_OACC )
     #pragma acc parallel deviceptr(Bx3D, Ey3D, Ez3D) if( is_on_device )
     #pragma acc loop gang
@@ -90,13 +69,6 @@ void MF_Solver3D_Yee::operator()( ElectroMagn *fields )
     }
 
     // Magnetic field By^(d,p,d)
-/*#if defined( SMILEI_ACCELERATOR_GPU_OACC )
-    #pragma acc parallel present( By3D[0:sizeofBy], Ex3D[0:sizeofEx], Ez3D[0:sizeofEz] )
-    #pragma acc loop gang
-#elif defined( SMILEI_ACCELERATOR_GPU_OMP )
-    #pragma omp target
-    #pragma omp teams distribute parallel for collapse( 3 )
-#endif*/
 #if defined( SMILEI_ACCELERATOR_GPU_OACC )
     #pragma acc parallel deviceptr(By3D, Ex3D, Ez3D) if( is_on_device )
     #pragma acc loop gang
@@ -120,13 +92,6 @@ void MF_Solver3D_Yee::operator()( ElectroMagn *fields )
     }
 
     // Magnetic field Bz^(d,d,p)
-/*#if defined( SMILEI_ACCELERATOR_GPU_OACC )
-    #pragma acc parallel present( Bz3D[0:sizeofBz], Ex3D[0:sizeofEx], Ey3D[0:sizeofEy] )
-    #pragma acc loop gang
-#elif defined( SMILEI_ACCELERATOR_GPU_OMP )
-    #pragma omp target
-    #pragma omp teams distribute parallel for collapse( 3 )
-#endif*/
 #if defined( SMILEI_ACCELERATOR_GPU_OACC )
     #pragma acc parallel deviceptr(Bz3D, Ex3D, Ey3D) if( is_on_device )
     #pragma acc loop gang

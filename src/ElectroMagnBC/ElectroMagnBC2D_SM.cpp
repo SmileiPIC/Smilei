@@ -148,19 +148,6 @@ void ElectroMagnBC2D_SM::apply( ElectroMagn *EMfields, double time_dual, Patch *
         const double *const __restrict__ B_ext1 = device_computing ? B_val_device[1] : B_val[1].data();
         const double *const __restrict__ B_ext2 = device_computing ? B_val_device[2] : B_val[2].data();
 
-/*#ifdef SMILEI_ACCELERATOR_GPU_OACC
-        const int sizeofE0 = E[0]->number_of_points_;
-        const int sizeofE1 = E[1]->number_of_points_;
-        const int sizeofE2 = E[2]->number_of_points_;
-        const int sizeofB0 = B[0]->number_of_points_;
-        const int sizeofB1 = B[1]->number_of_points_;
-        const int sizeofB2 = B[2]->number_of_points_;
-
-        const int B_ext_size0 = B_val[0].size();
-        const int B_ext_size1 = B_val[1].size();
-        const int B_ext_size2 = B_val[2].size();
-#endif*/
-
         const int isBoundary1min = patch->isBoundary( axis1_, 0 );
         const int isBoundary1max = patch->isBoundary( axis1_, 1 );
 
@@ -197,7 +184,6 @@ void ElectroMagnBC2D_SM::apply( ElectroMagn *EMfields, double time_dual, Patch *
 
         if( axis0_ == 0 ) { // for By^(d,p)
 #ifdef SMILEI_ACCELERATOR_GPU_OACC
-            //#pragma acc parallel present(E2[0:sizeofE2],B0[0:sizeofB0],B1[0:sizeofB1],B_ext1[0:B_ext_size1],B_ext0[0:B_ext_size0],db1[0:b1_size])
             #pragma acc parallel deviceptr(E2, B0, B1, B_ext1, B_ext0, db1)
             #pragma acc loop gang worker vector
 #elif defined( SMILEI_ACCELERATOR_GPU_OMP )
@@ -215,7 +201,6 @@ void ElectroMagnBC2D_SM::apply( ElectroMagn *EMfields, double time_dual, Patch *
             }
         } else { // for Bx^(p,d)
 #ifdef SMILEI_ACCELERATOR_GPU_OACC
-            //#pragma acc parallel present(E2[0:sizeofE2],B0[0:sizeofB0],B1[0:sizeofB1],B_ext1[0:B_ext_size1],B_ext0[0:B_ext_size0],db1[0:b1_size])
             #pragma acc parallel deviceptr(E2, B0, B1, B_ext1, B_ext0, db1)
             #pragma acc loop gang worker vector
 #elif defined( SMILEI_ACCELERATOR_GPU_OMP )
@@ -253,7 +238,6 @@ void ElectroMagnBC2D_SM::apply( ElectroMagn *EMfields, double time_dual, Patch *
         // for Bz^(d,d)
         if( axis0_ == 0 ) {
 #ifdef SMILEI_ACCELERATOR_GPU_OACC
-            //#pragma acc parallel present(E1[0:sizeofE1],B2[0:sizeofB2],B_ext2[0:B_ext_size2],db2[0:b2_size])
             #pragma acc parallel deviceptr(E1, B2, B_ext2, db2)
             #pragma acc loop gang worker vector
 #elif defined( SMILEI_ACCELERATOR_GPU_OMP )
@@ -267,7 +251,6 @@ void ElectroMagnBC2D_SM::apply( ElectroMagn *EMfields, double time_dual, Patch *
             }
         } else {
 #ifdef SMILEI_ACCELERATOR_GPU_OACC
-            //#pragma acc parallel present(E0[0:sizeofE0],B2[0:sizeofB2],B_ext2[0:B_ext_size2],db2[0:b2_size])
             #pragma acc parallel deviceptr(E0, B2, B_ext2, db2)
             #pragma acc loop gang worker vector
 #elif defined( SMILEI_ACCELERATOR_GPU_OMP )

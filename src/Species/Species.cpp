@@ -362,46 +362,29 @@ void Species::prepareSpeciesCurrentAndChargeOnDevice(
 
     if (EMfields->Jx_s[ispec]) {
         Jx_size  = EMfields->Jx_s[ispec]->size();
-        //Jx_s     = EMfields->Jx_s[ispec]->data();
-        //smilei::tools::gpu::HostDeviceMemoryManagement::DeviceAllocate( Jx_s, Jx_size, EMfields->Jx_s_device[ispec]);
         smilei::tools::gpu::HostDeviceMemoryManagement::DeviceAllocate(
             EMfields->Jx_s[ispec]->data(), Jx_size, EMfields->Jx_s[ispec]->data_device_ );
         Jx_s = EMfields->Jx_s[ispec]->data_device_;
     }
     if (EMfields->Jy_s[ispec]) {
         Jy_size  = EMfields->Jy_s[ispec]->size();
-        //Jy_s     = EMfields->Jy_s[ispec]->data();
-        //smilei::tools::gpu::HostDeviceMemoryManagement::DeviceAllocate( Jy_s, Jy_size, EMfields->Jy_s_device[ispec]);
         smilei::tools::gpu::HostDeviceMemoryManagement::DeviceAllocate(
             EMfields->Jy_s[ispec]->data(), Jy_size, EMfields->Jy_s[ispec]->data_device_ );
         Jy_s = EMfields->Jy_s[ispec]->data_device_;
     }
     if (EMfields->Jz_s[ispec]) {
         Jz_size = EMfields->Jz_s[ispec]->size();
-        //Jz_s    = EMfields->Jz_s[ispec]->data();
-        //smilei::tools::gpu::HostDeviceMemoryManagement::DeviceAllocate( Jz_s, Jz_size, EMfields->Jz_s_device[ispec]);
         smilei::tools::gpu::HostDeviceMemoryManagement::DeviceAllocate(
             EMfields->Jz_s[ispec]->data(), Jz_size, EMfields->Jz_s[ispec]->data_device_ );
         Jz_s = EMfields->Jz_s[ispec]->data_device_;
     }
     if (EMfields->rho_s[ispec]) {
         rho_size = EMfields->rho_s[ispec]->size();
-        //rho_s    = EMfields->rho_s[ispec]->data();
-        //smilei::tools::gpu::HostDeviceMemoryManagement::DeviceAllocate( rho_s, rho_size, EMfields->rho_s_device[ispec]);
         smilei::tools::gpu::HostDeviceMemoryManagement::DeviceAllocate(
             EMfields->rho_s[ispec]->data(), rho_size, EMfields->rho_s[ispec]->data_device_ );
         rho_s = EMfields->rho_s[ispec]->data_device_;
     }
 
-
-//#if defined( SMILEI_ACCELERATOR_GPU_OACC )
-        //#pragma acc parallel deviceptr(Jx_s, Jy_s, Jz_s, rho_s)
-        /*#pragma acc parallel present( Jx_s[0:Jx_size],     \
-                                        Jy_s[0:Jy_size], \
-                                        Jz_s[0:Jz_size],   \
-                                        rho_s[0:rho_size] )  */
-        //{
-//#endif
         if (Jx_s) {
 #if defined( SMILEI_ACCELERATOR_GPU_OMP )
             #pragma omp target is_device_ptr(Jx_s)
@@ -450,9 +433,6 @@ void Species::prepareSpeciesCurrentAndChargeOnDevice(
                 rho_s[i] = 0.;
             }
         }
-//#if defined( SMILEI_ACCELERATOR_GPU_OACC )  
-        //} // end parallel region
-//#endif
 }
 
 //! Deallocate species Current (J) and Charge (Rho) arrays on Device
@@ -462,23 +442,19 @@ Species::deleteSpeciesCurrentAndChargeOnDevice(
     ElectroMagn * EMfields)
 {
     if( EMfields->Jx_s[ispec] && EMfields->Jx_s[ispec]->data_device_ != nullptr ) {
-        //const int size = EMfields->Jx_s[ispec]->size();
-        smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( EMfields->Jx_s[ispec]->data_device_);//, size );
+        smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( EMfields->Jx_s[ispec]->data_device_);
         EMfields->Jx_s[ispec] = nullptr;
     }
     if( EMfields->Jy_s[ispec] && EMfields->Jy_s[ispec]->data_device_ != nullptr ) {
-        //const int size = EMfields->Jy_s[ispec]->size();
-        smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( EMfields->Jy_s[ispec]->data_device_);//, size );
+        smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( EMfields->Jy_s[ispec]->data_device_);
         EMfields->Jy_s[ispec] = nullptr;
     }
     if( EMfields->Jz_s[ispec] && EMfields->Jz_s[ispec]->data_device_ != nullptr ) {
-        //const int size = EMfields->Jz_s[ispec]->size();
-        smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( EMfields->Jz_s[ispec]->data_device_);//, size );
+        smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( EMfields->Jz_s[ispec]->data_device_);
         EMfields->Jz_s[ispec] = nullptr;
     }
     if( EMfields->rho_s[ispec] && EMfields->rho_s[ispec]->data_device_ != nullptr ) {
-        //const int size = EMfields->rho_s[ispec]->size();
-        smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( EMfields->rho_s[ispec]->data_device_);//, size);
+        smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( EMfields->rho_s[ispec]->data_device_);/
         EMfields->rho_s[ispec] = nullptr;
     }
 }

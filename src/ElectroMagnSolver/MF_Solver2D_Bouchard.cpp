@@ -108,15 +108,7 @@ void MF_Solver2D_Bouchard::operator() ( ElectroMagn* fields )
     double *const __restrict__ Bz2D       = is_on_device ? fields->Bz_->data_device_ : fields->Bz_->data();
 
 #if defined( SMILEI_ACCELERATOR_GPU_OACC )
-    /*const int sizeofEx = fields->Ex_->number_of_points_;
-    const int sizeofEy = fields->Ey_->number_of_points_;
-    const int sizeofEz = fields->Ez_->number_of_points_;
-    const int sizeofBx = fields->Bx_->number_of_points_;
-    const int sizeofBy = fields->By_->number_of_points_;
-    const int sizeofBz = fields->Bz_->number_of_points_;*/
-    
-    // Magnetic field Bx^(p,d)
-    //#pragma acc parallel present( Bx2D[0:sizeofBx], Ez2D[0:sizeofEz] )    
+    // Magnetic field Bx^(p,d)   
     #pragma acc parallel deviceptr(Bx2D, Ez2D) if( is_on_device )                                           
     #pragma acc loop gang                
 #elif defined( SMILEI_ACCELERATOR_GPU_OMP )
@@ -142,7 +134,6 @@ void MF_Solver2D_Bouchard::operator() ( ElectroMagn* fields )
     
     // Magnetic field By^(d,p)
 #if defined( SMILEI_ACCELERATOR_GPU_OACC )
-    //#pragma acc parallel present( By2D[0:sizeofBy], Ez2D[0:sizeofEz] )
     #pragma acc parallel deviceptr(By2D, Ez2D) if( is_on_device )
     #pragma acc loop gang
 #elif defined( SMILEI_ACCELERATOR_GPU_OMP )
@@ -168,7 +159,6 @@ void MF_Solver2D_Bouchard::operator() ( ElectroMagn* fields )
        
     // Magnetic field Bz^(d,d)
 #if defined( SMILEI_ACCELERATOR_GPU_OACC )
-    //#pragma acc parallel present( Bz2D[0:sizeofBz], Ex2D[0:sizeofEx], Ey2D[0:sizeofEy] )
     #pragma acc parallel deviceptr(Bz2D, Ex2D, Ey2D) if( is_on_device )
     #pragma acc loop gang
 #elif defined( SMILEI_ACCELERATOR_GPU_OMP )
@@ -208,7 +198,6 @@ void MF_Solver2D_Bouchard::operator() ( ElectroMagn* fields )
     //}
 
 #if defined( SMILEI_ACCELERATOR_GPU_OACC )
-    //#pragma acc parallel present( By2D[0:sizeofBy], Ez2D[0:sizeofEz] )
     #pragma acc parallel deviceptr(By2D, Ez2D) if( is_on_device )
     #pragma acc loop gang
 #elif defined( SMILEI_ACCELERATOR_GPU_OMP )
@@ -234,7 +223,6 @@ void MF_Solver2D_Bouchard::operator() ( ElectroMagn* fields )
     // }
 
 #if defined( SMILEI_ACCELERATOR_GPU_OACC )
-    //#pragma acc parallel present( Bz2D[0:sizeofBz], Ex2D[0:sizeofEx], Ey2D[0:sizeofEy] )
     #pragma acc parallel deviceptr(Bz2D, Ex2D, Ey2D) if( is_on_device )
     #pragma acc loop gang
 #elif defined( SMILEI_ACCELERATOR_GPU_OMP )
@@ -259,8 +247,7 @@ void MF_Solver2D_Bouchard::operator() ( ElectroMagn* fields )
     //    (*Bx2D)(i,ny_d-2) += dt_ov_dy * ( (*Ez2D)(i,ny_d-3) - (*Ez2D)(i,ny_d-2) );
     //}
 
-#if defined( SMILEI_ACCELERATOR_GPU_OACC )
-    //#pragma acc parallel present( Bx2D[0:sizeofBx], Ez2D[0:sizeofEz] )   
+#if defined( SMILEI_ACCELERATOR_GPU_OACC ) 
     #pragma acc parallel deviceptr(Bx2D, Ez2D) if( is_on_device )                                                       
     #pragma acc loop gang vector
 #elif defined( SMILEI_ACCELERATOR_GPU_OMP )
@@ -286,7 +273,6 @@ void MF_Solver2D_Bouchard::operator() ( ElectroMagn* fields )
     //}
 
 #if defined( SMILEI_ACCELERATOR_GPU_OACC )
-    //#pragma acc parallel present( Bz2D[0:sizeofBz], Ex2D[0:sizeofEx], Ey2D[0:sizeofEy] )
     #pragma acc parallel deviceptr(Bz2D, Ex2D, Ey2D) if( is_on_device )
     #pragma acc loop gang
 #elif defined( SMILEI_ACCELERATOR_GPU_OMP )

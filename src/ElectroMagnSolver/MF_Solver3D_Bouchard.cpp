@@ -278,7 +278,7 @@ void MF_Solver3D_Bouchard::operator()( ElectroMagn* fields )
     #pragma acc parallel deviceptr(Bz3D, Ey3D, Ex3D) if( is_on_device )
     #pragma acc loop gang
 #elif defined( SMILEI_ACCELERATOR_GPU_OMP )
-    #pragma omp target if( is_on_device ) is_device_ptr(By3D, Ex3D, Ez3D)
+    #pragma omp target if( is_on_device ) is_device_ptr(Bz3D, Ey3D, Ex3D)
     #pragma omp teams distribute parallel for collapse( 2 )
 #endif
         for( unsigned int j=2 ; j<ny_d-2 ; j++ ) {

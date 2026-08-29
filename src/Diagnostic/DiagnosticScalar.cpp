@@ -772,7 +772,7 @@ void DiagnosticScalar::compute( Patch *patch, int )
 
 	    //std::atomic<double> minval_a = {minval};
 #if defined( SMILEI_ACCELERATOR_GPU_OMP )
-    #pragma omp target if (is_on_device)\
+    #pragma omp target if (is_on_device) is_device_ptr(field_data)\
                 teams distribute parallel for collpase(3) \
 		        map(tofrom: minval, maxval, i_min, i_max, j_min, j_max, k_min, k_max)  \
                 map(to: ny, nz, ixstart, ixend, iystart, iyend, izstart, izend) 

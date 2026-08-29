@@ -206,29 +206,14 @@ void Interpolator2D4Order::fieldsWrapper( ElectroMagn *EMfields,
         is_device_ptr ( position_x, position_y, ELoc, BLoc, iold, delta, Ex2D, Ey2D, Ez2D, Bx2D, By2D, Bz2D)
     #pragma omp teams distribute parallel for
 #elif defined(SMILEI_ACCELERATOR_GPU_OACC)
-    /*#pragma acc enter data create(this)
-    #pragma acc update device(this)
-    size_t interpolation_range_size = ( last_index + 1 * nparts ) - first_index;
-    #pragma acc parallel present(ELoc [first_index:interpolation_range_size],\
-                                 BLoc [first_index:interpolation_range_size],\
-                                 iold [first_index:interpolation_range_size],\
-                                 delta [first_index:interpolation_range_size],\
-                                 Ex2D [0:sizeofEx],\
-                                 Ey2D [0:sizeofEy],\
-                                 Ez2D [0:sizeofEz],\
-                                 Bx2D [0:sizeofBx],\
-                                 By2D [0:sizeofBy],\
-                                 Bz2D [0:sizeofBz])\
-    deviceptr(position_x, position_y)              \
-    copyin(d_inv_[0:2])*/
-    #pragma acc parallel deviceptr(position_x, position_y, ELoc, BLoc, iold, delta, Ex2D, Ey2D, Ez2D, Bx2D, By2D, Bz2D) //copyin(d_inv_[0:2])
+    #pragma acc parallel deviceptr(position_x, position_y, ELoc, BLoc, iold, delta, Ex2D, Ey2D, Ez2D, Bx2D, By2D, Bz2D) 
     #pragma acc loop gang worker vector
 #endif
     for( int ipart = first_index; ipart < last_index; ipart++ ) {
 
         // Normalized particle position
-        const double xpn = position_x[ipart] * d_inv_x;//d_inv_[0];
-        const double ypn = position_y[ipart] * d_inv_y;//d_inv_[1];
+        const double xpn = position_x[ipart] * d_inv_x;
+        const double ypn = position_y[ipart] * d_inv_y;
 
         // Coeffs
         int idx_p[2], idx_d[2];

@@ -9,9 +9,17 @@ list_test=["tst3d_27_thermal-plasma-o2-bouchard","tst2d_26_thermal-plasma-o4-bou
 
 #import os
 #path = os.getcwd()
+def get_git_branch():
+    return subprocess.check_output(
+        ["git", "rev-parse", "--abbrev-ref", "HEAD"],
+        text=True
+    ).strip()
+
+branch = get_git_branch()
 
 for test_name in list_test:
-    test_folder = "/gpfs/workdir/prouveurc/runs/ci_runs/" + test_name
+    test_folder = "/gpfs/workdir/prouveurc/runs/ci_runs/" + branch + "/" + test_name
+    subprocess.run("rm -rf " + test_folder, shell = True, executable="/bin/bash")
     subprocess.run("mkdir " + test_folder, shell = True, executable="/bin/bash")
     subprocess.run("cp ../smilei " + test_folder + "/", shell = True, executable="/bin/bash")
     subprocess.run("cp ../benchmarks/gpu/" + "gpu_" + test_name + ".py " + test_folder + "/input.py", shell = True, executable="/bin/bash")
@@ -49,9 +57,8 @@ for test_name in list_test:
 
 if (test_passed):
     print("CI GPU PASSED")
-
-# clean up
-subprocess.run("rm -rf /gpfs/workdir/prouveurc/runs/ci_runs/*", shell = True, executable="/bin/bash")
+    # clean up 
+    subprocess.run("rm -rf /gpfs/workdir/prouveurc/runs/ci_runs/*", shell = True, executable="/bin/bash")
 
 if (not test_passed):
     sys.exit(1)

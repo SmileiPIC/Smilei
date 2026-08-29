@@ -354,9 +354,7 @@ void Projector2D2OrderGPU::currentsAndDensityWrapper( ElectroMagn *EMfields,
                                                       int  /*icell*/,
                                                       int  /*ipart_ref */)
 {
-    /*std::vector<int>    &iold  = smpi->dynamics_iold_device[ithread];
-    std::vector<double> &delta = smpi->dynamics_deltaold_device[ithread];
-    std::vector<double> &invgf = smpi->dynamics_invgf_device[ithread];*/
+
     int *iold  = smpi->dynamics_iold_device[ithread];
     double *delta = smpi->dynamics_deltaold_device[ithread];
     double *invgf = smpi->dynamics_invgf_device[ithread];
@@ -386,19 +384,6 @@ void Projector2D2OrderGPU::currentsAndDensityWrapper( ElectroMagn *EMfields,
         double *const __restrict__ b_rho = EMfields->rho_s[ispec] ? EMfields->rho_s[ispec]->data_device_ : EMfields->rho_->data_device_;
         unsigned int rho_size            = EMfields->rho_s[ispec] ? EMfields->rho_s[ispec]->size() : EMfields->rho_->size();
 
-        // for( int ipart = istart; ipart < iend; ipart++ ) {
-        //     currentsAndDensity( b_Jx, b_Jy, b_Jz, b_rho,
-        //                         particles, ipart,
-        //                         invgf[ipart], &iold[ipart], &delta[ipart],
-        //                         inv_cell_volume,
-        //                         dx_inv_, dy_inv_,
-        //                         dx_ov_dt_, dy_ov_dt_,
-        //                         i_domain_begin_, j_domain_begin_,
-        //                         nprimy,
-        //                         one_third,
-        //                         not_spectral_ );
-        // }
-
         // Does not compute Rho !
 
         // need to check what is going on here compared to the 3D version
@@ -421,18 +406,6 @@ void Projector2D2OrderGPU::currentsAndDensityWrapper( ElectroMagn *EMfields,
         // If no field diagnostics this timestep, then the projection is done directly on the total arrays
         if( is_spectral ) {
             ERROR( "Not implemented on GPU" );
-            // for( int ipart = istart; ipart < iend; ipart++ ) {
-            //     currentsAndDensity( Jx_, Jy_, Jz_, rho_,
-            //                         particles, ipart,
-            //                         invgf[ipart], &iold[ipart], &delta[ipart],
-            //                         inv_cell_volume,
-            //                         dx_inv_, dy_inv_,
-            //                         dx_ov_dt_, dy_ov_dt_,
-            //                         i_domain_begin_, j_domain_begin_,
-            //                         nprimy,
-            //                         one_third,
-            //                         not_spectral_ );
-            // }
         } else {
 
             Jx_                        = EMfields->Jx_->data_device_;
