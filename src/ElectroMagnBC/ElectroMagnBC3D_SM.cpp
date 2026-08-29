@@ -147,7 +147,6 @@ void ElectroMagnBC3D_SM::disableExternalFields()
 void ElectroMagnBC3D_SM::apply( ElectroMagn *EMfields, double time_dual, Patch *patch )
 {
     bool device_computing = EMfields->Ex_->data_device_ != nullptr;
-    printf("device_computing = %d \n", device_computing );
     if( patch->isBoundary( i_boundary_ ) ) {
 
         // Static cast of the fields
@@ -155,15 +154,15 @@ void ElectroMagnBC3D_SM::apply( ElectroMagn *EMfields, double time_dual, Patch *
         const Field  *B[3]{ EMfields->Bx_, EMfields->By_, EMfields->Bz_ };
 
         //double *const __restrict__ E0 = EMfields->Ex_->data_device_ != nullptr  ? EMfields->Ex_->data_device_ : E[0]->data_;
-        double *const __restrict__ E1 = EMfields->Ey_->data_device_ != nullptr  ? EMfields->Ey_->data_device_ : E[1]->data_;
-        double *const __restrict__ E2 = EMfields->Ez_->data_device_ != nullptr  ? EMfields->Ez_->data_device_ : E[2]->data_;
-        double *const __restrict__ B0 = EMfields->Bx_->data_device_ != nullptr  ? EMfields->Bx_->data_device_ : B[0]->data_;
-        double *const __restrict__ B1 = EMfields->By_->data_device_ != nullptr  ? EMfields->By_->data_device_ : B[1]->data_;
-        double *const __restrict__ B2 = EMfields->Bz_->data_device_ != nullptr  ? EMfields->Bz_->data_device_ : B[2]->data_;
+        double *const __restrict__ E1 = E[axis1_]->data_device_ != nullptr  ? E[axis1_]->data_device_ : E[axis1_]->data_;
+        double *const __restrict__ E2 = E[axis2_]->data_device_ != nullptr  ? E[axis2_]->data_device_ : E[axis2_]->data_;
+        double *const __restrict__ B0 = B[axis0_]->data_device_ != nullptr  ? B[axis0_]->data_device_ : B[axis0_]->data_;
+        double *const __restrict__ B1 = B[axis1_]->data_device_ != nullptr  ? B[axis1_]->data_device_ : B[axis1_]->data_;
+        double *const __restrict__ B2 = B[axis2_]->data_device_ != nullptr  ? B[axis2_]->data_device_ : B[axis2_]->data_;
 
-        const double *const __restrict__ B_ext0 = device_computing ? B_val_device[0] : B_val[0]->data();
-        const double *const __restrict__ B_ext1 = device_computing ? B_val_device[1] : B_val[1]->data();
-        const double *const __restrict__ B_ext2 = device_computing ? B_val_device[2] : B_val[2]->data();
+        const double *const __restrict__ B_ext0 = device_computing ? B_val_device[axis0_] : B_val[axis0_]->data();
+        const double *const __restrict__ B_ext1 = device_computing ? B_val_device[axis1_] : B_val[axis1_]->data();
+        const double *const __restrict__ B_ext2 = device_computing ? B_val_device[axis2_] : B_val[axis2_]->data();
 
         const unsigned int nz_p   = n_p[2];
         const unsigned int nz_d   = n_d[2];

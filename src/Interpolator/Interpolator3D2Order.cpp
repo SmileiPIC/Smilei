@@ -284,9 +284,9 @@ void Interpolator3D2Order::fieldsWrapper( ElectroMagn *EMfields, Particles &part
             delta[1*nparts+ipart] = delta_p[1];
             delta[2*nparts+ipart] = delta_p[2];
         }
-        #if defined(SMILEI_ACCELERATOR_GPU_OACC)
+        /*#if defined(SMILEI_ACCELERATOR_GPU_OACC)
             #pragma acc exit data delete(this)
-        #endif
+        #endif*/
     } else { // with B-TIS3 interpolation
 
         const double *const __restrict__ By3DBTIS3 = EMfields->By_mBTIS3->data_;
@@ -371,9 +371,9 @@ void Interpolator3D2Order::fieldsWrapper( ElectroMagn *EMfields, Particles &part
             delta[ipart+0*nparts] = delta_p[0];
             delta[ipart+1*nparts] = delta_p[1];
             delta[ipart+2*nparts] = delta_p[2];
-            #if defined(SMILEI_ACCELERATOR_GPU_OACC)
+            /*#if defined(SMILEI_ACCELERATOR_GPU_OACC)
                 #pragma acc exit data delete(this)
-            #endif
+            #endif*/
         } // end ipart loop
       
     } // end with B-TIS3 interpolation
