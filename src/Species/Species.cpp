@@ -454,7 +454,7 @@ Species::deleteSpeciesCurrentAndChargeOnDevice(
         EMfields->Jz_s[ispec] = nullptr;
     }
     if( EMfields->rho_s[ispec] && EMfields->rho_s[ispec]->data_device_ != nullptr ) {
-        smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( EMfields->rho_s[ispec]->data_device_);/
+        smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( EMfields->rho_s[ispec]->data_device_);
         EMfields->rho_s[ispec] = nullptr;
     }
 }
