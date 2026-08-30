@@ -14,13 +14,26 @@ def get_git_branch():
         ["git", "rev-parse", "--abbrev-ref", "HEAD"],
         text=True
     ).strip()
+def get_git_commit_hash(short=False, path="."):
+    cmd = ["git", "rev-parse"]
+    if short:
+        cmd.append("--short")
+    cmd.append("HEAD")
+    return subprocess.check_output(cmd, text=True, cwd=path).strip()
 
+short_hash = get_git_commit_hash(short=True)
 branch = get_git_branch()
 
+# we start in the folder /gpfs/workdir/prouveurc/runs/ci_runs/smilei/validation/
+
+subprocess.run("rm -rf /gpfs/workdir/prouveurc/runs/ci_runs/" + short_hash, shell = True, executable="/bin/bash")
+subprocess.run("mkdir /gpfs/workdir/prouveurc/runs/ci_runs/" + short_hash, shell = True, executable="/bin/bash")
+subprocess.run("cp -r  /gpfs/workdir/prouveurc/runs/ci_runs/smilei " + "/gpfs/workdir/prouveurc/runs/ci_runs/"+ short_hash, shell = True, executable="/bin/bash")
+subprocess.run("cd /gpfs/workdir/prouveurc/runs/ci_runs/"+ short_hash+"/smilei/validation/", shell = True, executable="/bin/bash")
 for test_name in list_test:
-    test_folder = "/gpfs/workdir/prouveurc/runs/ci_runs/" + branch + "/" + test_name
-    subprocess.run("rm -rf " + test_folder, shell = True, executable="/bin/bash")
-    subprocess.run("mkdir " + test_folder, shell = True, executable="/bin/bash")
+    test_folder = "/gpfs/workdir/prouveurc/runs/ci_runs/" + short_hash + "/" + test_name
+    #subprocess.run("rm -rf " + test_folder, shell = True, executable="/bin/bash")
+    ubprocess.run("mkdir " + test_folder, shell = True, executable="/bin/bash")
     subprocess.run("cp ../smilei " + test_folder + "/", shell = True, executable="/bin/bash")
     subprocess.run("cp ../benchmarks/gpu/" + "gpu_" + test_name + ".py " + test_folder + "/input.py", shell = True, executable="/bin/bash")
     subprocess.run("cp easi/machines/ruche_gpu.sh " + test_folder + "/", shell = True, executable="/bin/bash")
@@ -47,7 +60,7 @@ for test_name in list_test:
 
 for test_name in list_test:
     print(test_name)
-    result_correct = V.compare( test_name + ".py", "/gpfs/workdir/prouveurc/runs/ci_runs/" + test_name)
+    result_correct = V.compare( test_name + ".py", "/gpfs/workdir/prouveurc/runs/ci_runs/" + short_hash + test_name)
     #subprocess.run("mv analyses/temp.py analyses/validate_" + test_name + ".py" , shell = True, executable="/bin/bash")
     # if need be, we can do a git restore here / or use the cp to  temporary file and back
     if not result_correct: #result!="PASS":
@@ -58,7 +71,7 @@ for test_name in list_test:
 if (test_passed):
     print("CI GPU PASSED")
     # clean up 
-    subprocess.run("rm -rf /gpfs/workdir/prouveurc/runs/ci_runs/*", shell = True, executable="/bin/bash")
+    subprocess.run("rm -rf /gpfs/workdir/prouveurc/runs/ci_runs/"+short_hash, shell = True, executable="/bin/bash")
 
 if (not test_passed):
     sys.exit(1)
