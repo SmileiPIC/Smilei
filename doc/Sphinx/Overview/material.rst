@@ -31,7 +31,7 @@ Papers involving Smilei
 ^^^^^^^^^^^^^^^^^^^^^^^^
 
 Only papers published in peer-reviewed journals are listed (for the complete list of citing papers see `Google Scholar <https://scholar.google.com/scholar?hl=fr&as_sdt=2005&sciodt=0,5&cites=17416460455672944837&scipsc=&q=&scisbd=1>`_).
-As of August 2026, at least 341 papers have been published covering a broad range of topics:
+As of August 2026, at least 343 papers have been published covering a broad range of topics:
 
 * laser-plasma interaction (LPI), including inertial fusion (FCI)
 * ultra-high intensity (UHI) applications
@@ -51,9 +51,21 @@ Following is the distribution of these topics in the listed publications up to D
    Use the python script doc/doi2publications.py to generate entries from a DOI number, and paste them here
    You can count the number of papers in the list with the vim command :%s/.. \[//gn.
 
+.. [Chen2026]
+
+    S.-N. Chen, M.-Z. Zhang, D. Yang, and J. Fang,
+    `The Role of Upstream Magnetization in the Microstructure and Particle Energization of Relativistic Perpendicular Shocks`,
+    `Research in Astronomy and Astrophysics 26 125019 (2026) <https://doi.org/10.1088/1674-4527/ae7f85>`_
+
+.. [CaetanoDeSousa2026]
+
+    M. Caetano de Sousa, S. Marini, M. Grech, S. Brunner, C. Riconda, and M. Raynaud, 
+    `Electron injection and acceleration into laser-driven wakefield from a solid overdense plasma target`,
+    `Physics of Plasmas 33, 083103 (2026) <https://doi.org/10.1063/5.0346116>`_
+
 .. [Gelfer2026]
 
-    E. G. Gelfer, A. M. Fedotov, M. P. Malakhov, O. Klimo, and S. Weber
+    E. G. Gelfer, A. M. Fedotov, M. P. Malakhov, O. Klimo, and S. Weber,
     `Coherently Enhanced Radiation Friction in Laser-Plasma Collisions`,
     `Physical Review Letters 137, 095001 (2026) <https://doi.org/10.1103/xsg5-1848>`_
 
