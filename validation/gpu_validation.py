@@ -33,7 +33,7 @@ subprocess.run("cd /gpfs/workdir/prouveurc/runs/ci_runs/"+ short_hash+"/smilei/v
 for test_name in list_test:
     test_folder = "/gpfs/workdir/prouveurc/runs/ci_runs/" + short_hash + "/" + test_name
     #subprocess.run("rm -rf " + test_folder, shell = True, executable="/bin/bash")
-    ubprocess.run("mkdir " + test_folder, shell = True, executable="/bin/bash")
+    subprocess.run("mkdir " + test_folder, shell = True, executable="/bin/bash")
     subprocess.run("cp ../smilei " + test_folder + "/", shell = True, executable="/bin/bash")
     subprocess.run("cp ../benchmarks/gpu/" + "gpu_" + test_name + ".py " + test_folder + "/input.py", shell = True, executable="/bin/bash")
     subprocess.run("cp easi/machines/ruche_gpu.sh " + test_folder + "/", shell = True, executable="/bin/bash")
@@ -60,7 +60,7 @@ for test_name in list_test:
 
 for test_name in list_test:
     print(test_name)
-    result_correct = V.compare( test_name + ".py", "/gpfs/workdir/prouveurc/runs/ci_runs/" + short_hash + test_name)
+    result_correct = V.compare( test_name + ".py", "/gpfs/workdir/prouveurc/runs/ci_runs/" + short_hash + "/" + test_name)
     #subprocess.run("mv analyses/temp.py analyses/validate_" + test_name + ".py" , shell = True, executable="/bin/bash")
     # if need be, we can do a git restore here / or use the cp to  temporary file and back
     if not result_correct: #result!="PASS":

@@ -478,38 +478,52 @@ void ElectroMagn1D::centeringErel( std::vector<double> E_Add )
 void ElectroMagn1D::saveMagneticFields( bool is_spectral )
 {
     // Static cast of the fields
-    if( !is_spectral ) {
-        Field1D *Bx1D   = static_cast<Field1D *>( Bx_ );
-        Field1D *By1D   = static_cast<Field1D *>( By_ );
-        Field1D *Bz1D   = static_cast<Field1D *>( Bz_ );
-        Field1D *Bx1D_m = static_cast<Field1D *>( Bx_m );
-        Field1D *By1D_m = static_cast<Field1D *>( By_m );
-        Field1D *Bz1D_m = static_cast<Field1D *>( Bz_m );
+    if( !is_spectral ) {        
+        const bool is_memory_on_device = Bx_->data_device_ != nullptr;
 
-        // for Bx^(p)
-        for( unsigned int i=0 ; i<dimPrim[0] ; i++ ) {
-            ( *Bx1D_m )( i )=( *Bx1D )( i );
-        }
-        //for By^(d) & Bz^(d)
-        for( unsigned int i=0 ; i<dimDual[0] ; i++ ) {
-            ( *By1D_m )( i ) = ( *By1D )( i );
-            ( *Bz1D_m )( i ) = ( *Bz1D )( i );
-        }
-        
-        if(use_BTIS3){  // for BTIS3 interpolation
-            // Static-cast of the fields
-            Field1D *BymBTIS3 = static_cast<Field1D *>( By_mBTIS3 );
-            Field1D *BzmBTIS3 = static_cast<Field1D *>( Bz_mBTIS3 );
+        if( is_memory_on_device ) {
+            double *const __restrict__ Bx1D   = Bx_->data_device_ != nullptr ? Bx_->data_device_   : Bx_->data();
+            double *const __restrict__ By1D   = By_->data_device_ != nullptr ? By_->data_device_   : By_->data();
+            double *const __restrict__ Bz1D   = Bz_->data_device_ != nullptr ? Bz_->data_device_   : Bz_->data();
+            double *const __restrict__ Bx1D_m = Bx_m->data_device_ != nullptr ? Bx_m->data_device_ : Bx_m->data();
+            double *const __restrict__ By1D_m = By_m->data_device_ != nullptr ? By_m->data_device_ : By_m->data();
+            double *const __restrict__ Bz1D_m = Bz_m->data_device_ != nullptr ? Bz_m->data_device_ : Bz_m->data();
+            smilei::tools::gpu::HostDeviceMemoryManagement::DeviceMemoryCopy( Bx1D_m, Bx1D, dimPrim[0] );
+            smilei::tools::gpu::HostDeviceMemoryManagement::DeviceMemoryCopy( By1D_m, By1D, dimPrim[0] + 1 );
+            smilei::tools::gpu::HostDeviceMemoryManagement::DeviceMemoryCopy( Bz1D_m, Bz1D, dimPrim[0] + 1 );
+        } else {
 
+            Field1D *Bx1D   = static_cast<Field1D *>( Bx_ );
+            Field1D *By1D   = static_cast<Field1D *>( By_ );
+            Field1D *Bz1D   = static_cast<Field1D *>( Bz_ );
+            Field1D *Bx1D_m = static_cast<Field1D *>( Bx_m );
+            Field1D *By1D_m = static_cast<Field1D *>( By_m );
+            Field1D *Bz1D_m = static_cast<Field1D *>( Bz_m );
+
+            // for Bx^(p)
             for( unsigned int i=0 ; i<dimPrim[0] ; i++ ) {
-                // Magnetic field By^(p) for BTIS3 interpolation
-                ( *BymBTIS3 )( i ) = ( *By1D_m )( i ) ;
-                // Magnetic field Bz^(p) for BTIS3 interpolation
-                ( *BzmBTIS3 )( i ) = ( *Bz1D_m )( i );
+                ( *Bx1D_m )( i )=( *Bx1D )( i );
             }
+            //for By^(d) & Bz^(d)
+            for( unsigned int i=0 ; i<dimDual[0] ; i++ ) {
+                ( *By1D_m )( i ) = ( *By1D )( i );
+                ( *Bz1D_m )( i ) = ( *Bz1D )( i );
+            }
+            
+            if(use_BTIS3){  // for BTIS3 interpolation
+                // Static-cast of the fields
+                Field1D *BymBTIS3 = static_cast<Field1D *>( By_mBTIS3 );
+                Field1D *BzmBTIS3 = static_cast<Field1D *>( Bz_mBTIS3 );
 
-        } // end if use_BTIS3
-        
+                for( unsigned int i=0 ; i<dimPrim[0] ; i++ ) {
+                    // Magnetic field By^(p) for BTIS3 interpolation
+                    ( *BymBTIS3 )( i ) = ( *By1D_m )( i ) ;
+                    // Magnetic field Bz^(p) for BTIS3 interpolation
+                    ( *BzmBTIS3 )( i ) = ( *Bz1D_m )( i );
+                }
+
+            } // end if use_BTIS3
+        }
     } else {
         Bx_m->deallocateDataAndSetTo( Bx_ );
         By_m->deallocateDataAndSetTo( By_ );

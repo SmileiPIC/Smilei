@@ -354,6 +354,7 @@ void Species::prepareSpeciesCurrentAndChargeOnDevice(
     unsigned int Jy_size  = 0;
     unsigned int Jz_size  = 0;
     unsigned int rho_size = 0;
+    //TITLE(" in prepareSpeciesCurrentAndChargeOnDevice" );
 
     double *__restrict__ Jx_s  = nullptr;
     double *__restrict__ Jy_s  = nullptr;
@@ -361,78 +362,93 @@ void Species::prepareSpeciesCurrentAndChargeOnDevice(
     double *__restrict__ rho_s = nullptr;
 
     if (EMfields->Jx_s[ispec]) {
-        Jx_size  = EMfields->Jx_s[ispec]->size();
-        smilei::tools::gpu::HostDeviceMemoryManagement::DeviceAllocate(
-            EMfields->Jx_s[ispec]->data(), Jx_size, EMfields->Jx_s[ispec]->data_device_ );
-        Jx_s = EMfields->Jx_s[ispec]->data_device_;
+        Jx_s  = EMfields->Jx_s[ispec]->data_device_;
+        //printf(" pointer current %p \n", Jx_s);
+        if ( Jx_s==nullptr ){
+            Jx_size  = EMfields->Jx_s[ispec]->size();
+            smilei::tools::gpu::HostDeviceMemoryManagement::DeviceAllocate(
+                EMfields->Jx_s[ispec]->data(), Jx_size, EMfields->Jx_s[ispec]->data_device_ );
+            //Jx_s = EMfields->Jx_s[ispec]->data_device_;
+        }
     }
     if (EMfields->Jy_s[ispec]) {
+        Jy_s  = EMfields->Jy_s[ispec]->data_device_;
+        if ( Jy_s==nullptr ){
         Jy_size  = EMfields->Jy_s[ispec]->size();
         smilei::tools::gpu::HostDeviceMemoryManagement::DeviceAllocate(
             EMfields->Jy_s[ispec]->data(), Jy_size, EMfields->Jy_s[ispec]->data_device_ );
-        Jy_s = EMfields->Jy_s[ispec]->data_device_;
+        //Jy_s = EMfields->Jy_s[ispec]->data_device_;
+        }
     }
     if (EMfields->Jz_s[ispec]) {
+        Jz_s  = EMfields->Jz_s[ispec]->data_device_;
+        if ( Jz_s==nullptr ){
         Jz_size = EMfields->Jz_s[ispec]->size();
         smilei::tools::gpu::HostDeviceMemoryManagement::DeviceAllocate(
             EMfields->Jz_s[ispec]->data(), Jz_size, EMfields->Jz_s[ispec]->data_device_ );
-        Jz_s = EMfields->Jz_s[ispec]->data_device_;
+        //Jz_s = EMfields->Jz_s[ispec]->data_device_;
+        }
     }
     if (EMfields->rho_s[ispec]) {
+        rho_s  = EMfields->rho_s[ispec]->data_device_;
+        //printf(" pointer current rho_s %p \n", rho_s);
+        if ( rho_s==nullptr ){
         rho_size = EMfields->rho_s[ispec]->size();
         smilei::tools::gpu::HostDeviceMemoryManagement::DeviceAllocate(
             EMfields->rho_s[ispec]->data(), rho_size, EMfields->rho_s[ispec]->data_device_ );
-        rho_s = EMfields->rho_s[ispec]->data_device_;
+        //rho_s = EMfields->rho_s[ispec]->data_device_;
+        }
     }
 
-        if (Jx_s) {
+    if (Jx_s) {
 #if defined( SMILEI_ACCELERATOR_GPU_OMP )
-            #pragma omp target is_device_ptr(Jx_s)
-            #pragma omp teams distribute parallel for
+        #pragma omp target is_device_ptr(Jx_s)
+        #pragma omp teams distribute parallel for
 #elif defined( SMILEI_ACCELERATOR_GPU_OACC )
-            #pragma acc parallel deviceptr(Jx_s)
-            #pragma acc loop gang worker vector
+        #pragma acc parallel deviceptr(Jx_s)
+        #pragma acc loop gang worker vector
 #endif
-            for( unsigned int i=0 ; i<Jx_size; i++ ) {
-                Jx_s[i] = 0.;
-            }
+        for( unsigned int i=0 ; i<Jx_size; i++ ) {
+            Jx_s[i] = 0.;
         }
-        if (Jy_s) {
+    }
+    if (Jy_s) {
 #if defined( SMILEI_ACCELERATOR_GPU_OMP )
-            #pragma omp target is_device_ptr(Jy_s)
-            #pragma omp teams distribute parallel for
+        #pragma omp target is_device_ptr(Jy_s)
+        #pragma omp teams distribute parallel for
 #elif defined( SMILEI_ACCELERATOR_GPU_OACC )
-            #pragma acc parallel deviceptr(Jy_s)
-            #pragma acc loop gang worker vector
+        #pragma acc parallel deviceptr(Jy_s)
+        #pragma acc loop gang worker vector
 #endif
-            for( unsigned int i=0 ; i<Jy_size; i++ ) {
-                Jy_s[i] = 0.;
-            }
+        for( unsigned int i=0 ; i<Jy_size; i++ ) {
+            Jy_s[i] = 0.;
         }
-        if (Jz_s) {
+    }
+    if (Jz_s) {
 #if defined( SMILEI_ACCELERATOR_GPU_OMP )
-            #pragma omp target is_device_ptr(Jz_s)
-            #pragma omp teams distribute parallel for
+        #pragma omp target is_device_ptr(Jz_s)
+        #pragma omp teams distribute parallel for
 #elif defined( SMILEI_ACCELERATOR_GPU_OACC )
-            #pragma acc parallel deviceptr(Jz_s)
-            #pragma acc loop gang worker vector
+        #pragma acc parallel deviceptr(Jz_s)
+        #pragma acc loop gang worker vector
 #endif
-            for( unsigned int i=0 ; i<Jz_size; i++ ) {
-                Jz_s[i] = 0.;
-            }
+        for( unsigned int i=0 ; i<Jz_size; i++ ) {
+            Jz_s[i] = 0.;
         }
-        if (rho_s) {
+    }
+    if (rho_s) {
+    //TITLE(" init rho_s to zero " );
 #if defined( SMILEI_ACCELERATOR_GPU_OMP )
-            #pragma omp target is_device_ptr(rho_s)
-            #pragma omp teams distribute parallel for
+        #pragma omp target is_device_ptr(rho_s)
+        #pragma omp teams distribute parallel for
 #elif defined( SMILEI_ACCELERATOR_GPU_OACC )
-            #pragma acc parallel deviceptr(rho_s)
-            #pragma acc loop gang worker vector
+        #pragma acc parallel deviceptr(rho_s)
+        #pragma acc loop gang worker vector
 #endif
-            for( unsigned int i=0 ; i<rho_size; i++ ) {
-                rho_s[i] = 0.;
-            }
+        for( unsigned int i=0 ; i<rho_size; i++ ) {
+            rho_s[i] = 0.;
         }
+    }
 }
 
 //! Deallocate species Current (J) and Charge (Rho) arrays on Device

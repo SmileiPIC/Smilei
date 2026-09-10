@@ -450,6 +450,9 @@ Patch::~Patch()
 
 #ifdef SMILEI_ACCELERATOR_GPU
     deleteFieldsOnDevice();
+    for( unsigned int ispec = 0; ispec < vecSpecies.size(); ispec++ ) {
+        vecSpecies[ispec]->Species::deleteSpeciesCurrentAndChargeOnDevice(ispec, EMfields);
+    }
 #endif
 
     if (probesInterp) delete probesInterp;

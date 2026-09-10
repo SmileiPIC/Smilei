@@ -133,8 +133,14 @@ void Field1D::deallocateDataAndSetTo( Field* f )
 {
     delete [] data_;
     data_=NULL;
+#if defined ( SMILEI_ACCELERATOR_GPU )
+    if ( data_device_ != nullptr){
+        deleteOnDevice();
+    }
+#endif
 
     data_ = f->data_;
+    data_device_   = f->data_device_;
 }
 
 

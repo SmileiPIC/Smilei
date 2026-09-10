@@ -1482,10 +1482,10 @@ void VectorPatch::runAllDiags( Params &/*params*/, SmileiMPI *smpi, unsigned int
             ( *this )( ipatch )->EMfields->restartRhoJs();
 
 #if defined (SMILEI_ACCELERATOR_GPU)
-            // Delete species current and rho grids from device 
-            for( unsigned int ispec = 0; ispec < ( *this )( ipatch )->vecSpecies.size(); ispec++ ) {
+            // Delete species current and rho grids from device -> no reason to do that here ; it costs a lot to re - allocate it later ; the memory saved is small
+            /*for( unsigned int ispec = 0; ispec < ( *this )( ipatch )->vecSpecies.size(); ispec++ ) {
                 ( *this )( ipatch )->vecSpecies[ispec]->Species::deleteSpeciesCurrentAndChargeOnDevice(ispec, ( *this )( ipatch )->EMfields);
-            } // end loop for species
+            } // end loop for species*/
 #endif
         } // end loop patches
 
