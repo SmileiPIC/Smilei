@@ -69,22 +69,13 @@ ElectroMagnBC2D_SM::ElectroMagnBC2D_SM( Params &params, Patch *patch, unsigned i
 
 ElectroMagnBC2D_SM::~ElectroMagnBC2D_SM()
 {
-    /*for( auto &B: B_val_device ){ // need to reference B to get the pointer we want to delete
-        //smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( B.data(), B.size() );
-        smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( B, B.size() );
-    }*/
-    if( B_val[0].empty() ) {
-        //smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( B_val[0]->data_, B_val[0]->number_of_points_ );
-        if( B_val_device[0] != nullptr ) smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( B_val_device[0] );//, B_val[0].size() );
-    }
-    if( B_val[1].empty() ) {
-        //smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( B_val[1]->data_, B_val[1]->number_of_points_ );
-        if( B_val_device[1] != nullptr ) smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( B_val_device[1] );//, B_val[1].size() );
-    }
-    if( B_val[2].empty() ) {
-        //smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( B_val[2]->data_, B_val[2]->number_of_points_ );
-        if( B_val_device[2] != nullptr ) smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( B_val_device[2] );//, B_val[2].size() );
-    }
+    for( int i = 0 ; i < 3 ; ++i){
+        if( !B_val[i].empty() ) {
+            if( B_val_device[i] != nullptr ) {
+                smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( B_val_device[i] ); 
+            }
+        }
+    } 
 }
 
 void ElectroMagnBC2D_SM::save_fields( Field *my_field, Patch *patch )
