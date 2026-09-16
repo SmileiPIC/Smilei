@@ -31,7 +31,7 @@ Papers involving Smilei
 ^^^^^^^^^^^^^^^^^^^^^^^^
 
 Only papers published in peer-reviewed journals are listed (for the complete list of citing papers see `Google Scholar <https://scholar.google.com/scholar?hl=fr&as_sdt=2005&sciodt=0,5&cites=17416460455672944837&scipsc=&q=&scisbd=1>`_).
-As of September 2026, at least 346 papers have been published covering a broad range of topics:
+As of September 2026, at least 347 papers have been published covering a broad range of topics:
 
 * laser-plasma interaction (LPI), including inertial fusion (FCI)
 * ultra-high intensity (UHI) applications
@@ -50,6 +50,12 @@ Following is the distribution of these topics in the listed publications up to D
    There is now a utility to add new entries to this list.
    Use the python script doc/doi2publications.py to generate entries from a DOI number, and paste them here
    You can count the number of papers in the list with the vim command :%s/.. \[//gn.
+
+.. [Gelfer2026b]
+
+    E. G. Gelfer, A. M. Fedotov, M. P. Malakhov, Th. Benahmed, J. Custodio, O. Klimo, and S. Weber,
+    `Analytical theory of coherent radiation and radiation friction in laser-plasma collisions`,
+    `Physical Review E 114, 025209 (2026) <https://doi.org/10.1103/wv25-1w9h>`_
 
 .. [UlHaq2026]
 
@@ -81,7 +87,7 @@ Following is the distribution of these topics in the listed publications up to D
     `Electron injection and acceleration into laser-driven wakefield from a solid overdense plasma target`,
     `Physics of Plasmas 33, 083103 (2026) <https://doi.org/10.1063/5.0346116>`_
 
-.. [Gelfer2026]
+.. [Gelfer2026a]
 
     E. G. Gelfer, A. M. Fedotov, M. P. Malakhov, O. Klimo, and S. Weber,
     `Coherently Enhanced Radiation Friction in Laser-Plasma Collisions`,
@@ -163,7 +169,7 @@ Following is the distribution of these topics in the listed publications up to D
 
     K. A. Ivanov, S. A. Shulyapov, D. A. Gorlova, I. P. Tsygvintsev, I. N. Tsymbalov, A. Yu. Zavorotny, R. V. Volkov, and A. B. Savel’ev,
     `Terawatt-laser-driven electron bunch with energies up to 25 MeV using robust fast self-replenishing liquid jet target`,
-    `Physical Review Accelerators and Beams 29, 061301 (2026) <https://doi.org/10.1103/PhysRevAccelBeams.27.063401>`_
+    `Physical Review Accelerators and Beams 29, 061301 (2026) <https://doi.org/10.1103/ccf6-tyr4>`_
        
 .. [Starodubtseva2026]
 
@@ -235,13 +241,13 @@ Following is the distribution of these topics in the listed publications up to D
 
     F. J. Polanco-Rodríguez, C. Krafft, and P. Savoini,
     `Evidence of Langmuir/Z-mode Wave Decay into Z-mode Electromagnetic Radiation in the Solar Wind`,
-    `The Astrophysical Journal 1002, L35 (2026) <https://doi.org/10.3847/1538-4357/ae3723>`_
+    `The Astrophysical Journal 1002, L35 (2026) <https://doi.org/10.3847/2041-8213/ae626f>`_
 
 .. [Demidov2026]
 
     I. Demidov, Y. Lyubarsky, and U. Keshet,
     `Cavitation instability in unmagnetized relativistic pair shocks`,
-    `Physical Review D 113, 023006 (2026) <https://doi.org/10.3847/2041-8213/ae626f>`_
+    `Physical Review D 113, 023006 (2026) <https://doi.org/10.1103/qqvy-v4x7>`_
 
 .. [Majorosia2026]
 
