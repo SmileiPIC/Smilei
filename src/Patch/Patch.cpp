@@ -1371,6 +1371,53 @@ void Patch::deleteFieldsOnDevice()
 
 } // END deleteFieldsOnDevice
 
+// We trandfer all device fields pointers from the patch of origin to this patch
+// we set the pointers from the patch of origin to nullptr
+// so that its destructor does not deallocate the device buffers we just transfered
+void Patch::transferDeviceFieldsFromAnotherPatch(Patch* PatchOfOrigin)
+{
+    // making sure there is not already an allocation, in order to not leak memory)
+    SMILEI_ASSERT( EMfields->Jx_->data_device_ == nullptr );
+    EMfields->Jx_->data_device_ = PatchOfOrigin->EMfields->Jx_->data_device_;
+    PatchOfOrigin->EMfields->Jx_->data_device_ = nullptr;
+
+    EMfields->Jy_->data_device_ = PatchOfOrigin->EMfields->Jy_->data_device_;
+    PatchOfOrigin->EMfields->Jy_->data_device_ = nullptr;
+    
+    EMfields->Jz_->data_device_ = PatchOfOrigin->EMfields->Jz_->data_device_;
+    PatchOfOrigin->EMfields->Jz_->data_device_ = nullptr;
+
+    EMfields->rho_->data_device_ = PatchOfOrigin->EMfields->rho_->data_device_;
+    PatchOfOrigin->EMfields->rho_->data_device_ = nullptr;
+
+    EMfields->Ex_->data_device_ = PatchOfOrigin->EMfields->Ex_->data_device_;
+    PatchOfOrigin->EMfields->Ex_->data_device_ = nullptr;
+
+    EMfields->Ey_->data_device_ = PatchOfOrigin->EMfields->Ey_->data_device_;
+    PatchOfOrigin->EMfields->Ey_->data_device_ = nullptr;
+    
+    EMfields->Ez_->data_device_ = PatchOfOrigin->EMfields->Ez_->data_device_;
+    PatchOfOrigin->EMfields->Ez_->data_device_ = nullptr;
+
+    EMfields->Bx_->data_device_ = PatchOfOrigin->EMfields->Bx_->data_device_;
+    PatchOfOrigin->EMfields->Bx_->data_device_ = nullptr;
+
+    EMfields->By_->data_device_ = PatchOfOrigin->EMfields->By_->data_device_;
+    PatchOfOrigin->EMfields->By_->data_device_ = nullptr;
+    
+    EMfields->Bz_->data_device_ = PatchOfOrigin->EMfields->Bz_->data_device_;
+    PatchOfOrigin->EMfields->Bz_->data_device_ = nullptr;
+
+    EMfields->Bx_m->data_device_ = PatchOfOrigin->EMfields->Bx_m->data_device_;
+    PatchOfOrigin->EMfields->Bx_m->data_device_ = nullptr;
+
+    EMfields->By_m->data_device_ = PatchOfOrigin->EMfields->By_m->data_device_;
+    PatchOfOrigin->EMfields->By_m->data_device_ = nullptr;
+    
+    EMfields->Bz_m->data_device_ = PatchOfOrigin->EMfields->Bz_m->data_device_;
+    PatchOfOrigin->EMfields->Bz_m->data_device_ = nullptr;
+
+}
 // ---------------------------------------------------------------------------------------------------------------------
 // Set fields on device to zero.
 // ---------------------------------------------------------------------------------------------------------------------
