@@ -51,6 +51,12 @@ Following is the distribution of these topics in the listed publications up to D
    Use the python script doc/doi2publications.py to generate entries from a DOI number, and paste them here
    You can count the number of papers in the list with the vim command :%s/.. \[//gn.
 
+.. [Liu2026]
+
+    Z. Liu, Z. Gao, C. Sun, L. Zhao, Z. Li, and X. Zhou
+    `Energy-Threshold and Preplasma Sensitivity of a Paired-Control PIC Suprathermal-Electron Number-Fraction Diagnostic`,
+    `Applied Sciences 6 (18), 9235 (2026) <https://doi.org/10.3390/app16189235>`_ 
+
 .. [Gelfer2026b]
 
     E. G. Gelfer, A. M. Fedotov, M. P. Malakhov, Th. Benahmed, J. Custodio, O. Klimo, and S. Weber,
@@ -457,12 +463,6 @@ Following is the distribution of these topics in the listed publications up to D
     H. Yu,  J. Fang,
     `Particle Acceleration along Magnetic Fields as the Origin of Ear-like Structures in Supernova Remnants`,
     `Monthly Notices of the Royal Astronomical Society staf1654 (2025) <https://doi.org/10.1093/mnras/staf1654>`_
-
-.. [Wang2025]
-
-    P. Wang, J. Xu, G. Zhang, X. Deng, Y. Wang, Z. Ma, C. Fu, L. Fan, Q. Wang, T. Xu, L. Ji, R. Xu, J. Li, X. Lu, B. Shen, Y. Liu, W. Yin, X. Geng, H. Zhang, Y. Leng, R. Li and Y.-G. Ma,
-    `Proton–boron fusion in femtosecond-laser-irradiated nanowire array target`,
-    `Physics of Plasmas 32, 102702 (2025) <https://doi.org/10.1063/5.0284502>`_
 
 .. [Korneev2025]
 
