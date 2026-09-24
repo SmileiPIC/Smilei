@@ -63,7 +63,7 @@ compile_default:
   stage: compile_default
   only:
     - develop
-      #- explicit_device_pointers
+    - explicit_device_pointers
   script:
     # Move in test dir
     - cd /sps3/gitlab-runner/$CI_PIPELINE_ID/smilei/validation
@@ -74,7 +74,7 @@ runQuick:
   stage: run_quick
   only:
     - develop
-      #- explicit_device_pointers
+    - explicit_device_pointers
   script:
     # Move in test dir
     - cd /sps3/gitlab-runner/$CI_PIPELINE_ID/smilei/validation
@@ -85,7 +85,7 @@ run1D:
   stage: run_default
   only:
     - develop
-      #- explicit_device_pointers
+    - explicit_device_pointers
   script:
     # Move in test dir
     - cd /sps3/gitlab-runner/$CI_PIPELINE_ID/smilei/validation
@@ -97,7 +97,7 @@ run2D:
   stage: run_default
   only:
     - develop
-      #- explicit_device_pointers
+    - explicit_device_pointers
   script:
     # Move in test dir
     - cd /sps3/gitlab-runner/$CI_PIPELINE_ID/smilei/validation
@@ -111,7 +111,7 @@ run3D:
   stage: run_default
   only:
     - develop
-      #- explicit_device_pointers
+    - explicit_device_pointers
   script:
     # Move in test dir
     - cd /sps3/gitlab-runner/$CI_PIPELINE_ID/smilei/validation
@@ -126,7 +126,7 @@ runAM:
   stage: run_default
   only:
     - develop
-      #- explicit_device_pointers
+    - explicit_device_pointers
   script:
     # Move in test dir
     - cd /sps3/gitlab-runner/$CI_PIPELINE_ID/smilei/validation
@@ -138,7 +138,7 @@ runCollisions:
   stage: run_default
   only:
     - develop
-      #- explicit_device_pointers
+    - explicit_device_pointers
   script:
     # Move in test dir
     - cd /sps3/gitlab-runner/$CI_PIPELINE_ID/smilei/validation

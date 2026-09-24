@@ -4264,23 +4264,6 @@ void VectorPatch::moveWindow(
 {
     timers.movWindow.restart();
 
-    // Bring all particles and field grids to the Host (except species grids)
-    // This part can be optimized by copying only the patch to be destructed
-
-#if defined( SMILEI_ACCELERATOR_GPU )
-    if( simWindow->isMoving( time_dual ) || itime == simWindow->getAdditionalShiftsIteration() ) {
-        //copyParticlesFromDeviceToHost(); 
-        copyFieldsFromDeviceToHost(); // might only be needed for the patch needing MPI
-        /*const int npatches = this->size();
-        for( int ipatch = 0; ipatch < npatches; ipatch++ ) {
-            //patches_[ipatch]->copyFieldsFromDeviceToHost();
-            patches_[ipatch]->EMfields->Ex_->copyFromDeviceToHost();
-            patches_[ipatch]->EMfields->Ey_->copyFromDeviceToHost();
-            patches_[ipatch]->EMfields->Ez_->copyFromDeviceToHost(); // insufficient, need the other fields as well
-        }*/
-    }
-#endif
-
     simWindow->shift( (*this), smpi, params, itime, time_dual, region );
 
     if( itime == (int) simWindow->getAdditionalShiftsIteration() ) {
@@ -4289,29 +4272,6 @@ void VectorPatch::moveWindow(
             simWindow->shift( (*this), smpi, params, itime, time_dual, region );
         }
     }
-
-    // Copy all Fields and Particles to the device
-    // This step is not necessary if the things are done correctly in simWindow->shift
-
-
-// let's try initialising like we do at the start:
-/*#if defined( SMILEI_ACCELERATOR_GPU )
-    // Allocate particle and field arrays
-    // Also copy particle array content on device
-    vecPatches.allocateDataOnDevice( params, &smpi,
-                                        &radiation_tables_,
-                                        &multiphoton_Breit_Wheeler_tables_ );
-    // Copy field array content on device
-    vecPatches.copyFieldsFromHostToDevice();
-#endif*/
-
-// does not do anything?
- /*#if defined( SMILEI_ACCELERATOR_GPU)
-     if( simWindow->isMoving( time_dual ) || itime == simWindow->getAdditionalShiftsIteration() ) {
-        copyFieldsFromHostToDevice();
-        copyParticlesFromHostToDevice();
-     }
- #endif*/
 
     timers.movWindow.update();
 }

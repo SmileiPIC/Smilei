@@ -175,6 +175,7 @@ void SimWindow::shift( VectorPatch &vecPatches, SmileiMPI *smpi, Params &params,
                         // The tag is the patch number in the receiver vector of patches 
                         // in order to avoid too large tags not supported by some MPI versions.
 #if defined ( SMILEI_ACCELERATOR_GPU )
+                        mypatch->copyFieldsFromDeviceToHost(); // only for mpi rank > 0, the left most will be deleted ...
                         for( unsigned int ispec = 0; ispec < mypatch->vecSpecies.size(); ispec++ ) {
                             mypatch->vecSpecies[ispec]->copyParticlesFromDeviceToHost();
                         }
@@ -428,7 +429,7 @@ void SimWindow::shift( VectorPatch &vecPatches, SmileiMPI *smpi, Params &params,
 
 #if defined ( SMILEI_ACCELERATOR_GPU )
                     // Initializes only field data structures, particle data structure are initialized separately
-                    //mypatch->allocateAndCopyFieldsOnDevice();
+                    mypatch->copyFieldsFromHostToDevice();
 #endif
 
                 } // end j loop
