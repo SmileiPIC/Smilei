@@ -31,7 +31,7 @@ Papers involving Smilei
 ^^^^^^^^^^^^^^^^^^^^^^^^
 
 Only papers published in peer-reviewed journals are listed (for the complete list of citing papers see `Google Scholar <https://scholar.google.com/scholar?hl=fr&as_sdt=2005&sciodt=0,5&cites=17416460455672944837&scipsc=&q=&scisbd=1>`_).
-As of September 2026, at least 347 papers have been published covering a broad range of topics:
+As of September 2026, at least 349 papers have been published covering a broad range of topics:
 
 * laser-plasma interaction (LPI), including inertial fusion (FCI)
 * ultra-high intensity (UHI) applications
@@ -51,6 +51,18 @@ Following is the distribution of these topics in the listed publications up to D
    Use the python script doc/doi2publications.py to generate entries from a DOI number, and paste them here
    You can count the number of papers in the list with the vim command :%s/.. \[//gn.
 
+.. [Umlandt2026]
+
+    M. E. P. Umlandt, M. Vescovi, N. P. Dover, G. Casati, H. Kiriyama, T. Kluge, A. Kon, K. Kondo, C. Liu, J. Metzkes-Ng, Z. Najmudin, F. Paschke-Bruehl, Richard Pausch, T. Püschel, V. Rana, H. Sakaki, U. Schramm, P. Wang, Nuo Xu, T. Ziegler, M. Nishiuchi, and K. Zeil,
+    `Shot-resolved transmission gating reveals relativistic transparency onset in laser-driven proton acceleration`,
+    `Physical Review Research 8, 033368 (2026) <https://doi.org/10.1103/3cms-dn9p>`_
+
+.. [Vais2026]
+
+    O. E. Vais, M. A. Kalinichev, and V. Yu. Bychenkov,
+    `Spatiotemporal couplings under tight focusing of an ultrashort laser pulse by an off-axis parabolic mirror`,
+    `Physical Review A 114, 033527 (2026) <https://doi.org/10.1103/y1tj-8ksc>`_
+       
 .. [Liu2026]
 
     Z. Liu, Z. Gao, C. Sun, L. Zhao, Z. Li, and X. Zhou
