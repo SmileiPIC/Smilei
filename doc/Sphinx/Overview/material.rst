@@ -31,7 +31,7 @@ Papers involving Smilei
 ^^^^^^^^^^^^^^^^^^^^^^^^
 
 Only papers published in peer-reviewed journals are listed (for the complete list of citing papers see `Google Scholar <https://scholar.google.com/scholar?hl=fr&as_sdt=2005&sciodt=0,5&cites=17416460455672944837&scipsc=&q=&scisbd=1>`_).
-As of September 2026, at least 349 papers have been published covering a broad range of topics:
+As of September 2026, at least 350 papers have been published covering a broad range of topics:
 
 * laser-plasma interaction (LPI), including inertial fusion (FCI)
 * ultra-high intensity (UHI) applications
@@ -50,6 +50,12 @@ Following is the distribution of these topics in the listed publications up to D
    There is now a utility to add new entries to this list.
    Use the python script doc/doi2publications.py to generate entries from a DOI number, and paste them here
    You can count the number of papers in the list with the vim command :%s/.. \[//gn.
+
+.. [Balabanski2026b]
+
+    D. L. Balabanski, A. S. Cucoaneș, V. Horný, J. F. Ong, S. Popa, V. A. Popescu, P. Tomassini, and D. Ursescu, 
+    `Laser-driven production of the medical radioisotope ⁠11C: Paving the route toward preclinical-dose generation`,
+    `Physics of Plasmas 33, 103102 (2026) <https://doi.org/10.1063/5.0336527>`_
 
 .. [Umlandt2026]
 
@@ -81,7 +87,7 @@ Following is the distribution of these topics in the listed publications up to D
     `Bubble merging in laser wakefield acceleration as a way towards high-charge 1-GeV class electron beams`,
     `Plasma Physics and Controlled Fusion (2026) <https://doi.org/10.1088/1361-6587/aea2cb>`_
 
-.. [Balabanski2026]
+.. [Balabanski2026a]
 
     D. L. Balabanski, L. Crăciun, A. S. Cucoaneş, N. M. Florea, V. Horný, A. Kuşoğlu, R. Leonte, P. Mereuță, D. Niculae, J. F. Ong, A. Radu, P.-A. Söderström, and P. Tomassini,
     `11C radioisotope production with high-power lasers: how to approach`,
