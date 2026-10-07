@@ -31,7 +31,7 @@ Papers involving Smilei
 ^^^^^^^^^^^^^^^^^^^^^^^^
 
 Only papers published in peer-reviewed journals are listed (for the complete list of citing papers see `Google Scholar <https://scholar.google.com/scholar?hl=fr&as_sdt=2005&sciodt=0,5&cites=17416460455672944837&scipsc=&q=&scisbd=1>`_).
-As of October 2026, at least 350 papers have been published covering a broad range of topics:
+As of October 2026, at least 351 papers have been published covering a broad range of topics:
 
 * laser-plasma interaction (LPI), including inertial fusion (FCI)
 * ultra-high intensity (UHI) applications
@@ -50,6 +50,12 @@ Following is the distribution of these topics in the listed publications up to D
    There is now a utility to add new entries to this list.
    Use the python script doc/doi2publications.py to generate entries from a DOI number, and paste them here
    You can count the number of papers in the list with the vim command :%s/.. \[//gn.
+
+.. [Nikiforov2026]
+
+    N. N. Nikiforov, E. M. Starodubtseva, I. N. Tsymbalov, and A. B. Savel’ev , 
+    `Effect of the Number of Cylindrical Azimuthal Modes on Electron Energy and Angular Spectra in Simulations of Laser-Plasma Acceleration in Subcritical Plasma`,
+    `Bulletin of the Lebedev Physics Institute 53, S226–S234 (2026) <https://link.springer.com/article/10.3103/S1068335626600968>`_
 
 .. [Balabanski2026b]
 
