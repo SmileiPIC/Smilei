@@ -61,7 +61,7 @@ Laser::Laser( Params &params, int ilaser, Patch *patch, bool verbose )
     bool has_space         = PyTools::extract2Profiles( "space_envelope", ilaser, space_profile );
     bool has_phase         = PyTools::extract2Profiles( "phase", ilaser, phase_profile );
     bool has_space_time    = PyTools::extract2Profiles( "space_time_profile", ilaser, space_time_profile );
-    bool has_space_time_AM = PyTools::extract2NProfiles( "space_time_profile_AM", ilaser, space_time_profile );
+    bool has_space_time_AM = PyTools::extract2NProfiles( "space_time_profile_AM", ilaser, space_time_profile, params.nmodes );
     bool has_file          = PyTools::extractOrNone( "file", file, "Laser", ilaser );
 
     if( (has_space_time ||  has_space_time_AM) && has_file ) {

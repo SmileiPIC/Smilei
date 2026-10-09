@@ -134,12 +134,9 @@ The block ``Main`` is **mandatory** and has the following syntax::
   .. warning::
 
     The ``"AMcylindrical"`` geometry has some restrictions.
-    Boundary conditions must be set to ``"remove"`` for particles,
-    ``"silver-muller"`` for longitudinal EM boundaries and
-    ``"buneman"`` for transverse EM boundaries.
-    You can alternatively use ``"PML"`` for any EM boundary.
-    Collisions and
-    order-4 interpolation are not supported yet.
+    For boundary conditions in the transverse direction use either ``"PML"`` or ``"Buneman"`` for fields and ``"remove"`` or ``"reflective"`` for particles.
+    Collisions are supported for single mode simulations only.
+    The order-4 interpolation is not supported yet.
 
 .. py:data:: interpolation_order
 
