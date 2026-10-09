@@ -389,7 +389,7 @@ public:
     static bool extract2Profiles( std::string varname, int ilaser, std::vector<PyObject *> &profiles );
 
     // extract 2N profiles from namelist (used for laser profile)
-    static bool extract2NProfiles( std::string varname, int ilaser, std::vector<PyObject *> &profiles );
+    static bool extract2NProfiles( std::string varname, int ilaser, std::vector<PyObject *> &profiles, const int );
 
 
     //! return the number of components (see pyinit.py)
