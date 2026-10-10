@@ -1297,7 +1297,7 @@ void SmileiMPI::isend( ElectroMagn *EM, int to, int &irequest, vector<MPI_Reques
     irequest++;
     isend( EM->Bz_m, to, tag+irequest, requests[irequest] );
     irequest++;
-//  #endif
+// #endif
 
     // if laser envelope is present, send it
     // send also Phi, Phi_m, GradPhi, GradPhi_m
@@ -1816,7 +1816,7 @@ void SmileiMPI::recv( ElectroMagn *EM, int from, int &tag, bool recv_xmin_bc )
 //       recvOnDevice( EM->Bz_m, from, tag );
 //       tag++;
 
-//  #else
+// #else
 
     recv( EM->Ex_, from, tag );
     tag++;
@@ -1837,7 +1837,7 @@ void SmileiMPI::recv( ElectroMagn *EM, int from, int &tag, bool recv_xmin_bc )
     recv( EM->Bz_m, from, tag );
     tag++;
 
-//  #endif
+// #endif
 
     if( EM->envelope!=NULL ) {
         recvComplex( EM->envelope->A_, from, tag );
@@ -2232,7 +2232,9 @@ void SmileiMPI::sendComplex( Field *field, int to, int tag )
 
 void SmileiMPI::send(Field* field, int to, int tag)
 {
-    MPI_Send( &((*field)(0)),field->number_of_points_, MPI_DOUBLE, to, tag, MPI_COMM_WORLD );
+    double * field_ptr = field->data_device_!=nullptr ? field->data_device_ : &( ( *field )( 0 ) );
+    MPI_Send(field_ptr ,field->number_of_points_, MPI_DOUBLE, to, tag, MPI_COMM_WORLD );
+    //MPI_Send( &((*field)(0)),field->number_of_points_, MPI_DOUBLE, to, tag, MPI_COMM_WORLD );
 
 } // End isend ( Field )
 
@@ -2243,7 +2245,9 @@ void SmileiMPI::recv( Field *field, int from, int tag )
     MPI_Status status;
 
     //origin shifts the reception position in the array and reduces the received buffer size.
-    MPI_Recv( &( ( *field )( 0 ) ), field->number_of_points_, MPI_DOUBLE, from, tag, MPI_COMM_WORLD, &status );
+    double * field_ptr = field->data_device_!=nullptr ? field->data_device_ : &( ( *field )( 0 ) );
+    MPI_Recv( field_ptr, field->number_of_points_, MPI_DOUBLE, from, tag, MPI_COMM_WORLD, &status );
+    //MPI_Recv( &( ( *field )( 0 ) ), field->number_of_points_, MPI_DOUBLE, from, tag, MPI_COMM_WORLD, &status );
 
 } // End recv ( Field )
 
