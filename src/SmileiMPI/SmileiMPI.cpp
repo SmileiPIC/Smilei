@@ -1278,7 +1278,6 @@ void SmileiMPI::isend( ElectroMagn *EM, int to, int &irequest, vector<MPI_Reques
 //      irequest++;
 
 //  #else
-
     isend( EM->Ex_, to, tag+irequest, requests[irequest] );
     irequest++;
     isend( EM->Ey_, to, tag+irequest, requests[irequest] );
@@ -2165,8 +2164,10 @@ void SmileiMPI::recv( ElectroMagn *EM, int from, int &tag, unsigned int nmodes, 
 
 void SmileiMPI::isend( Field *field, int to, int tag, MPI_Request &request )
 {
-
-    MPI_Isend( &( ( *field )( 0 ) ), field->size(), MPI_DOUBLE, to, tag, MPI_COMM_WORLD, &request );
+    double * field_ptr = field->data_device_!=nullptr ? field->data_device_ : &( ( *field )( 0 ) );
+    MPI_Isend(field_ptr, field->number_of_points_, MPI_DOUBLE, to, tag, MPI_COMM_WORLD, &request );
+ 
+    //MPI_Isend( &( ( *field )( 0 ) ), field->size(), MPI_DOUBLE, to, tag, MPI_COMM_WORLD, &request );
 
 } // End isend ( Field )
 
@@ -2243,7 +2244,6 @@ void SmileiMPI::recv( Field *field, int from, int tag )
 {
 
     MPI_Status status;
-
     //origin shifts the reception position in the array and reduces the received buffer size.
     double * field_ptr = field->data_device_!=nullptr ? field->data_device_ : &( ( *field )( 0 ) );
     MPI_Recv( field_ptr, field->number_of_points_, MPI_DOUBLE, from, tag, MPI_COMM_WORLD, &status );

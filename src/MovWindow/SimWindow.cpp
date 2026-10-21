@@ -144,8 +144,6 @@ void SimWindow::shift( VectorPatch &vecPatches, SmileiMPI *smpi, Params &params,
             vecPatches( ipatch )->EMfields->laserDisabled();
 	}
    
-
-        
 #ifndef _NO_MPI_TM
         #pragma omp for schedule(static) private(mypatch)
 #endif
@@ -175,7 +173,7 @@ void SimWindow::shift( VectorPatch &vecPatches, SmileiMPI *smpi, Params &params,
                         // The tag is the patch number in the receiver vector of patches 
                         // in order to avoid too large tags not supported by some MPI versions.
 #if defined ( SMILEI_ACCELERATOR_GPU )
-                        mypatch->copyFieldsFromDeviceToHost(); // only for mpi rank > 0, the left most will be deleted ...
+                        //mypatch->copyFieldsFromDeviceToHost(); // only for mpi rank > 0, the left most will be deleted ...
                         for( unsigned int ispec = 0; ispec < mypatch->vecSpecies.size(); ispec++ ) {
                             mypatch->vecSpecies[ispec]->copyParticlesFromDeviceToHost();
                         }
@@ -250,9 +248,10 @@ void SimWindow::shift( VectorPatch &vecPatches, SmileiMPI *smpi, Params &params,
                 //Position new patch
                 vecPatches.patches_[patch_to_be_created[thread][j]] = mypatch ;
 #if defined ( SMILEI_ACCELERATOR_GPU )
-                //mypatch->allocateFieldsOnDevice();
+                mypatch->allocateFieldsOnDevice();
                 // need to swap buffers with a patch that will be deleted
-                mypatch->transferDeviceFieldsFromAnotherPatch(delete_patches_[j + thread*patch_to_be_created[thread].size()]);
+                //mypatch->transferDeviceFieldsFromAnotherPatch(delete_patches_[j + thread*patch_to_be_created[thread].size()]);
+		// if load balancing activated , switch to mypatch->allocateFieldsOnDevice(); instead since we cannot guarantee that number of patch de be deleted == patch to be created
 #endif
                 //Receive Patch if necessary
                 if( mypatch->MPI_neighbor_[0][1] != MPI_PROC_NULL ) {
@@ -429,7 +428,8 @@ void SimWindow::shift( VectorPatch &vecPatches, SmileiMPI *smpi, Params &params,
 
 #if defined ( SMILEI_ACCELERATOR_GPU )
                     // Initializes only field data structures, particle data structure are initialized separately
-                    mypatch->copyFieldsFromHostToDevice();
+                    if( mypatch->MPI_neighbor_[0][1] == MPI_PROC_NULL ) mypatch->copyFieldsFromHostToDevice();
+		    // only for the rightmost patches
 #endif
 
                 } // end j loop
