@@ -221,13 +221,12 @@ namespace smilei {
                 static void DeviceMemoryCopy( T* a_destination, const T* a_source, std::size_t a_count );
 
             protected:
-                static void  DoDeviceAllocate( const void* a_host_pointer, std::size_t a_count, std::size_t an_object_size, void*& a_device_pointer );
+                static void  DoDeviceAllocate( std::size_t a_count, std::size_t an_object_size, void*& a_device_pointer );
                 static void  DoDeviceAllocateAndCopyHostToDevice( void* a_host_pointer, std::size_t a_count, std::size_t an_object_size, void*& a_device_pointer );
                 static void  DoCopyHostToDevice( void* a_host_pointer, std::size_t a_count, std::size_t an_object_size, void* a_device_pointer );
                 static void  DoCopyDeviceToHost( void* a_host_pointer, std::size_t a_count, std::size_t an_object_size, void* a_device_pointer  );
                 static void  DoCopyDeviceToHostAndDeviceFree( void* a_host_pointer, std::size_t a_count, std::size_t an_object_size, void*& a_device_pointer );
                 static void  DoDeviceFree( void*& a_device_pointer );//, std::size_t a_count, std::size_t an_object_size );
-                static void* DoGetDevicePointer( const void* a_host_pointer );
                 static void  DoDeviceMemoryCopy( void* a_destination, const void* a_source, std::size_t a_count, std::size_t an_object_size );
                 static void  DoresizeDeviceBuffer( void*& a_device_ptr, std::size_t old_size, std::size_t new_size, std::size_t element_size );
             };
@@ -387,12 +386,13 @@ namespace smilei {
             // HostDeviceMemoryManagement methods definition
             ////////////////////////////////////////////////////////////////////////////////
 
+            // TODO : takes const T* a_host_pointer but never uses it -> to be removed
             template <typename T>
             void HostDeviceMemoryManagement::DeviceAllocate( const T* a_host_pointer, std::size_t a_count, T*& a_device_pointer )
             {
                 static_assert( std::is_pod<T>::value, "" );
                 void* device_pointer = a_device_pointer;
-                DoDeviceAllocate( a_host_pointer, a_count, sizeof( T ), device_pointer );
+                DoDeviceAllocate( a_count, sizeof( T ), device_pointer );
                 a_device_pointer = static_cast<T*>( device_pointer );
             }
 
