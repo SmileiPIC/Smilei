@@ -70,6 +70,7 @@ Changes made in the repository (not released)
   * Laser envelope: fixed on-axis noise in AMcylindrical simulations using interpolation order 1.
   * Fix PML envelope size definition in 3D geometry.
   * Fix bug of repeated RNG seed  when the moving window is active.
+  * Fixed bug when ``custom_oversize`` is used in ``AMcylindrical`` geometry: now that parameter acts only on the longitudinal direction.
 
 * **Experimental**
 
