@@ -2318,7 +2318,7 @@ As an example::
 
   Note that here the focus is given in [x] coordinates, since it propagates on the `r=0` axis .
 
-.. rubric:: 11. Defining flattened Gaussian beams
+.. rubric:: 11. Defining flattened Gaussian laser beams
 
 ..
 
@@ -2350,7 +2350,9 @@ As an example::
   at focus only for ``order_N=0`` (i.e. for a Gaussian beam).
 
 
-  In ``2Dcartesian geometry`` the laser creator for a flattened Gaussian beam is::
+  In ``2Dcartesian`` geometry, the transverse part of a flattened Gaussian beam 
+  is defined through a sum of Hermite-Gauss modes that satisfy the paraxial wave equation 
+  in that geometry. The corresponding laser creator is::
 
       LaserSquareFlattenedGaussian2D(
           box_side         = "xmin",
@@ -2365,23 +2367,22 @@ As an example::
           order_N          = 10,
           flattened_intensity_position="far_from_focus"
       )
+  
+  Note that no creator for a flattened Gaussian beam defined as sum of Laguerre-Gauss modes
+  exists in ``2Dcartesian`` geometry, since those modes are not a solution of the paraxial
+  wave equation in that geometry.
 
-  In ``AMcylindrical`` geometry, the laser creator is::
-
-      LaserCircularFlattenedGaussianAM(
-          box_side         = "xmin",
-          a0               = 1.,
-          omega            = 1.,
-          focus            = [50.],
-          waist            = 3.,
-          polarization_phi = 0.,
-          ellipticity      = 0.,
-          time_envelope    = tconstant(),
-          order_N          = 10,
-          flattened_intensity_position="far_from_focus"
-      )
-
-  In ``3Dcartesian`` geometry, the laser creator is::
+  In ``3Dcartesian`` geometry, the transverse part of a flattened Gaussian beam 
+  can be defined by a sum of either Laguerre-Gauss modes or Hermite-Gauss modes. 
+  
+  In ``3Dcartesian`` geometry (as well as in ``AMcylindrical`` geometry), 
+  a flattened Gaussian beam defined through a sum of Laguerre-Gauss modes has 
+  rotational symmetry with respect to the propagation axis.
+  For ``order_N``>0, the transverse intensity distribution at focus and far from focus 
+  can be either a central circular spot surrounded by rings or a circular shape 
+  (depending on the chosen ``flattened_intensity_position``).
+  The corresponding laser creator for this circular flattened Gaussian beam 
+  in ``3Dcartesian`` geometry is::
 
           LaserCircularFlattenedGaussian3D(
               box_side         = "xmin",
@@ -2397,7 +2398,50 @@ As an example::
               flattened_intensity_position="far_from_focus"
           )
 
-  Compared to the creators for Gaussian beams two additional arguments are present:
+  A flattened Gaussian beam defined through a sum of Hermite-Gauss modes is symmetric 
+  under rotations around the propagation axis by multiples of 90 degrees. 
+  For ``order_N``>0, the transverse intensity distribution at focus and far from focus 
+  can be either a cross-like pattern or a square-like shape 
+  (depending on the chosen ``flattened_intensity_position``).
+  The corresponding laser creator for this square flattened Gaussian beam
+  in ``3Dcartesian`` geometry is::
+
+          LaserSquareFlattenedGaussian3D(
+              box_side         = "xmin",
+              a0               = 1.,
+              omega            = 1.,
+              focus            = [50., 40., 40.],
+              waist            = 3.,
+              incidence_angle  = [0., 0.1],
+              polarization_phi = 0.,
+              ellipticity      = 0.,
+              time_envelope    = tconstant(),
+              order_N          = 10,
+              flattened_intensity_position="far_from_focus"
+          )
+
+  In ``AMcylindrical`` geometry, the transverse part of a flattened Gaussian beam 
+  is defined through a sum of Laguerre-Gauss modes. The corresponding laser creator is::
+
+          LaserCircularFlattenedGaussianAM(
+              box_side         = "xmin",
+              a0               = 1.,
+              omega            = 1.,
+              focus            = [50.],
+              waist            = 3.,
+              polarization_phi = 0.,
+              ellipticity      = 0.,
+              time_envelope    = tconstant(),
+              order_N          = 10,
+              flattened_intensity_position="far_from_focus"
+          )
+          
+  Currently no creator for a flattened Gaussian beam defined as sum of Hermite-Gauss modes
+  exists in ``AMcylindrical`` geometry. That definition would require many azimuthal modes,
+  thus a ``3Dcartesian`` geometry would be more suited.
+
+  Compared to the creators for Gaussian beams, two additional arguments are present
+  in all the flattened Gaussian beam profiles:
 
     .. py:data:: order_N
 
@@ -2745,9 +2789,15 @@ the evolution of the laser), the polarization angle of the laser plays no role i
 
 .. rubric:: 6. Defining a flattened Gaussian laser envelope
 
-A flattened Gaussian beam envelope can be defined in 2D::
+The flattened Gaussian lasers corresponding to the profiles 
+``LaserEnvelopeSquareFlattenedGaussian2D``, ``LaserEnvelopeCircularFlattenedGaussian3D``,
+``LaserEnvelopeSquareFlattenedGaussian3D``, ``LaserEnvelopeCircularFlattenedGaussianAM``
+propagating along the `x` axis can be defined also as laser envelopes.
+Their ``LaserEnvelope`` creators are reported in the following.
 
-    LaserEnvelopeSquareFlattenedGaussian(
+Flattened Gaussian beam in ``2Dcartesian`` geometry::
+
+    LaserEnvelopeSquareFlattenedGaussian2D(
         a0              = 1.,
         focus           = [150., 40.],
         waist           = 30.,
@@ -2760,7 +2810,7 @@ A flattened Gaussian beam envelope can be defined in 2D::
         flattened_intensity_position="far_from_focus",
     )
 
-A circular flattened Gaussian beam envelope can be defined in 3D as well::
+Circular flattened Gaussian beam in ``3Dcartesian`` geometry::
 
     LaserEnvelopeCircularFlattenedGaussian3D(
         a0              = 1.,
@@ -2775,7 +2825,22 @@ A circular flattened Gaussian beam envelope can be defined in 3D as well::
         flattened_intensity_position="far_from_focus",
     )
 
-A circular flattened Gaussian beam envelope can be defined in ``AMcylindrical`` geometry as well::
+Square flattened Gaussian beam in ``3Dcartesian`` geometry::
+
+    LaserEnvelopeSquareFlattenedGaussian3D(
+        a0              = 1.,
+        focus           = [150., 40., 40.],
+        waist           = 30.,
+        time_envelope   = tgaussian(center=150., fwhm=40.),
+        envelope_solver = 'explicit',
+        Envelope_boundary_conditions = [ ["reflective"] ],
+        polarization_phi = 0.,
+        ellipticity      = 0.,
+        order_N          = 10,
+        flattened_intensity_position="far_from_focus",
+    )
+
+Circular flattened Gaussian beam in ``AMcylindrical`` geometry::
 
     LaserEnvelopeCircularFlattenedGaussianAM(
         a0              = 1.,
@@ -2793,7 +2858,8 @@ A circular flattened Gaussian beam envelope can be defined in ``AMcylindrical`` 
 for these ``LaserEnvelope`` creators, the arguments are defined as for the 
 ``LaserEnvelope`` creators for Gaussian beams, with the two additional arguments
 ``order_N`` and ``flattened_intensity_position`` defined as for the corresponding ``LaserSquareFlattenedGaussian2D``,
-``LaserCircularFlattenedGaussian3D`` creators.
+``LaserCircularFlattenedGaussian3D``, ``LaserSquareFlattenedGaussian3D``, 
+``LaserCircularFlattenedGaussianAM`` creators.
 
 
 ----
