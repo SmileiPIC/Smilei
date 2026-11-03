@@ -77,7 +77,7 @@ void ProjectorAM2Order::currents(   ElectroMagnAM *emAM,
     // arrays used for the Esirkepov projection method
     double  Sl0[5], Sl1[5], Sr0[5], Sr1[5], DSl[5], DSr[5];
     complex<double>  Jl_p[5], Jr_p[5];
-    complex<double> e_delta, e_delta_m1, e_bar, e_bar_m1, C_m = 1.; //, C_m_old;
+    complex<double> e_delta, e_delta_conj, e_delta_m1, e_bar, e_bar_m1, C_m = 1.; //, C_m_old;
     complex<double> *Jl, *Jr, *Jt, *rho;
 
     for( unsigned int i=0; i<5; i++ ) {
@@ -182,7 +182,9 @@ void ProjectorAM2Order::currents(   ElectroMagnAM *emAM,
         Jr_p[j] =  Jr_p[j+1] * Vd[j] + tmpJr[j];
     }
 
+    //temporary values used for mode 0 only
     e_delta = 0.5;
+    e_delta_conj = 1.5;
 
     //Compute division by R in advance for Jt and rho evaluation.
     for( unsigned int j=0 ; j<5 ; j++ ) {
@@ -194,6 +196,7 @@ void ProjectorAM2Order::currents(   ElectroMagnAM *emAM,
 
         if (imode > 0){
             e_delta *= e_delta_m1;
+            e_delta_conj = std::conj(e_delta);
             e_bar *= e_bar_m1;
             C_m = 2. * e_bar ; //multiply modes > 0 by 2 and C_m = 1 otherwise.
             crt_p = charge_weight*Icpx*e_bar / ( dt*( double )imode )*2.*r_bar;
@@ -245,7 +248,7 @@ void ProjectorAM2Order::currents(   ElectroMagnAM *emAM,
             iloc = ( i+ipo )*nprimr_ + jpo;
             for( unsigned int j=0 ; j<5 ; j++ ) {
                 linindex = iloc+j;
-                Jt [linindex] -= crt_p*(Sr1[j]*Sl1[i]*( e_delta-1. ) - Sr0[j]*Sl0[i]*(std::conj(e_delta) - 1.));
+                Jt [linindex] -= crt_p*(Sr1[j]*Sl1[i]*( e_delta-1. ) - Sr0[j]*Sl0[i]*(e_delta_conj - 1.));
             }
         }
 
