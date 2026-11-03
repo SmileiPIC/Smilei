@@ -3054,7 +3054,7 @@ def LaserEnvelopeCircularFlattenedGaussianAM( box_side="xmin", a0=1., omega=1., 
     # define the profile for the LaserEnvelope block
     if (box_side=="inside"):
         def envelope_profile(x,r,t):
-            return circular_flattened_Gaussian_beamAM(x,r)*time_envelope(t)
+            return circular_flattened_Gaussian_beamAM(x,r)*(np.vectorize(time_envelope)(t))
     elif (box_side=="xmin"):
         # At xmin, the transverse part is multiplied by the time profile.
         # To avoid recalculating the transverse part at each timestep, 
@@ -3066,7 +3066,7 @@ def LaserEnvelopeCircularFlattenedGaussianAM( box_side="xmin", a0=1., omega=1., 
         def envelope_profile(r,t):
             if np.ndim(r) > 0:
                 # call with arrays (e.g. Smilei's test of the profile at startup): no caching
-                return circular_flattened_Gaussian_beamAM(0.,r)*time_envelope(t)
+                return circular_flattened_Gaussian_beamAM(0.,r)*(np.vectorize(time_envelope)(t))
             if r not in spatial_envelope_at_xmin:
                 # first time this r is met: compute it and store it
                 spatial_envelope_at_xmin[r] = circular_flattened_Gaussian_beamAM(0.,r)
