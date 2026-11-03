@@ -3019,7 +3019,7 @@ def LaserEnvelopeCircularFlattenedGaussianAM( box_side="xmin", a0=1., omega=1., 
 
         # x and r can be numbers or arrays: they are treated as arrays (at least 1 element)
         # so that the mask below always works, and the result is given back with the shape of the inputs
-        input_shape      = np.broadcast_shapes(np.shape(x), np.shape(r))
+        input_shape      = np.broadcast(x, r).shape
         x, r             = np.broadcast_arrays(np.atleast_1d(np.asarray(x, dtype=float)),
                                                np.atleast_1d(np.abs(np.asarray(r, dtype=float))))
 
