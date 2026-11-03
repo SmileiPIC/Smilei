@@ -758,7 +758,7 @@ def LaserSquareFlattenedGaussian2D( box_side="xmin", a0=1., omega=1., focus=None
         else:
             delay               = longitudinal_coordinate - longitudinal_coordinate_reference
             retarded_time       = t - delay
-            time_envelope_value = np.vectorize(time_envelope)(retarded_time)
+            time_envelope_value = time_envelope(retarded_time)
         return ( rectangular_flattened_Gaussian_beam2D(longitudinal_coordinate, transverse_coordinate)
                  * time_envelope_value
                  * np.exp(-1j*omega*retarded_time)
@@ -1839,7 +1839,7 @@ def LaserCircularFlattenedGaussian3D( box_side="xmin", a0=1., omega=1., focus=No
         else:
             delay               = longitudinal_coordinate - longitudinal_coordinate_reference
             retarded_time       = t - delay
-            time_envelope_value = np.vectorize(time_envelope)(retarded_time)
+            time_envelope_value = time_envelope(retarded_time)
         return ( circular_flattened_Gaussian_beam3D(longitudinal_coordinate, radial_coordinate)
                  * time_envelope_value
                  * np.exp(-1j*omega*retarded_time)
