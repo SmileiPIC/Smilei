@@ -487,6 +487,7 @@ def LaserPlanar1D( box_side="xmin", a0=1., omega=1.,
 def LaserEnvelopePlanar1D( a0=1., omega=1., time_envelope=tconstant(),
         envelope_solver = "explicit",box_side = "inside",Envelope_boundary_conditions = [["reflective"]],
         polarization_phi = 0.,ellipticity = 0.):
+    assert box_side in ("xmin", "inside"), "LaserEnvelopePlanar1D: box_side must be either 'inside' or 'xmin'."
     import numpy as np
 
     def spatial_envelope1D(x):
@@ -496,11 +497,9 @@ def LaserEnvelopePlanar1D( a0=1., omega=1., time_envelope=tconstant(),
     if (box_side=="inside"):
         def envelope_profile(x,t):
             return (1.+0.j)*spatial_envelope1D(x)*( time_envelope(t) )
-    elif (box_side=="xmin"):
+    else: # box_side = "xmin"
         def envelope_profile(t):
             return (1.+0.j)*spatial_envelope1D(0)*( time_envelope(t) )
-    else:
-        print("LaserEnvelope error: box_side must be either 'inside' or 'xmin'. ")
 
     # Create Laser Envelope
     LaserEnvelope(
@@ -1440,6 +1439,7 @@ def LaserEnvelopeGaussian2D( a0=1., omega=1., focus=None, waist=3., time_envelop
         envelope_solver = "explicit",box_side = "inside",Envelope_boundary_conditions = [["reflective"]],
         polarization_phi = 0.,ellipticity = 0.):
     import numpy as np
+    assert box_side in ("xmin", "inside"), "LaserEnvelopeGaussian2D: box_side must be either 'inside' or 'xmin'."
     assert len(focus)==2, "LaserEnvelopeGaussian2D: focus must be a list of length 2."
 
     def gaussian_beam2D(x,y):
@@ -1456,11 +1456,9 @@ def LaserEnvelopeGaussian2D( a0=1., omega=1., focus=None, waist=3., time_envelop
     if (box_side=="inside"):
         def envelope_profile(x,y,t):
             return gaussian_beam2D(x,y)*(time_envelope(t))
-    elif (box_side=="xmin"):
+    else: # box_side = "xmin"
         def envelope_profile(y,t):
             return gaussian_beam2D(0,y)*(time_envelope(t))
-    else:
-        print("LaserEnvelope error: box_side must be either 'inside' or 'xmin'. ")
 
     # Create Laser Envelope
     LaserEnvelope(
@@ -1479,6 +1477,7 @@ def LaserEnvelopeSquareFlattenedGaussian2D( a0=1., omega=1., focus=None, waist=3
     import numpy as np
     import scipy.special as sp
     assert len(focus)==2, "LaserEnvelopeSquareFlattenedGaussian2D: focus must be a list of length 2."
+    assert box_side in ("xmin", "inside"), "LaserEnvelopeSquareFlattenedGaussian2D: box_side must be either 'inside' or 'xmin'."
     assert isinstance(order_N, int), "LaserEnvelopeSquareFlattenedGaussian2D: order_N must be an integer."
     assert (
             flattened_intensity_position == "far_from_focus"
@@ -1589,12 +1588,10 @@ def LaserEnvelopeSquareFlattenedGaussian2D( a0=1., omega=1., focus=None, waist=3
     # Return the complex envelope, including the temporal envelope
     if (box_side=="inside"):
         def envelope_profile(x,y,t):
-            return rectangular_flattened_Gaussian_beam2D(x,y)*(time_envelope)(t)
-    elif (box_side=="xmin"):
+            return rectangular_flattened_Gaussian_beam2D(x,y)*(time_envelope(t))
+    else:  # box_side = "xmin"
         def envelope_profile(y,t):
-            return rectangular_flattened_Gaussian_beam2D(0,y)*(time_envelope)(t)
-    else:
-        print("LaserEnvelope error: box_side must be either 'inside' or 'xmin'. ")
+            return rectangular_flattened_Gaussian_beam2D(0,y)*(time_envelope(t))
 
     # Create Laser Envelope
     LaserEnvelope(
@@ -2616,6 +2613,7 @@ def LaserEnvelopeGaussian3D( a0=1., omega=1., focus=None, waist=3., time_envelop
         polarization_phi = 0.,ellipticity = 0.):
     import numpy as np
     assert len(focus)==3, "LaserEnvelopeGaussian3D: focus must be a list of length 3."
+    assert box_side in ("xmin", "inside"), "LaserEnvelopeGaussian3D: box_side must be either 'inside' or 'xmin'."
     
     def gaussian_beam3D(x,y,z):
         polarization_amplitude_factor = 1/np.sqrt(1.+ellipticity**2)
@@ -2630,12 +2628,10 @@ def LaserEnvelopeGaussian3D( a0=1., omega=1., focus=None, waist=3., time_envelop
     
     if (box_side=="inside"):
         def envelope_profile(x,y,z,t):
-            return gaussian_beam3D(x,y,z)*(time_envelope(t))
-    elif (box_side=="xmin"):
+            return gaussian_beam3D(x,y,z)*(np.vectorize(time_envelope)(t))
+    else: # box_side=="xmin"
         def envelope_profile(y,z,t):
             return gaussian_beam3D(0,y,z)*(time_envelope(t))
-    else:
-        print("LaserEnvelope error: box_side must be either 'inside' or 'xmin'. ")
 
     # Create Laser Envelope
     LaserEnvelope(
@@ -2654,6 +2650,7 @@ def LaserEnvelopeCircularFlattenedGaussian3D( a0=1., omega=1., focus=None, waist
     import numpy as np
     import scipy.special as sp
     assert len(focus)==3, "LaserEnvelopeCircularFlattenedGaussian3D: focus must be a list of length 3."
+    assert box_side in ("xmin", "inside"), "LaserEnvelopeCircularFlattenedGaussian3D: box_side must be either 'inside' or 'xmin'."
     assert isinstance(order_N, int), "LaserEnvelopeCircularFlattenedGaussian3D: order_N must be an integer."
     assert flattened_intensity_position in ("far_from_focus", "at_focus"), (
     "LaserEnvelopeCircularFlattenedGaussian3D: flattened_intensity_position must be either 'at_focus' or 'far_from_focus'.")
@@ -2730,12 +2727,10 @@ def LaserEnvelopeCircularFlattenedGaussian3D( a0=1., omega=1., focus=None, waist
 
     if (box_side=="inside"):
         def envelope_profile(x,y,z,t):
-            return circularFlattenedGaussianBeam3D(x,y,z)*(time_envelope(t))
-    elif (box_side=="xmin"):
+            return circularFlattenedGaussianBeam3D(x,y,z)*(np.vectorize(time_envelope)(t))
+    else: # box_side=="xmin"
         def envelope_profile(y,z,t):
             return circularFlattenedGaussianBeam3D(0,y,z)*(time_envelope(t))
-    else:
-        print("LaserEnvelope error: box_side must be either 'inside' or 'xmin'. ")
 
     # Create Laser Envelope
     LaserEnvelope(
@@ -2907,6 +2902,7 @@ def LaserEnvelopeGaussianAM( a0=1., omega=1., focus=None, waist=3., time_envelop
         exit(1)
     elif (len(focus)==2):
         print("WARNING: deprecated focus in LaserEnvelopeGaussianAM should be a list of length 1")
+    assert box_side in ("xmin", "inside"), "LaserEnvelopeGaussianAM: box_side must be either 'inside' or 'xmin'."
 
     def gaussian_beamAM(x,r):
         polarization_amplitude_factor = 1/np.sqrt(1.+ellipticity**2)
@@ -2922,11 +2918,9 @@ def LaserEnvelopeGaussianAM( a0=1., omega=1., focus=None, waist=3., time_envelop
     if (box_side=="inside"):
         def envelope_profile(x,r,t):
             return gaussian_beamAM(x,r)*(time_envelope(t))
-    elif (box_side=="xmin"):
+    else: # box_side = "xmin"
         def envelope_profile(r,t):
             return gaussian_beamAM(0,r)*(time_envelope(t))
-    else:
-        print("LaserEnvelope error: box_side must be either 'inside' or 'xmin'. ")
             
     # Create Laser Envelope
     LaserEnvelope(
@@ -2957,7 +2951,7 @@ def LaserEnvelopeCircularFlattenedGaussianAM( box_side="xmin", a0=1., omega=1., 
 
     assert len(focus)==1, "LaserEnvelopeCircularFlattenedGaussianAM: focus must be a list of length 1."
     assert isinstance(order_N, int), "LaserEnvelopeCircularFlattenedGaussianAM: order_N must be an integer."
-    assert box_side in ("xmin", "inside")
+    assert box_side in ("xmin", "inside"), "LaserEnvelopeCircularFlattenedGaussianAM: box_side must be either 'inside' or 'xmin'."
     assert flattened_intensity_position in ("far_from_focus", "at_focus"), (
     "LaserEnvelopeCircularFlattenedGaussianAM: flattened_intensity_position must be either 'at_focus' or 'far_from_focus'.")
 
@@ -3037,11 +3031,9 @@ def LaserEnvelopeCircularFlattenedGaussianAM( box_side="xmin", a0=1., omega=1., 
     if (box_side=="inside"):
         def envelope_profile(x,r,t):
             return circular_flattened_Gaussian_beamAM(x,r)*(time_envelope(t))
-    elif (box_side=="xmin"):
+    else: # box_side=="xmin"
         def envelope_profile(r,t):
             return circular_flattened_Gaussian_beamAM(0,r)*(time_envelope(t))
-    else:
-        print("LaserEnvelope error: box_side must be either 'inside' or 'xmin'. ")
 
 
     # Create Laser Envelope
