@@ -487,18 +487,18 @@ def LaserPlanar1D( box_side="xmin", a0=1., omega=1.,
 def LaserEnvelopePlanar1D( a0=1., omega=1., time_envelope=tconstant(),
         envelope_solver = "explicit",box_side = "inside",Envelope_boundary_conditions = [["reflective"]],
         polarization_phi = 0.,ellipticity = 0.):
-    from numpy import vectorize, sqrt
+    import numpy as np
 
     def spatial_envelope1D(x):
-        polarization_amplitude_factor = 1/sqrt(1.+ellipticity**2)
+        polarization_amplitude_factor = 1/np.sqrt(1.+ellipticity**2)
         return (a0*polarization_amplitude_factor)
     
     if (box_side=="inside"):
         def envelope_profile(x,t):
-            return spatial_envelope1D(x)*complex( vectorize(time_envelope)(t) )
+            return (1.+0.j)*spatial_envelope1D(x)*( time_envelope(t) )
     elif (box_side=="xmin"):
         def envelope_profile(t):
-            return spatial_envelope1D(0)*complex( vectorize(time_envelope)(t) )
+            return (1.+0.j)*spatial_envelope1D(0)*( time_envelope(t) )
     else:
         print("LaserEnvelope error: box_side must be either 'inside' or 'xmin'. ")
 
@@ -1439,27 +1439,26 @@ def LaserSmoothingPeriodic2D(box_side="xmin", a0=1., omega=1., focus=None, incid
 def LaserEnvelopeGaussian2D( a0=1., omega=1., focus=None, waist=3., time_envelope=tconstant(),
         envelope_solver = "explicit",box_side = "inside",Envelope_boundary_conditions = [["reflective"]],
         polarization_phi = 0.,ellipticity = 0.):
-    import cmath
-    from numpy import exp, sqrt, arctan, vectorize
+    import numpy as np
     assert len(focus)==2, "LaserEnvelopeGaussian2D: focus must be a list of length 2."
 
     def gaussian_beam2D(x,y):
-        polarization_amplitude_factor = 1/sqrt(1.+ellipticity**2)
+        polarization_amplitude_factor = 1/np.sqrt(1.+ellipticity**2)
         Zr = omega * waist**2/2.
-        w  = sqrt(1./(1.+   ( (x-focus[0])/Zr  )**2 ) )
+        w  = np.sqrt(1./(1.+   ( (x-focus[0])/Zr  )**2 ) )
         coeff = omega * (x-focus[0]) * w**2 / (2.*Zr**2)
         phase = coeff * ( (y-focus[1])**2 )
-        exponential_with_total_phase = exp(1j*(phase-arctan( (x-focus[0])/Zr )))
+        exponential_with_total_phase = np.exp(1j*(phase-np.arctan( (x-focus[0])/Zr )))
         invWaist2 = (w/waist)**2
-        spatial_amplitude = a0 *polarization_amplitude_factor * sqrt(w) * exp( -invWaist2*(y-focus[1])**2)
+        spatial_amplitude = a0 *polarization_amplitude_factor * np.sqrt(w) * np.exp( -invWaist2*(y-focus[1])**2)
         return spatial_amplitude * exponential_with_total_phase
         
     if (box_side=="inside"):
         def envelope_profile(x,y,t):
-            return gaussian_beam2D(x,y)*vectorize(time_envelope)(t)
+            return gaussian_beam2D(x,y)*(time_envelope(t))
     elif (box_side=="xmin"):
         def envelope_profile(y,t):
-            return gaussian_beam2D(0,y)*vectorize(time_envelope)(t)
+            return gaussian_beam2D(0,y)*(time_envelope(t))
     else:
         print("LaserEnvelope error: box_side must be either 'inside' or 'xmin'. ")
 
@@ -2615,27 +2614,26 @@ def LaserSmoothingPeriodic3D(box_side="xmin", a0=1., omega=1., focus=None, incid
 def LaserEnvelopeGaussian3D( a0=1., omega=1., focus=None, waist=3., time_envelope=tconstant(),
         envelope_solver = "explicit",Envelope_boundary_conditions = [["reflective"]], box_side = "inside",
         polarization_phi = 0.,ellipticity = 0.):
-    import cmath
-    from numpy import exp, sqrt, arctan, vectorize
+    import numpy as np
     assert len(focus)==3, "LaserEnvelopeGaussian3D: focus must be a list of length 3."
     
     def gaussian_beam3D(x,y,z):
-        polarization_amplitude_factor = 1/sqrt(1.+ellipticity**2)
+        polarization_amplitude_factor = 1/np.sqrt(1.+ellipticity**2)
         Zr = omega * waist**2/2.
-        w  = sqrt(1./(1.+   ( (x-focus[0])/Zr  )**2 ) )
+        w  = np.sqrt(1./(1.+   ( (x-focus[0])/Zr  )**2 ) )
         coeff = omega * (x-focus[0]) * w**2 / (2.*Zr**2)
         phase = coeff * ( (y-focus[1])**2 + (z-focus[2])**2 )
-        exponential_with_total_phase = exp(1j*(phase-arctan( (x-focus[0])/Zr )))
+        exponential_with_total_phase = np.exp(1j*(phase-np.arctan( (x-focus[0])/Zr )))
         invWaist2 = (w/waist)**2
-        spatial_amplitude = a0*polarization_amplitude_factor* w * exp( -invWaist2*(  (y-focus[1])**2 + (z-focus[2])**2 )  )
+        spatial_amplitude = a0*polarization_amplitude_factor* w * np.exp( -invWaist2*(  (y-focus[1])**2 + (z-focus[2])**2 )  )
         return spatial_amplitude * exponential_with_total_phase
     
     if (box_side=="inside"):
         def envelope_profile(x,y,z,t):
-            return gaussian_beam3D(x,y,z)*vectorize(time_envelope)(t)
+            return gaussian_beam3D(x,y,z)*(time_envelope(t))
     elif (box_side=="xmin"):
         def envelope_profile(y,z,t):
-            return gaussian_beam3D(0,y,z)*vectorize(time_envelope)(t)
+            return gaussian_beam3D(0,y,z)*(time_envelope(t))
     else:
         print("LaserEnvelope error: box_side must be either 'inside' or 'xmin'. ")
 
@@ -2903,8 +2901,7 @@ def LaserEnvelopeGaussianAM( a0=1., omega=1., focus=None, waist=3., time_envelop
         Env_pml_kappa_parameters = [[1.00,1.00,2],[1.00,1.00,2],[1.00,1.00,2]],
         Env_pml_alpha_parameters = [[0.90,0.90,1],[0.75,0.75,1],[0.75,0.75,1]],
         polarization_phi = 0.,ellipticity = 0.):
-    import cmath
-    from numpy import exp, sqrt, arctan, vectorize
+    import numpy as np
     if (len(focus)<1) or (len(focus)>2): 
         print("ERROR: focus should be a list of length 1")
         exit(1)
@@ -2912,22 +2909,22 @@ def LaserEnvelopeGaussianAM( a0=1., omega=1., focus=None, waist=3., time_envelop
         print("WARNING: deprecated focus in LaserEnvelopeGaussianAM should be a list of length 1")
 
     def gaussian_beamAM(x,r):
-        polarization_amplitude_factor = 1/sqrt(1.+ellipticity**2)
+        polarization_amplitude_factor = 1/np.sqrt(1.+ellipticity**2)
         Zr = omega * waist**2/2.
-        w  = sqrt(1./(1.+   ( (x-focus[0])/Zr  )**2 ) )
+        w  = np.sqrt(1./(1.+   ( (x-focus[0])/Zr  )**2 ) )
         coeff = omega * (x-focus[0]) * w**2 / (2.*Zr**2)
         phase = coeff * ( r**2 )
-        exponential_with_total_phase = exp(1j*(phase-arctan( (x-focus[0])/Zr )))
+        exponential_with_total_phase = np.exp(1j*(phase-np.arctan( (x-focus[0])/Zr )))
         invWaist2 = (w/waist)**2
-        spatial_amplitude = a0 * omega * polarization_amplitude_factor * w * exp( -invWaist2*(  r**2  ) )
+        spatial_amplitude = a0 * polarization_amplitude_factor * w * np.exp( -invWaist2*(  r**2  ) )
         return spatial_amplitude  * exponential_with_total_phase
         
     if (box_side=="inside"):
         def envelope_profile(x,r,t):
-            return gaussian_beamAM(x,r)*vectorize(time_envelope)(t)
+            return gaussian_beamAM(x,r)*(time_envelope(t))
     elif (box_side=="xmin"):
         def envelope_profile(r,t):
-            return gaussian_beamAM(0,r)*vectorize(time_envelope)(t)
+            return gaussian_beamAM(0,r)*(time_envelope(t))
     else:
         print("LaserEnvelope error: box_side must be either 'inside' or 'xmin'. ")
             
@@ -2957,7 +2954,6 @@ def LaserEnvelopeCircularFlattenedGaussianAM( box_side="xmin", a0=1., omega=1., 
 
     import numpy as np
     import scipy.special as sp
-    from numpy import exp, sqrt, arctan, vectorize
 
     assert len(focus)==1, "LaserEnvelopeCircularFlattenedGaussianAM: focus must be a list of length 1."
     assert isinstance(order_N, int), "LaserEnvelopeCircularFlattenedGaussianAM: order_N must be an integer."
@@ -2966,7 +2962,7 @@ def LaserEnvelopeCircularFlattenedGaussianAM( box_side="xmin", a0=1., omega=1., 
     "LaserEnvelopeCircularFlattenedGaussianAM: flattened_intensity_position must be either 'at_focus' or 'far_from_focus'.")
 
     # Polarization
-    polarization_amplitude_factor = 1/sqrt(1.+ellipticity**2)
+    polarization_amplitude_factor = 1/np.sqrt(1.+ellipticity**2)
 
     # waist and Rayleigh length
     waist_corrected = (
@@ -3040,10 +3036,10 @@ def LaserEnvelopeCircularFlattenedGaussianAM( box_side="xmin", a0=1., omega=1., 
     # define the profile for the LaserEnvelope block
     if (box_side=="inside"):
         def envelope_profile(x,r,t):
-            return circular_flattened_Gaussian_beamAM(x,r)*vectorize(time_envelope)(t)
+            return circular_flattened_Gaussian_beamAM(x,r)*(time_envelope(t))
     elif (box_side=="xmin"):
         def envelope_profile(r,t):
-            return circular_flattened_Gaussian_beamAM(0,r)*vectorize(time_envelope)(t)
+            return circular_flattened_Gaussian_beamAM(0,r)*(time_envelope(t))
     else:
         print("LaserEnvelope error: box_side must be either 'inside' or 'xmin'. ")
 
