@@ -2937,7 +2937,7 @@ def LaserEnvelopeGaussianAM( a0=1., omega=1., focus=None, waist=3., time_envelop
     )
 
 def LaserEnvelopeCircularFlattenedGaussianAM( box_side="xmin", a0=1., omega=1., focus=None, waist=3.,
-        polarization_phi=0., ellipticity=0., time_envelope=tconstant(), order_N=0,
+        polarization_phi=0., ellipticity=0., time_envelope=tconstant(), order_N=10,
         envelope_solver = "explicit",
         Envelope_boundary_conditions = [["reflective"]],
         Env_pml_sigma_parameters = [[0.90,2],[10.0,2],[10.0,2]],
@@ -2996,8 +2996,12 @@ def LaserEnvelopeCircularFlattenedGaussianAM( box_side="xmin", a0=1., omega=1., 
     # circular flattened Gaussian definition in AM Cartesian geometry
     def circular_flattened_Gaussian_beamAM(x,r):
 
-        # compute constant terms at x=0
-        # x                = 0.
+        # x and r can be numbers or arrays: they are treated as arrays (at least 1 element)
+        # so that the mask below always works, and the result is given back with the shape of the inputs
+        input_shape      = np.broadcast_shapes(np.shape(x), np.shape(r))
+        x, r             = np.broadcast_arrays(np.atleast_1d(np.asarray(x, dtype=float)),
+                                               np.atleast_1d(np.abs(np.asarray(r, dtype=float))))
+
         # LG mode waist at x
         w                = waist_corrected * np.sqrt(1 + ((x-focus[0]) /x_R)**2)
         # LG mode Gouy phase argument at x, to multiply by the the mode factor
@@ -3005,36 +3009,47 @@ def LaserEnvelopeCircularFlattenedGaussianAM( box_side="xmin", a0=1., omega=1., 
         # LG mode curved wavefront at x
         one_ov_R         = (x - focus[0]) / ((x - focus[0])**2 + x_R**2)
 
-        r                = np.asarray(np.abs(r))
         curved_phase_r   = np.exp(1j * omega * r**2 * one_ov_R / 2 )
         # LG mode exponential decay
         exp_along_r      = np.exp(-r**2 / w**2)
         # precompute the Laguerre polynomials
         mask             = exp_along_r > 0.
         r_sq_scaled      = 2 * r**2 / w**2
-        L                = np.zeros((N+1,) + r.shape, dtype=float)
+        L                = np.zeros((order_N+1,) + r.shape, dtype=float)
         if np.any(mask):
-            L[:, mask]   = Laguerre_polynomials(r_sq_scaled[mask], N)     # Only evaluate Laguerre polynomials where the Gaussian has not underflown to zero
-            L            = np.nan_to_num(L,nan=0.0,posinf=0.0,neginf=0.0) # convert the nan to zero, that can happen only when the exponential is ~0
+            L[:, mask]   = Laguerre_polynomials(r_sq_scaled[mask], order_N) # Only evaluate Laguerre polynomials where the Gaussian has not underflown to zero
+            L            = np.nan_to_num(L,nan=0.0,posinf=0.0,neginf=0.0)   # convert the nan to zero, that can happen only when the exponential is ~0
 
         # sum the LG modes parts that change for each mode
-        LG_field_along_r = np.zeros_like(r,dtype=complex)
+        LG_field_along_r = np.zeros(r.shape,dtype=complex)
         for n in range(0, order_N+1):
             LG_field_along_r += cn[n] * L[n] * np.exp(-1j*(2*n+1.)*Gouy_phase_arg)
 
         # multiply by the part in common for all modes
         LG_field_along_r = LG_field_along_r * exp_along_r * curved_phase_r * (waist_corrected/w)
 
-        return a0*polarization_amplitude_factor*LG_field_along_r/normalization_constant
+        return (a0*polarization_amplitude_factor*LG_field_along_r/normalization_constant).reshape(input_shape)[()]
 
     # define the profile for the LaserEnvelope block
     if (box_side=="inside"):
         def envelope_profile(x,r,t):
-            return circular_flattened_Gaussian_beamAM(x,r)*(time_envelope(t))
-    else: # box_side=="xmin"
+            return circular_flattened_Gaussian_beamAM(x,r)*time_envelope(t)
+    elif (box_side=="xmin"):
+        # At xmin, the transverse part is multiplied by the time profile.
+        # To avoid recalculating the transverse part at each timestep, 
+        # a dictionary is created to store previously computed values of the transverse profile.
+        # If a new r coordinate is encountered, it is added to the dictionary with the 
+        # corresponding value of the transverse profile. 
+        # This makes the laser injection quicker, especially for high order_N. 
+        spatial_envelope_at_xmin = {}
         def envelope_profile(r,t):
-            return circular_flattened_Gaussian_beamAM(0,r)*(time_envelope(t))
-
+            if np.ndim(r) > 0:
+                # call with arrays (e.g. Smilei's test of the profile at startup): no caching
+                return circular_flattened_Gaussian_beamAM(0.,r)*time_envelope(t)
+            if r not in spatial_envelope_at_xmin:
+                # first time this r is met: compute it and store it
+                spatial_envelope_at_xmin[r] = circular_flattened_Gaussian_beamAM(0.,r)
+            return spatial_envelope_at_xmin[r]*time_envelope(t)
 
     # Create Laser Envelope
     LaserEnvelope(
