@@ -35,7 +35,7 @@ std::complex<double> Function_Python1D::complexValueAt( double time )
 {
     std::complex<double> v;
     SMILEI_PY_ACQUIRE_GIL
-    v = PyTools::runPyFunction( py_profile, time );
+    v = PyTools::runPyFunction<std::complex<double>>( py_profile, time );
     SMILEI_PY_RELEASE_GIL
     return v;
 }
