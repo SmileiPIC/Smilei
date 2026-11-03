@@ -1585,7 +1585,7 @@ def LaserEnvelopeSquareFlattenedGaussian2D( a0=1., omega=1., focus=None, waist=3
         # Multiply by the part in common for all modes
         HG_field_along_y = HG_field_along_y * exp_along_y * curved_phase_y * np.sqrt(waist_corrected/w)
 
-        return a0*omega*polarization_amplitude_factor*HG_field_along_y/normalization_constant
+        return a0*polarization_amplitude_factor*HG_field_along_y/normalization_constant
 
     # Return the complex envelope, including the temporal envelope
     if (box_side=="inside"):
@@ -3035,7 +3035,7 @@ def LaserEnvelopeCircularFlattenedGaussianAM( box_side="xmin", a0=1., omega=1., 
         # multiply by the part in common for all modes
         LG_field_along_r = LG_field_along_r * exp_along_r * curved_phase_r * (waist_corrected/w)
 
-        return a0*omega*polarization_amplitude_factor*LG_field_along_r/normalization_constant
+        return a0*polarization_amplitude_factor*LG_field_along_r/normalization_constant
 
     # define the profile for the LaserEnvelope block
     if (box_side=="inside"):
