@@ -166,8 +166,8 @@ void LaserEnvelopeAM::initEnvelopeInsideTheWindow( Patch *patch, ElectroMagn *EM
             ( *Env_Eabs2Dcyl )( i, j-1 )  = ( *Env_Eabs2Dcyl )( i, j+1 );
             ( *Env_Eabs2Dcyl )( i, j-2 )  = ( *Env_Eabs2Dcyl )( i, j+2 );
             // Axis BC on |Ex|
-            ( *Env_Exabs2Dcyl )( i, j-1 ) = ( *Env_Eabs2Dcyl )( i, j+1 );
-            ( *Env_Exabs2Dcyl )( i, j-2 ) = ( *Env_Eabs2Dcyl )( i, j+2 );
+            ( *Env_Exabs2Dcyl )( i, j-1 ) = ( *Env_Exabs2Dcyl )( i, j+1 );
+            ( *Env_Exabs2Dcyl )( i, j-2 ) = ( *Env_Exabs2Dcyl )( i, j+2 );
             
                   
         } // end l loop
@@ -204,9 +204,9 @@ void LaserEnvelopeAM::injectEnvelopeFromXmin( Patch *patch, Params &params, doub
         }
         
         if (isYmin){ // axis BC
-            unsigned int j = 2;  // j_p=2 corresponds to r=0    
+            unsigned int j = 2;  // j_p=2 corresponds to r=0
             ( *A2D  )( oversize_-1, j-1 )  = ( *A2D  )( oversize_-1, j+1 );
-            ( *A02D )( oversize_-1, j-2 )  = ( *A02D )( oversize_-1, j+2 );  
+            ( *A02D )( oversize_-1, j-1 )  = ( *A02D )( oversize_-1, j+1 );
         }
         
         if (envelope_solver=="explicit_reduced_dispersion"){
