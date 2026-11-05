@@ -1557,7 +1557,11 @@ def LaserEnvelopeSquareFlattenedGaussian2D( a0=1., omega=1., focus=None, waist=3
 
     # Square flattened Gauss definition in 2D Cartesian geometry
     def rectangular_flattened_Gaussian_beam2D(x,y):
-        x, y             = np.broadcast_arrays(x, y)
+        # x and y can be numbers or arrays: they are treated as arrays (at least 1 element)
+        # so that the mask below always works, and the result is given back with the shape of the inputs
+        input_shape      = np.broadcast(x, y).shape
+        x, y             = np.broadcast_arrays(np.atleast_1d(np.asarray(x, dtype=float)),
+                                               np.atleast_1d(np.asarray(y, dtype=float)))
         # HG mode waist at x
         w                = waist_corrected * np.sqrt(1 + ((x-focus[0]) /x_R)**2)
         # HG mode Gouy phase argument at x, to multiply by the the mode factor
@@ -1583,15 +1587,28 @@ def LaserEnvelopeSquareFlattenedGaussian2D( a0=1., omega=1., focus=None, waist=3
         # Multiply by the part in common for all modes
         HG_field_along_y = HG_field_along_y * exp_along_y * curved_phase_y * np.sqrt(waist_corrected/w)
 
-        return a0*polarization_amplitude_factor*HG_field_along_y/normalization_constant
+        return (a0*polarization_amplitude_factor*HG_field_along_y/normalization_constant).reshape(input_shape)[()]
 
     # Return the complex envelope, including the temporal envelope
     if (box_side=="inside"):
         def envelope_profile(x,y,t):
             return rectangular_flattened_Gaussian_beam2D(x,y)*(time_envelope(t))
     else:  # box_side = "xmin"
+        # At xmin, the transverse part is multiplied by the time profile.
+        # To avoid recalculating the transverse part at each timestep,
+        # a dictionary is created to store previously computed values of the transverse profile.
+        # If a new y coordinate is encountered, it is added to the dictionary with the
+        # corresponding value of the transverse profile.
+        # This makes the laser injection quicker, especially for high order_N.
+        spatial_envelope_at_xmin = {}
         def envelope_profile(y,t):
-            return rectangular_flattened_Gaussian_beam2D(0,y)*(time_envelope(t))
+            if np.ndim(y) > 0:
+                # call with arrays: no caching
+                return rectangular_flattened_Gaussian_beam2D(0.,y)*(time_envelope(t))
+            if y not in spatial_envelope_at_xmin:
+                # first time this y is met: compute it and store it
+                spatial_envelope_at_xmin[y] = rectangular_flattened_Gaussian_beam2D(0.,y)
+            return spatial_envelope_at_xmin[y]*(time_envelope(t))
 
     # Create Laser Envelope
     LaserEnvelope(
