@@ -1719,7 +1719,6 @@ def LaserCircularFlattenedGaussian3D( box_side="xmin", a0=1., omega=1., focus=No
         polarization_phi=0., ellipticity=0., time_envelope=tconstant(), phase_offset=0.,order_N=10,flattened_intensity_position="far_from_focus"):
     import numpy as np
     import scipy.special as sp
-    from math import cos, sin
     global Main
     assert len(Main)==1, "LaserCircularFlattenedGaussian3D profile has been defined before `Main()`"
     assert len(focus)==3, "LaserCircularFlattenedGaussian3D: focus must be a list of length 3."
@@ -1757,10 +1756,10 @@ def LaserCircularFlattenedGaussian3D( box_side="xmin", a0=1., omega=1., focus=No
     # second transverse   e_transverse_2 = ( sin_y*cos_z, sin_y*sin_z,  cos_y )
     # Only the components of the magnetic field tangential to the boundary (box y and z) are injected.
     no_incidence_angle = (list(incidence_angle) == [0.,0.])
-    cos_y              = cos(incidence_angle[0])
-    sin_y              = sin(incidence_angle[0])
-    cos_z              = cos(incidence_angle[1])
-    sin_z              = sin(incidence_angle[1])
+    cos_y              = np.cos(incidence_angle[0])
+    sin_y              = np.sin(incidence_angle[0])
+    cos_z              = np.cos(incidence_angle[1])
+    sin_z              = np.sin(incidence_angle[1])
     cos_y_cos_z        = cos_y*cos_z
     cos_y_sin_z        = cos_y*sin_z
     sin_y_cos_z        = sin_y*cos_z
@@ -1832,9 +1831,12 @@ def LaserCircularFlattenedGaussian3D( box_side="xmin", a0=1., omega=1., focus=No
 
     # Circular flattened Gauss definition in the beam frame
     def circular_flattened_Gaussian_beam3D(longitudinal_coordinate, radial_coordinate):
+        # the coordinates can be numbers or arrays: they are treated as arrays (at least 1 element)
+        # so that the mask below always works, and the result is given back with the shape of the inputs
+        input_shape      = np.broadcast(longitudinal_coordinate, radial_coordinate).shape
         longitudinal_coordinate, radial_coordinate = np.broadcast_arrays(
-                                                     np.asarray(longitudinal_coordinate, dtype=float),
-                                                     np.asarray(np.abs(radial_coordinate), dtype=float))
+                                                     np.atleast_1d(np.asarray(longitudinal_coordinate, dtype=float)),
+                                                     np.atleast_1d(np.asarray(np.abs(radial_coordinate), dtype=float)))
         # LG mode waist
         w                = waist_corrected * np.sqrt(1 + (longitudinal_coordinate/x_R)**2)
         # LG mode Gouy phase argument, to multiply by the the mode factor
@@ -1860,7 +1862,25 @@ def LaserCircularFlattenedGaussian3D( box_side="xmin", a0=1., omega=1., focus=No
         # Multiply by the part in common for all modes
         LG_field_along_r = LG_field_along_r * exp_along_r * curved_phase_r * (waist_corrected/w)
 
-        return LG_field_along_r/normalization_constant
+        return (LG_field_along_r/normalization_constant).reshape(input_shape)[()]
+
+    # On the injection boundary, the transverse part of the field is multiplied by the time profile
+    # and by the carrier, both evaluated at the retarded time of each point of the boundary.
+    # Neither the transverse part nor the delay of each point change in time:
+    # to avoid recalculating them at each timestep,
+    # a dictionary is created to store previously computed values of the transverse profile and of the delay.
+    # If a new (y,z) pair of coordinates is encountered, it is added to the dictionary with the
+    # corresponding values of the transverse profile and of the delay.
+    # By and Bz are computed on different grids (primal and dual):
+    # their (y,z) coordinates are simply different entries of the dictionary.
+    # This makes the laser injection quicker, especially for high order_N.
+    spatial_field_and_delay_on_boundary = {}
+    def spatial_field_and_delay(y, z):
+        longitudinal_coordinate, radial_coordinate = beam_frame_coordinates(np.asarray(y, dtype=float),
+                                                                            np.asarray(z, dtype=float))
+        spatial_field = circular_flattened_Gaussian_beam3D(longitudinal_coordinate, radial_coordinate)
+        delay         = longitudinal_coordinate - longitudinal_coordinate_reference
+        return spatial_field, delay
 
     # Complex field on the injection boundary.
     # A point of the boundary further along the propagation axis than the reference point
@@ -1868,17 +1888,22 @@ def LaserCircularFlattenedGaussian3D( box_side="xmin", a0=1., omega=1., focus=No
     # are retarded, so the pulse front stays perpendicular to the propagation direction.
     # For incidence_angle=[0.,0.] the delay is zero everywhere on the boundary.
     def complex_field_on_boundary(y, z, t):
-        longitudinal_coordinate, radial_coordinate = beam_frame_coordinates(np.asarray(y, dtype=float),
-                                                                            np.asarray(z, dtype=float))
+        if np.ndim(y) > 0 or np.ndim(z) > 0:
+            # call with arrays: no caching
+            spatial_field, delay = spatial_field_and_delay(y, z)
+        else:
+            if (y,z) not in spatial_field_and_delay_on_boundary:
+                # first time this (y,z) pair is met: compute the transverse part and the delay and store them
+                spatial_field_and_delay_on_boundary[(y,z)] = spatial_field_and_delay(y, z)
+            spatial_field, delay = spatial_field_and_delay_on_boundary[(y,z)]
         if no_incidence_angle:
             # no delay along the boundary: time_envelope is called with a scalar, as before
             retarded_time       = t
             time_envelope_value = time_envelope(t)
         else:
-            delay               = longitudinal_coordinate - longitudinal_coordinate_reference
             retarded_time       = t - delay
             time_envelope_value = time_envelope(retarded_time)
-        return ( circular_flattened_Gaussian_beam3D(longitudinal_coordinate, radial_coordinate)
+        return ( spatial_field
                  * time_envelope_value
                  * np.exp(-1j*omega*retarded_time)
                  * np.exp(-1j*phase_offset) )
