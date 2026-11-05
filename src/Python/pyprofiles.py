@@ -582,7 +582,6 @@ def LaserSquareFlattenedGaussian2D( box_side="xmin", a0=1., omega=1., focus=None
         order_N=10,flattened_intensity_position="far_from_focus"):
     import numpy as np
     import scipy.special as sp
-    from math import cos, sin, tan
     global Main
     assert len(Main)==1, "LaserSquareFlattenedGaussian2D profile has been defined before `Main()`"
     assert len(focus)==2, "LaserSquareFlattenedGaussian2D: focus must be a list of length 2."
@@ -616,7 +615,7 @@ def LaserSquareFlattenedGaussian2D( box_side="xmin", a0=1., omega=1., focus=None
 
     # The magnetic field is perpendicular to the propagation direction,
     # only its component tangential to the boundary is injected
-    amplitudeY *= cos(incidence_angle)
+    amplitudeY *= np.cos(incidence_angle)
 
     # Distance, along the beam axis, from the point where the axis crosses the boundary of
     # the box to the focus. It defines the reference point where the carrier phase and
@@ -625,13 +624,13 @@ def LaserSquareFlattenedGaussian2D( box_side="xmin", a0=1., omega=1., focus=None
     if incidence_angle == 0.:
         distance_to_boundary = focus[0]
     else:
-        y_axis_on_boundary = focus[1] - focus[0]*tan(incidence_angle)
+        y_axis_on_boundary = focus[1] - focus[0]*np.tan(incidence_angle)
         if y_axis_on_boundary < 0:
-            distance_to_boundary = focus[1] / sin(incidence_angle)
+            distance_to_boundary = focus[1] / np.sin(incidence_angle)
         elif y_axis_on_boundary < grid_length[1]:
-            distance_to_boundary = focus[0] / cos(incidence_angle)
+            distance_to_boundary = focus[0] / np.cos(incidence_angle)
         else:
-            distance_to_boundary = (focus[1] - grid_length[1]) / sin(incidence_angle)
+            distance_to_boundary = (focus[1] - grid_length[1]) / np.sin(incidence_angle)
     longitudinal_coordinate_reference = -distance_to_boundary
 
     # Waist and Rayleigh length
@@ -702,8 +701,8 @@ def LaserSquareFlattenedGaussian2D( box_side="xmin", a0=1., omega=1., focus=None
     # Coordinates of a point (0, y) of the injection boundary in the beam frame:
     # longitudinal = along the propagation axis, relative to the focus (negative before focus)
     # transverse   = distance from the propagation axis
-    cos_angle = cos(incidence_angle)
-    sin_angle = sin(incidence_angle)
+    cos_angle = np.cos(incidence_angle)
+    sin_angle = np.sin(incidence_angle)
     def beam_frame_coordinates(y):
         longitudinal_coordinate = -focus[0]*cos_angle + (y-focus[1])*sin_angle
         transverse_coordinate   =  focus[0]*sin_angle + (y-focus[1])*cos_angle
@@ -713,9 +712,12 @@ def LaserSquareFlattenedGaussian2D( box_side="xmin", a0=1., omega=1., focus=None
     # Compared to a 3D definition, the amplitude decreases as 1/sqrt(w(x)/w0) instead of 1/(w(x)/w0)
     # and the Gouy phase is different
     def rectangular_flattened_Gaussian_beam2D(longitudinal_coordinate, transverse_coordinate):
+        # the coordinates can be numbers or arrays: they are treated as arrays (at least 1 element)
+        # so that the mask below always works, and the result is given back with the shape of the inputs
+        input_shape    = np.broadcast(longitudinal_coordinate, transverse_coordinate).shape
         longitudinal_coordinate, transverse_coordinate = np.broadcast_arrays(
-                                                         np.asarray(longitudinal_coordinate, dtype=float),
-                                                         np.asarray(transverse_coordinate,   dtype=float))
+                                                         np.atleast_1d(np.asarray(longitudinal_coordinate, dtype=float)),
+                                                         np.atleast_1d(np.asarray(transverse_coordinate,   dtype=float)))
         # HG mode waist
         w              = waist_corrected * np.sqrt(1 + (longitudinal_coordinate/x_R)**2)
         # HG mode Gouy phase argument, to multiply by the the mode factor
@@ -741,7 +743,24 @@ def LaserSquareFlattenedGaussian2D( box_side="xmin", a0=1., omega=1., focus=None
         # Multiply the result by the part in common for all modes
         HG_field = HG_field * exp_transverse * curved_phase * np.sqrt(waist_corrected/w)
 
-        return HG_field/normalization_constant
+        return (HG_field/normalization_constant).reshape(input_shape)[()]
+
+    # On the injection boundary, the transverse part of the field is multiplied by the time profile
+    # and by the carrier, both evaluated at the retarded time of each point of the boundary.
+    # Neither the transverse part nor the delay of each point change in time:
+    # to avoid recalculating them at each timestep,
+    # a dictionary is created to store previously computed values of the transverse profile and of the delay.
+    # If a new y coordinate is encountered, it is added to the dictionary with the
+    # corresponding values of the transverse profile and of the delay.
+    # By and Bz are computed on different grids (primal and dual):
+    # their y coordinates are simply different entries of the dictionary.
+    # This makes the laser injection quicker, especially for high order_N.
+    spatial_field_and_delay_on_boundary = {}
+    def spatial_field_and_delay(y):
+        longitudinal_coordinate, transverse_coordinate = beam_frame_coordinates(np.asarray(y, dtype=float))
+        spatial_field = rectangular_flattened_Gaussian_beam2D(longitudinal_coordinate, transverse_coordinate)
+        delay         = longitudinal_coordinate - longitudinal_coordinate_reference
+        return spatial_field, delay
 
     # Complex field on the injection boundary.
     # A point of the boundary further along the propagation axis than the reference point
@@ -749,16 +768,22 @@ def LaserSquareFlattenedGaussian2D( box_side="xmin", a0=1., omega=1., focus=None
     # are retarded, so the pulse front stays perpendicular to the propagation direction.
     # For incidence_angle=0 the delay is zero everywhere on the boundary.
     def complex_field_on_boundary(y, t):
-        longitudinal_coordinate, transverse_coordinate = beam_frame_coordinates(np.asarray(y, dtype=float))
+        if np.ndim(y) > 0:
+            # call with arrays: no caching
+            spatial_field, delay = spatial_field_and_delay(y)
+        else:
+            if y not in spatial_field_and_delay_on_boundary:
+                # first time this y is met: compute the transverse part and the delay and store them
+                spatial_field_and_delay_on_boundary[y] = spatial_field_and_delay(y)
+            spatial_field, delay = spatial_field_and_delay_on_boundary[y]
         if incidence_angle == 0.:
             # no delay along the boundary: time_envelope is called with a scalar, as before
             retarded_time       = t
             time_envelope_value = time_envelope(t)
         else:
-            delay               = longitudinal_coordinate - longitudinal_coordinate_reference
             retarded_time       = t - delay
             time_envelope_value = time_envelope(retarded_time)
-        return ( rectangular_flattened_Gaussian_beam2D(longitudinal_coordinate, transverse_coordinate)
+        return ( spatial_field
                  * time_envelope_value
                  * np.exp(-1j*omega*retarded_time)
                  * np.exp(-1j*phase_offset) )
