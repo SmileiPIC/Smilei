@@ -2737,7 +2737,12 @@ def LaserEnvelopeCircularFlattenedGaussian3D( a0=1., omega=1., focus=None, waist
 
     # Circular flattened Gauss definition in 3D Cartesian geometry
     def circularFlattenedGaussianBeam3D(x,y,z):
-        x, y, z        = np.broadcast_arrays(x, y, z)
+        # x, y and z can be numbers or arrays: they are treated as arrays (at least 1 element)
+        # so that the mask below always works, and the result is given back with the shape of the inputs
+        input_shape    = np.broadcast(x, y, z).shape
+        x, y, z        = np.broadcast_arrays(np.atleast_1d(np.asarray(x, dtype=float)),
+                                             np.atleast_1d(np.asarray(y, dtype=float)),
+                                             np.atleast_1d(np.asarray(z, dtype=float)))
         # LG mode waist at x
         w              = waist_corrected * np.sqrt(1 + ((x-focus[0]) /x_R)**2)
         # LG mode Gouy phase argument at x, to multiply by the the mode factor
@@ -2765,14 +2770,27 @@ def LaserEnvelopeCircularFlattenedGaussian3D( a0=1., omega=1., focus=None, waist
         # Multiply by the part in common for all modes
         LG_field_along_r = LG_field_along_r * exp_along_r * curved_phase_r * (waist_corrected/w)
 
-        return a0*polarization_amplitude_factor*LG_field_along_r/normalization_constant
+        return (a0*polarization_amplitude_factor*LG_field_along_r/normalization_constant).reshape(input_shape)[()]
 
     if (box_side=="inside"):
         def envelope_profile(x,y,z,t):
             return circularFlattenedGaussianBeam3D(x,y,z)*(np.vectorize(time_envelope)(t))
     else: # box_side=="xmin"
+        # At xmin, the transverse part is multiplied by the time profile.
+        # To avoid recalculating the transverse part at each timestep,
+        # a dictionary is created to store previously computed values of the transverse profile.
+        # If a new (y,z) pair of coordinates is encountered, it is added to the dictionary with the
+        # corresponding value of the transverse profile.
+        # This makes the laser injection quicker, especially for high order_N.
+        spatial_envelope_at_xmin = {}
         def envelope_profile(y,z,t):
-            return circularFlattenedGaussianBeam3D(0,y,z)*(time_envelope(t))
+            if np.ndim(y) > 0 or np.ndim(z) > 0:
+                # call with arrays: no caching
+                return circularFlattenedGaussianBeam3D(0.,y,z)*(time_envelope(t))
+            if (y,z) not in spatial_envelope_at_xmin:
+                # first time this (y,z) pair is met: compute it and store it
+                spatial_envelope_at_xmin[(y,z)] = circularFlattenedGaussianBeam3D(0.,y,z)
+            return spatial_envelope_at_xmin[(y,z)]*(time_envelope(t))
 
     # Create Laser Envelope
     LaserEnvelope(
