@@ -487,20 +487,19 @@ def LaserPlanar1D( box_side="xmin", a0=1., omega=1.,
 def LaserEnvelopePlanar1D( a0=1., omega=1., time_envelope=tconstant(),
         envelope_solver = "explicit",box_side = "inside",Envelope_boundary_conditions = [["reflective"]],
         polarization_phi = 0.,ellipticity = 0.):
-    from numpy import vectorize, sqrt
+    assert box_side in ("xmin", "inside"), "LaserEnvelopePlanar1D: box_side must be either 'inside' or 'xmin'."
+    import numpy as np
 
     def spatial_envelope1D(x):
-        polarization_amplitude_factor = 1/sqrt(1.+ellipticity**2)
+        polarization_amplitude_factor = 1/np.sqrt(1.+ellipticity**2)
         return (a0*polarization_amplitude_factor)
     
     if (box_side=="inside"):
         def envelope_profile(x,t):
-            return spatial_envelope1D(x)*complex( vectorize(time_envelope)(t) )
-    elif (box_side=="xmin"):
+            return (1.+0.j)*spatial_envelope1D(x)*( time_envelope(t) )
+    else: # box_side = "xmin"
         def envelope_profile(t):
-            return spatial_envelope1D(0)*complex( vectorize(time_envelope)(t) )
-    else:
-        print("LaserEnvelope error: box_side must be either 'inside' or 'xmin'. ")
+            return (1.+0.j)*spatial_envelope1D(0)*( time_envelope(t) )
 
     # Create Laser Envelope
     LaserEnvelope(
@@ -583,7 +582,6 @@ def LaserSquareFlattenedGaussian2D( box_side="xmin", a0=1., omega=1., focus=None
         order_N=10,flattened_intensity_position="far_from_focus"):
     import numpy as np
     import scipy.special as sp
-    from math import cos, sin, tan
     global Main
     assert len(Main)==1, "LaserSquareFlattenedGaussian2D profile has been defined before `Main()`"
     assert len(focus)==2, "LaserSquareFlattenedGaussian2D: focus must be a list of length 2."
@@ -617,7 +615,7 @@ def LaserSquareFlattenedGaussian2D( box_side="xmin", a0=1., omega=1., focus=None
 
     # The magnetic field is perpendicular to the propagation direction,
     # only its component tangential to the boundary is injected
-    amplitudeY *= cos(incidence_angle)
+    amplitudeY *= np.cos(incidence_angle)
 
     # Distance, along the beam axis, from the point where the axis crosses the boundary of
     # the box to the focus. It defines the reference point where the carrier phase and
@@ -626,13 +624,13 @@ def LaserSquareFlattenedGaussian2D( box_side="xmin", a0=1., omega=1., focus=None
     if incidence_angle == 0.:
         distance_to_boundary = focus[0]
     else:
-        y_axis_on_boundary = focus[1] - focus[0]*tan(incidence_angle)
+        y_axis_on_boundary = focus[1] - focus[0]*np.tan(incidence_angle)
         if y_axis_on_boundary < 0:
-            distance_to_boundary = focus[1] / sin(incidence_angle)
+            distance_to_boundary = focus[1] / np.sin(incidence_angle)
         elif y_axis_on_boundary < grid_length[1]:
-            distance_to_boundary = focus[0] / cos(incidence_angle)
+            distance_to_boundary = focus[0] / np.cos(incidence_angle)
         else:
-            distance_to_boundary = (focus[1] - grid_length[1]) / sin(incidence_angle)
+            distance_to_boundary = (focus[1] - grid_length[1]) / np.sin(incidence_angle)
     longitudinal_coordinate_reference = -distance_to_boundary
 
     # Waist and Rayleigh length
@@ -703,8 +701,8 @@ def LaserSquareFlattenedGaussian2D( box_side="xmin", a0=1., omega=1., focus=None
     # Coordinates of a point (0, y) of the injection boundary in the beam frame:
     # longitudinal = along the propagation axis, relative to the focus (negative before focus)
     # transverse   = distance from the propagation axis
-    cos_angle = cos(incidence_angle)
-    sin_angle = sin(incidence_angle)
+    cos_angle = np.cos(incidence_angle)
+    sin_angle = np.sin(incidence_angle)
     def beam_frame_coordinates(y):
         longitudinal_coordinate = -focus[0]*cos_angle + (y-focus[1])*sin_angle
         transverse_coordinate   =  focus[0]*sin_angle + (y-focus[1])*cos_angle
@@ -714,9 +712,12 @@ def LaserSquareFlattenedGaussian2D( box_side="xmin", a0=1., omega=1., focus=None
     # Compared to a 3D definition, the amplitude decreases as 1/sqrt(w(x)/w0) instead of 1/(w(x)/w0)
     # and the Gouy phase is different
     def rectangular_flattened_Gaussian_beam2D(longitudinal_coordinate, transverse_coordinate):
+        # the coordinates can be numbers or arrays: they are treated as arrays (at least 1 element)
+        # so that the mask below always works, and the result is given back with the shape of the inputs
+        input_shape    = np.broadcast(longitudinal_coordinate, transverse_coordinate).shape
         longitudinal_coordinate, transverse_coordinate = np.broadcast_arrays(
-                                                         np.asarray(longitudinal_coordinate, dtype=float),
-                                                         np.asarray(transverse_coordinate,   dtype=float))
+                                                         np.atleast_1d(np.asarray(longitudinal_coordinate, dtype=float)),
+                                                         np.atleast_1d(np.asarray(transverse_coordinate,   dtype=float)))
         # HG mode waist
         w              = waist_corrected * np.sqrt(1 + (longitudinal_coordinate/x_R)**2)
         # HG mode Gouy phase argument, to multiply by the the mode factor
@@ -742,7 +743,24 @@ def LaserSquareFlattenedGaussian2D( box_side="xmin", a0=1., omega=1., focus=None
         # Multiply the result by the part in common for all modes
         HG_field = HG_field * exp_transverse * curved_phase * np.sqrt(waist_corrected/w)
 
-        return HG_field/normalization_constant
+        return (HG_field/normalization_constant).reshape(input_shape)[()]
+
+    # On the injection boundary, the transverse part of the field is multiplied by the time profile
+    # and by the carrier, both evaluated at the retarded time of each point of the boundary.
+    # Neither the transverse part nor the delay of each point change in time:
+    # to avoid recalculating them at each timestep,
+    # a dictionary is created to store previously computed values of the transverse profile and of the delay.
+    # If a new y coordinate is encountered, it is added to the dictionary with the
+    # corresponding values of the transverse profile and of the delay.
+    # By and Bz are computed on different grids (primal and dual):
+    # their y coordinates are simply different entries of the dictionary.
+    # This makes the laser injection quicker, especially for high order_N.
+    spatial_field_and_delay_on_boundary = {}
+    def spatial_field_and_delay(y):
+        longitudinal_coordinate, transverse_coordinate = beam_frame_coordinates(np.asarray(y, dtype=float))
+        spatial_field = rectangular_flattened_Gaussian_beam2D(longitudinal_coordinate, transverse_coordinate)
+        delay         = longitudinal_coordinate - longitudinal_coordinate_reference
+        return spatial_field, delay
 
     # Complex field on the injection boundary.
     # A point of the boundary further along the propagation axis than the reference point
@@ -750,16 +768,22 @@ def LaserSquareFlattenedGaussian2D( box_side="xmin", a0=1., omega=1., focus=None
     # are retarded, so the pulse front stays perpendicular to the propagation direction.
     # For incidence_angle=0 the delay is zero everywhere on the boundary.
     def complex_field_on_boundary(y, t):
-        longitudinal_coordinate, transverse_coordinate = beam_frame_coordinates(np.asarray(y, dtype=float))
+        if np.ndim(y) > 0:
+            # call with arrays: no caching
+            spatial_field, delay = spatial_field_and_delay(y)
+        else:
+            if y not in spatial_field_and_delay_on_boundary:
+                # first time this y is met: compute the transverse part and the delay and store them
+                spatial_field_and_delay_on_boundary[y] = spatial_field_and_delay(y)
+            spatial_field, delay = spatial_field_and_delay_on_boundary[y]
         if incidence_angle == 0.:
             # no delay along the boundary: time_envelope is called with a scalar, as before
             retarded_time       = t
             time_envelope_value = time_envelope(t)
         else:
-            delay               = longitudinal_coordinate - longitudinal_coordinate_reference
             retarded_time       = t - delay
-            time_envelope_value = np.vectorize(time_envelope)(retarded_time)
-        return ( rectangular_flattened_Gaussian_beam2D(longitudinal_coordinate, transverse_coordinate)
+            time_envelope_value = time_envelope(retarded_time)
+        return ( spatial_field
                  * time_envelope_value
                  * np.exp(-1j*omega*retarded_time)
                  * np.exp(-1j*phase_offset) )
@@ -1439,29 +1463,27 @@ def LaserSmoothingPeriodic2D(box_side="xmin", a0=1., omega=1., focus=None, incid
 def LaserEnvelopeGaussian2D( a0=1., omega=1., focus=None, waist=3., time_envelope=tconstant(),
         envelope_solver = "explicit",box_side = "inside",Envelope_boundary_conditions = [["reflective"]],
         polarization_phi = 0.,ellipticity = 0.):
-    import cmath
-    from numpy import exp, sqrt, arctan, vectorize
+    import numpy as np
+    assert box_side in ("xmin", "inside"), "LaserEnvelopeGaussian2D: box_side must be either 'inside' or 'xmin'."
     assert len(focus)==2, "LaserEnvelopeGaussian2D: focus must be a list of length 2."
 
     def gaussian_beam2D(x,y):
-        polarization_amplitude_factor = 1/sqrt(1.+ellipticity**2)
+        polarization_amplitude_factor = 1/np.sqrt(1.+ellipticity**2)
         Zr = omega * waist**2/2.
-        w  = sqrt(1./(1.+   ( (x-focus[0])/Zr  )**2 ) )
+        w  = np.sqrt(1./(1.+   ( (x-focus[0])/Zr  )**2 ) )
         coeff = omega * (x-focus[0]) * w**2 / (2.*Zr**2)
         phase = coeff * ( (y-focus[1])**2 )
-        exponential_with_total_phase = exp(1j*(phase-arctan( (x-focus[0])/Zr )))
+        exponential_with_total_phase = np.exp(1j*(phase-np.arctan( (x-focus[0])/Zr )))
         invWaist2 = (w/waist)**2
-        spatial_amplitude = a0 *polarization_amplitude_factor * sqrt(w) * exp( -invWaist2*(y-focus[1])**2)
+        spatial_amplitude = a0 *polarization_amplitude_factor * np.sqrt(w) * np.exp( -invWaist2*(y-focus[1])**2)
         return spatial_amplitude * exponential_with_total_phase
         
     if (box_side=="inside"):
         def envelope_profile(x,y,t):
-            return gaussian_beam2D(x,y)*vectorize(time_envelope)(t)
-    elif (box_side=="xmin"):
+            return gaussian_beam2D(x,y)*(time_envelope(t))
+    else: # box_side = "xmin"
         def envelope_profile(y,t):
-            return gaussian_beam2D(0,y)*vectorize(time_envelope)(t)
-    else:
-        print("LaserEnvelope error: box_side must be either 'inside' or 'xmin'. ")
+            return gaussian_beam2D(0,y)*(time_envelope(t))
 
     # Create Laser Envelope
     LaserEnvelope(
@@ -1480,6 +1502,7 @@ def LaserEnvelopeSquareFlattenedGaussian2D( a0=1., omega=1., focus=None, waist=3
     import numpy as np
     import scipy.special as sp
     assert len(focus)==2, "LaserEnvelopeSquareFlattenedGaussian2D: focus must be a list of length 2."
+    assert box_side in ("xmin", "inside"), "LaserEnvelopeSquareFlattenedGaussian2D: box_side must be either 'inside' or 'xmin'."
     assert isinstance(order_N, int), "LaserEnvelopeSquareFlattenedGaussian2D: order_N must be an integer."
     assert (
             flattened_intensity_position == "far_from_focus"
@@ -1559,7 +1582,11 @@ def LaserEnvelopeSquareFlattenedGaussian2D( a0=1., omega=1., focus=None, waist=3
 
     # Square flattened Gauss definition in 2D Cartesian geometry
     def rectangular_flattened_Gaussian_beam2D(x,y):
-        x, y             = np.broadcast_arrays(x, y)
+        # x and y can be numbers or arrays: they are treated as arrays (at least 1 element)
+        # so that the mask below always works, and the result is given back with the shape of the inputs
+        input_shape      = np.broadcast(x, y).shape
+        x, y             = np.broadcast_arrays(np.atleast_1d(np.asarray(x, dtype=float)),
+                                               np.atleast_1d(np.asarray(y, dtype=float)))
         # HG mode waist at x
         w                = waist_corrected * np.sqrt(1 + ((x-focus[0]) /x_R)**2)
         # HG mode Gouy phase argument at x, to multiply by the the mode factor
@@ -1585,17 +1612,28 @@ def LaserEnvelopeSquareFlattenedGaussian2D( a0=1., omega=1., focus=None, waist=3
         # Multiply by the part in common for all modes
         HG_field_along_y = HG_field_along_y * exp_along_y * curved_phase_y * np.sqrt(waist_corrected/w)
 
-        return a0*omega*polarization_amplitude_factor*HG_field_along_y/normalization_constant
+        return (a0*polarization_amplitude_factor*HG_field_along_y/normalization_constant).reshape(input_shape)[()]
 
     # Return the complex envelope, including the temporal envelope
     if (box_side=="inside"):
         def envelope_profile(x,y,t):
-            return rectangular_flattened_Gaussian_beam2D(x,y)*(time_envelope)(t)
-    elif (box_side=="xmin"):
+            return rectangular_flattened_Gaussian_beam2D(x,y)*(time_envelope(t))
+    else:  # box_side = "xmin"
+        # At xmin, the transverse part is multiplied by the time profile.
+        # To avoid recalculating the transverse part at each timestep,
+        # a dictionary is created to store previously computed values of the transverse profile.
+        # If a new y coordinate is encountered, it is added to the dictionary with the
+        # corresponding value of the transverse profile.
+        # This makes the laser injection quicker, especially for high order_N.
+        spatial_envelope_at_xmin = {}
         def envelope_profile(y,t):
-            return rectangular_flattened_Gaussian_beam2D(0,y)*(time_envelope)(t)
-    else:
-        print("LaserEnvelope error: box_side must be either 'inside' or 'xmin'. ")
+            if np.ndim(y) > 0:
+                # call with arrays: no caching
+                return rectangular_flattened_Gaussian_beam2D(0.,y)*(time_envelope(t))
+            if y not in spatial_envelope_at_xmin:
+                # first time this y is met: compute it and store it
+                spatial_envelope_at_xmin[y] = rectangular_flattened_Gaussian_beam2D(0.,y)
+            return spatial_envelope_at_xmin[y]*(time_envelope(t))
 
     # Create Laser Envelope
     LaserEnvelope(
@@ -1681,7 +1719,6 @@ def LaserCircularFlattenedGaussian3D( box_side="xmin", a0=1., omega=1., focus=No
         polarization_phi=0., ellipticity=0., time_envelope=tconstant(), phase_offset=0.,order_N=10,flattened_intensity_position="far_from_focus"):
     import numpy as np
     import scipy.special as sp
-    from math import cos, sin
     global Main
     assert len(Main)==1, "LaserCircularFlattenedGaussian3D profile has been defined before `Main()`"
     assert len(focus)==3, "LaserCircularFlattenedGaussian3D: focus must be a list of length 3."
@@ -1719,10 +1756,10 @@ def LaserCircularFlattenedGaussian3D( box_side="xmin", a0=1., omega=1., focus=No
     # second transverse   e_transverse_2 = ( sin_y*cos_z, sin_y*sin_z,  cos_y )
     # Only the components of the magnetic field tangential to the boundary (box y and z) are injected.
     no_incidence_angle = (list(incidence_angle) == [0.,0.])
-    cos_y              = cos(incidence_angle[0])
-    sin_y              = sin(incidence_angle[0])
-    cos_z              = cos(incidence_angle[1])
-    sin_z              = sin(incidence_angle[1])
+    cos_y              = np.cos(incidence_angle[0])
+    sin_y              = np.sin(incidence_angle[0])
+    cos_z              = np.cos(incidence_angle[1])
+    sin_z              = np.sin(incidence_angle[1])
     cos_y_cos_z        = cos_y*cos_z
     cos_y_sin_z        = cos_y*sin_z
     sin_y_cos_z        = sin_y*cos_z
@@ -1794,9 +1831,12 @@ def LaserCircularFlattenedGaussian3D( box_side="xmin", a0=1., omega=1., focus=No
 
     # Circular flattened Gauss definition in the beam frame
     def circular_flattened_Gaussian_beam3D(longitudinal_coordinate, radial_coordinate):
+        # the coordinates can be numbers or arrays: they are treated as arrays (at least 1 element)
+        # so that the mask below always works, and the result is given back with the shape of the inputs
+        input_shape      = np.broadcast(longitudinal_coordinate, radial_coordinate).shape
         longitudinal_coordinate, radial_coordinate = np.broadcast_arrays(
-                                                     np.asarray(longitudinal_coordinate, dtype=float),
-                                                     np.asarray(np.abs(radial_coordinate), dtype=float))
+                                                     np.atleast_1d(np.asarray(longitudinal_coordinate, dtype=float)),
+                                                     np.atleast_1d(np.asarray(np.abs(radial_coordinate), dtype=float)))
         # LG mode waist
         w                = waist_corrected * np.sqrt(1 + (longitudinal_coordinate/x_R)**2)
         # LG mode Gouy phase argument, to multiply by the the mode factor
@@ -1822,7 +1862,25 @@ def LaserCircularFlattenedGaussian3D( box_side="xmin", a0=1., omega=1., focus=No
         # Multiply by the part in common for all modes
         LG_field_along_r = LG_field_along_r * exp_along_r * curved_phase_r * (waist_corrected/w)
 
-        return LG_field_along_r/normalization_constant
+        return (LG_field_along_r/normalization_constant).reshape(input_shape)[()]
+
+    # On the injection boundary, the transverse part of the field is multiplied by the time profile
+    # and by the carrier, both evaluated at the retarded time of each point of the boundary.
+    # Neither the transverse part nor the delay of each point change in time:
+    # to avoid recalculating them at each timestep,
+    # a dictionary is created to store previously computed values of the transverse profile and of the delay.
+    # If a new (y,z) pair of coordinates is encountered, it is added to the dictionary with the
+    # corresponding values of the transverse profile and of the delay.
+    # By and Bz are computed on different grids (primal and dual):
+    # their (y,z) coordinates are simply different entries of the dictionary.
+    # This makes the laser injection quicker, especially for high order_N.
+    spatial_field_and_delay_on_boundary = {}
+    def spatial_field_and_delay(y, z):
+        longitudinal_coordinate, radial_coordinate = beam_frame_coordinates(np.asarray(y, dtype=float),
+                                                                            np.asarray(z, dtype=float))
+        spatial_field = circular_flattened_Gaussian_beam3D(longitudinal_coordinate, radial_coordinate)
+        delay         = longitudinal_coordinate - longitudinal_coordinate_reference
+        return spatial_field, delay
 
     # Complex field on the injection boundary.
     # A point of the boundary further along the propagation axis than the reference point
@@ -1830,17 +1888,22 @@ def LaserCircularFlattenedGaussian3D( box_side="xmin", a0=1., omega=1., focus=No
     # are retarded, so the pulse front stays perpendicular to the propagation direction.
     # For incidence_angle=[0.,0.] the delay is zero everywhere on the boundary.
     def complex_field_on_boundary(y, z, t):
-        longitudinal_coordinate, radial_coordinate = beam_frame_coordinates(np.asarray(y, dtype=float),
-                                                                            np.asarray(z, dtype=float))
+        if np.ndim(y) > 0 or np.ndim(z) > 0:
+            # call with arrays: no caching
+            spatial_field, delay = spatial_field_and_delay(y, z)
+        else:
+            if (y,z) not in spatial_field_and_delay_on_boundary:
+                # first time this (y,z) pair is met: compute the transverse part and the delay and store them
+                spatial_field_and_delay_on_boundary[(y,z)] = spatial_field_and_delay(y, z)
+            spatial_field, delay = spatial_field_and_delay_on_boundary[(y,z)]
         if no_incidence_angle:
             # no delay along the boundary: time_envelope is called with a scalar, as before
             retarded_time       = t
             time_envelope_value = time_envelope(t)
         else:
-            delay               = longitudinal_coordinate - longitudinal_coordinate_reference
             retarded_time       = t - delay
-            time_envelope_value = np.vectorize(time_envelope)(retarded_time)
-        return ( circular_flattened_Gaussian_beam3D(longitudinal_coordinate, radial_coordinate)
+            time_envelope_value = time_envelope(retarded_time)
+        return ( spatial_field
                  * time_envelope_value
                  * np.exp(-1j*omega*retarded_time)
                  * np.exp(-1j*phase_offset) )
@@ -2615,29 +2678,27 @@ def LaserSmoothingPeriodic3D(box_side="xmin", a0=1., omega=1., focus=None, incid
 def LaserEnvelopeGaussian3D( a0=1., omega=1., focus=None, waist=3., time_envelope=tconstant(),
         envelope_solver = "explicit",Envelope_boundary_conditions = [["reflective"]], box_side = "inside",
         polarization_phi = 0.,ellipticity = 0.):
-    import cmath
-    from numpy import exp, sqrt, arctan, vectorize
+    import numpy as np
     assert len(focus)==3, "LaserEnvelopeGaussian3D: focus must be a list of length 3."
+    assert box_side in ("xmin", "inside"), "LaserEnvelopeGaussian3D: box_side must be either 'inside' or 'xmin'."
     
     def gaussian_beam3D(x,y,z):
-        polarization_amplitude_factor = 1/sqrt(1.+ellipticity**2)
+        polarization_amplitude_factor = 1/np.sqrt(1.+ellipticity**2)
         Zr = omega * waist**2/2.
-        w  = sqrt(1./(1.+   ( (x-focus[0])/Zr  )**2 ) )
+        w  = np.sqrt(1./(1.+   ( (x-focus[0])/Zr  )**2 ) )
         coeff = omega * (x-focus[0]) * w**2 / (2.*Zr**2)
         phase = coeff * ( (y-focus[1])**2 + (z-focus[2])**2 )
-        exponential_with_total_phase = exp(1j*(phase-arctan( (x-focus[0])/Zr )))
+        exponential_with_total_phase = np.exp(1j*(phase-np.arctan( (x-focus[0])/Zr )))
         invWaist2 = (w/waist)**2
-        spatial_amplitude = a0*polarization_amplitude_factor* w * exp( -invWaist2*(  (y-focus[1])**2 + (z-focus[2])**2 )  )
+        spatial_amplitude = a0*polarization_amplitude_factor* w * np.exp( -invWaist2*(  (y-focus[1])**2 + (z-focus[2])**2 )  )
         return spatial_amplitude * exponential_with_total_phase
     
     if (box_side=="inside"):
         def envelope_profile(x,y,z,t):
-            return gaussian_beam3D(x,y,z)*vectorize(time_envelope)(t)
-    elif (box_side=="xmin"):
+            return gaussian_beam3D(x,y,z)*(np.vectorize(time_envelope)(t))
+    else: # box_side=="xmin"
         def envelope_profile(y,z,t):
-            return gaussian_beam3D(0,y,z)*vectorize(time_envelope)(t)
-    else:
-        print("LaserEnvelope error: box_side must be either 'inside' or 'xmin'. ")
+            return gaussian_beam3D(0,y,z)*(time_envelope(t))
 
     # Create Laser Envelope
     LaserEnvelope(
@@ -2656,6 +2717,7 @@ def LaserEnvelopeCircularFlattenedGaussian3D( a0=1., omega=1., focus=None, waist
     import numpy as np
     import scipy.special as sp
     assert len(focus)==3, "LaserEnvelopeCircularFlattenedGaussian3D: focus must be a list of length 3."
+    assert box_side in ("xmin", "inside"), "LaserEnvelopeCircularFlattenedGaussian3D: box_side must be either 'inside' or 'xmin'."
     assert isinstance(order_N, int), "LaserEnvelopeCircularFlattenedGaussian3D: order_N must be an integer."
     assert flattened_intensity_position in ("far_from_focus", "at_focus"), (
     "LaserEnvelopeCircularFlattenedGaussian3D: flattened_intensity_position must be either 'at_focus' or 'far_from_focus'.")
@@ -2700,7 +2762,12 @@ def LaserEnvelopeCircularFlattenedGaussian3D( a0=1., omega=1., focus=None, waist
 
     # Circular flattened Gauss definition in 3D Cartesian geometry
     def circularFlattenedGaussianBeam3D(x,y,z):
-        x, y, z        = np.broadcast_arrays(x, y, z)
+        # x, y and z can be numbers or arrays: they are treated as arrays (at least 1 element)
+        # so that the mask below always works, and the result is given back with the shape of the inputs
+        input_shape    = np.broadcast(x, y, z).shape
+        x, y, z        = np.broadcast_arrays(np.atleast_1d(np.asarray(x, dtype=float)),
+                                             np.atleast_1d(np.asarray(y, dtype=float)),
+                                             np.atleast_1d(np.asarray(z, dtype=float)))
         # LG mode waist at x
         w              = waist_corrected * np.sqrt(1 + ((x-focus[0]) /x_R)**2)
         # LG mode Gouy phase argument at x, to multiply by the the mode factor
@@ -2728,16 +2795,27 @@ def LaserEnvelopeCircularFlattenedGaussian3D( a0=1., omega=1., focus=None, waist
         # Multiply by the part in common for all modes
         LG_field_along_r = LG_field_along_r * exp_along_r * curved_phase_r * (waist_corrected/w)
 
-        return a0*polarization_amplitude_factor*LG_field_along_r/normalization_constant
+        return (a0*polarization_amplitude_factor*LG_field_along_r/normalization_constant).reshape(input_shape)[()]
 
     if (box_side=="inside"):
         def envelope_profile(x,y,z,t):
-            return circularFlattenedGaussianBeam3D(x,y,z)*(time_envelope(t))
-    elif (box_side=="xmin"):
+            return circularFlattenedGaussianBeam3D(x,y,z)*(np.vectorize(time_envelope)(t))
+    else: # box_side=="xmin"
+        # At xmin, the transverse part is multiplied by the time profile.
+        # To avoid recalculating the transverse part at each timestep,
+        # a dictionary is created to store previously computed values of the transverse profile.
+        # If a new (y,z) pair of coordinates is encountered, it is added to the dictionary with the
+        # corresponding value of the transverse profile.
+        # This makes the laser injection quicker, especially for high order_N.
+        spatial_envelope_at_xmin = {}
         def envelope_profile(y,z,t):
-            return circularFlattenedGaussianBeam3D(0,y,z)*(time_envelope(t))
-    else:
-        print("LaserEnvelope error: box_side must be either 'inside' or 'xmin'. ")
+            if np.ndim(y) > 0 or np.ndim(z) > 0:
+                # call with arrays: no caching
+                return circularFlattenedGaussianBeam3D(0.,y,z)*(time_envelope(t))
+            if (y,z) not in spatial_envelope_at_xmin:
+                # first time this (y,z) pair is met: compute it and store it
+                spatial_envelope_at_xmin[(y,z)] = circularFlattenedGaussianBeam3D(0.,y,z)
+            return spatial_envelope_at_xmin[(y,z)]*(time_envelope(t))
 
     # Create Laser Envelope
     LaserEnvelope(
@@ -2845,7 +2923,10 @@ def LaserCircularFlattenedGaussianAM( box_side="xmin", a0=1., omega=1., focus=No
 
     # Circular flattened Gaussian definition in AM Cartesian geometry
     def circular_flattened_Gaussian_beamAM(r):
-        r                = np.asarray(np.abs(r))
+        # r can be a number or an array: it is treated as an array (at least 1 element)
+        # so that the mask below always works, and the result is given back with the shape of r
+        input_shape      = np.shape(r)
+        r                = np.atleast_1d(np.abs(np.asarray(r, dtype=float)))
         curved_phase_r   = np.exp(1j * omega * r**2 * one_ov_R / 2 )
         # LG mode exponential decay
         exp_along_r      = np.exp(-r**2 / w**2)
@@ -2865,11 +2946,29 @@ def LaserCircularFlattenedGaussianAM( box_side="xmin", a0=1., omega=1., focus=No
         # Multiply by the part in common for all modes
         LG_field_along_r = LG_field_along_r * exp_along_r * curved_phase_r * (waist_corrected/w)
 
-        return LG_field_along_r/normalization_constant
+        return (LG_field_along_r/normalization_constant).reshape(input_shape)[()]
+
+    # At xmin, the transverse part is multiplied by the time profile and by the carrier.
+    # To avoid recalculating the transverse part at each timestep,
+    # a dictionary is created to store previously computed values of the transverse profile.
+    # If a new r coordinate is encountered, it is added to the dictionary with the
+    # corresponding value of the transverse profile.
+    # Br and Bt are computed on different radial grids (primal and dual):
+    # their r coordinates are simply different entries of the dictionary.
+    # This makes the laser injection quicker, especially for high order_N.
+    spatial_field_at_xmin = {}
+    def spatial_field(r):
+        if np.ndim(r) > 0:
+            # call with arrays: no caching
+            return circular_flattened_Gaussian_beamAM(r)
+        if r not in spatial_field_at_xmin:
+            # first time this r is met: compute it and store it
+            spatial_field_at_xmin[r] = circular_flattened_Gaussian_beamAM(r)
+        return spatial_field_at_xmin[r]
 
     # Define the Laser block through space_time_profile_AM of Br and Bt
     def complex_envelope(r,t):
-        return circular_flattened_Gaussian_beamAM(r)*time_envelope(t)*np.exp(-1j*phase_offset)
+        return spatial_field(r)*time_envelope(t)*np.exp(-1j*phase_offset)
     def By_profile(r,t):
         return amplitudeZ*np.real(complex_envelope(r,t)*np.exp(1j*delay_phase[1])*np.exp(-1j*omega*t))
     def Bz_profile(r,t):
@@ -2903,33 +3002,31 @@ def LaserEnvelopeGaussianAM( a0=1., omega=1., focus=None, waist=3., time_envelop
         Env_pml_kappa_parameters = [[1.00,1.00,2],[1.00,1.00,2],[1.00,1.00,2]],
         Env_pml_alpha_parameters = [[0.90,0.90,1],[0.75,0.75,1],[0.75,0.75,1]],
         polarization_phi = 0.,ellipticity = 0.):
-    import cmath
-    from numpy import exp, sqrt, arctan, vectorize
+    import numpy as np
     if (len(focus)<1) or (len(focus)>2): 
         print("ERROR: focus should be a list of length 1")
         exit(1)
     elif (len(focus)==2):
         print("WARNING: deprecated focus in LaserEnvelopeGaussianAM should be a list of length 1")
+    assert box_side in ("xmin", "inside"), "LaserEnvelopeGaussianAM: box_side must be either 'inside' or 'xmin'."
 
     def gaussian_beamAM(x,r):
-        polarization_amplitude_factor = 1/sqrt(1.+ellipticity**2)
+        polarization_amplitude_factor = 1/np.sqrt(1.+ellipticity**2)
         Zr = omega * waist**2/2.
-        w  = sqrt(1./(1.+   ( (x-focus[0])/Zr  )**2 ) )
+        w  = np.sqrt(1./(1.+   ( (x-focus[0])/Zr  )**2 ) )
         coeff = omega * (x-focus[0]) * w**2 / (2.*Zr**2)
         phase = coeff * ( r**2 )
-        exponential_with_total_phase = exp(1j*(phase-arctan( (x-focus[0])/Zr )))
+        exponential_with_total_phase = np.exp(1j*(phase-np.arctan( (x-focus[0])/Zr )))
         invWaist2 = (w/waist)**2
-        spatial_amplitude = a0 * omega * polarization_amplitude_factor * w * exp( -invWaist2*(  r**2  ) )
+        spatial_amplitude = a0 * polarization_amplitude_factor * w * np.exp( -invWaist2*(  r**2  ) )
         return spatial_amplitude  * exponential_with_total_phase
         
     if (box_side=="inside"):
         def envelope_profile(x,r,t):
-            return gaussian_beamAM(x,r)*vectorize(time_envelope)(t)
-    elif (box_side=="xmin"):
+            return gaussian_beamAM(x,r)*(time_envelope(t))
+    else: # box_side = "xmin"
         def envelope_profile(r,t):
-            return gaussian_beamAM(0,r)*vectorize(time_envelope)(t)
-    else:
-        print("LaserEnvelope error: box_side must be either 'inside' or 'xmin'. ")
+            return gaussian_beamAM(0,r)*(time_envelope(t))
             
     # Create Laser Envelope
     LaserEnvelope(
@@ -2946,7 +3043,7 @@ def LaserEnvelopeGaussianAM( a0=1., omega=1., focus=None, waist=3., time_envelop
     )
 
 def LaserEnvelopeCircularFlattenedGaussianAM( box_side="xmin", a0=1., omega=1., focus=None, waist=3.,
-        polarization_phi=0., ellipticity=0., time_envelope=tconstant(), order_N=0,
+        polarization_phi=0., ellipticity=0., time_envelope=tconstant(), order_N=10,
         envelope_solver = "explicit",
         Envelope_boundary_conditions = [["reflective"]],
         Env_pml_sigma_parameters = [[0.90,2],[10.0,2],[10.0,2]],
@@ -2957,16 +3054,15 @@ def LaserEnvelopeCircularFlattenedGaussianAM( box_side="xmin", a0=1., omega=1., 
 
     import numpy as np
     import scipy.special as sp
-    from numpy import exp, sqrt, arctan, vectorize
 
     assert len(focus)==1, "LaserEnvelopeCircularFlattenedGaussianAM: focus must be a list of length 1."
     assert isinstance(order_N, int), "LaserEnvelopeCircularFlattenedGaussianAM: order_N must be an integer."
-    assert box_side in ("xmin", "inside")
+    assert box_side in ("xmin", "inside"), "LaserEnvelopeCircularFlattenedGaussianAM: box_side must be either 'inside' or 'xmin'."
     assert flattened_intensity_position in ("far_from_focus", "at_focus"), (
     "LaserEnvelopeCircularFlattenedGaussianAM: flattened_intensity_position must be either 'at_focus' or 'far_from_focus'.")
 
     # Polarization
-    polarization_amplitude_factor = 1/sqrt(1.+ellipticity**2)
+    polarization_amplitude_factor = 1/np.sqrt(1.+ellipticity**2)
 
     # waist and Rayleigh length
     waist_corrected = (
@@ -3006,8 +3102,12 @@ def LaserEnvelopeCircularFlattenedGaussianAM( box_side="xmin", a0=1., omega=1., 
     # circular flattened Gaussian definition in AM Cartesian geometry
     def circular_flattened_Gaussian_beamAM(x,r):
 
-        # compute constant terms at x=0
-        # x                = 0.
+        # x and r can be numbers or arrays: they are treated as arrays (at least 1 element)
+        # so that the mask below always works, and the result is given back with the shape of the inputs
+        input_shape      = np.broadcast(x, r).shape
+        x, r             = np.broadcast_arrays(np.atleast_1d(np.asarray(x, dtype=float)),
+                                               np.atleast_1d(np.abs(np.asarray(r, dtype=float))))
+
         # LG mode waist at x
         w                = waist_corrected * np.sqrt(1 + ((x-focus[0]) /x_R)**2)
         # LG mode Gouy phase argument at x, to multiply by the the mode factor
@@ -3015,38 +3115,47 @@ def LaserEnvelopeCircularFlattenedGaussianAM( box_side="xmin", a0=1., omega=1., 
         # LG mode curved wavefront at x
         one_ov_R         = (x - focus[0]) / ((x - focus[0])**2 + x_R**2)
 
-        r                = np.asarray(np.abs(r))
         curved_phase_r   = np.exp(1j * omega * r**2 * one_ov_R / 2 )
         # LG mode exponential decay
         exp_along_r      = np.exp(-r**2 / w**2)
         # precompute the Laguerre polynomials
         mask             = exp_along_r > 0.
         r_sq_scaled      = 2 * r**2 / w**2
-        L                = np.zeros((N+1,) + r.shape, dtype=float)
+        L                = np.zeros((order_N+1,) + r.shape, dtype=float)
         if np.any(mask):
-            L[:, mask]   = Laguerre_polynomials(r_sq_scaled[mask], N)     # Only evaluate Laguerre polynomials where the Gaussian has not underflown to zero
-            L            = np.nan_to_num(L,nan=0.0,posinf=0.0,neginf=0.0) # convert the nan to zero, that can happen only when the exponential is ~0
+            L[:, mask]   = Laguerre_polynomials(r_sq_scaled[mask], order_N) # Only evaluate Laguerre polynomials where the Gaussian has not underflown to zero
+            L            = np.nan_to_num(L,nan=0.0,posinf=0.0,neginf=0.0)   # convert the nan to zero, that can happen only when the exponential is ~0
 
         # sum the LG modes parts that change for each mode
-        LG_field_along_r = np.zeros_like(r,dtype=complex)
+        LG_field_along_r = np.zeros(r.shape,dtype=complex)
         for n in range(0, order_N+1):
             LG_field_along_r += cn[n] * L[n] * np.exp(-1j*(2*n+1.)*Gouy_phase_arg)
 
         # multiply by the part in common for all modes
         LG_field_along_r = LG_field_along_r * exp_along_r * curved_phase_r * (waist_corrected/w)
 
-        return a0*omega*polarization_amplitude_factor*LG_field_along_r/normalization_constant
+        return (a0*polarization_amplitude_factor*LG_field_along_r/normalization_constant).reshape(input_shape)[()]
 
     # define the profile for the LaserEnvelope block
     if (box_side=="inside"):
         def envelope_profile(x,r,t):
-            return circular_flattened_Gaussian_beamAM(x,r)*vectorize(time_envelope)(t)
+            return circular_flattened_Gaussian_beamAM(x,r)*(np.vectorize(time_envelope)(t))
     elif (box_side=="xmin"):
+        # At xmin, the transverse part is multiplied by the time profile.
+        # To avoid recalculating the transverse part at each timestep, 
+        # a dictionary is created to store previously computed values of the transverse profile.
+        # If a new r coordinate is encountered, it is added to the dictionary with the 
+        # corresponding value of the transverse profile. 
+        # This makes the laser injection quicker, especially for high order_N. 
+        spatial_envelope_at_xmin = {}
         def envelope_profile(r,t):
-            return circular_flattened_Gaussian_beamAM(0,r)*vectorize(time_envelope)(t)
-    else:
-        print("LaserEnvelope error: box_side must be either 'inside' or 'xmin'. ")
-
+            if np.ndim(r) > 0:
+                # call with arrays (e.g. Smilei's test of the profile at startup): no caching
+                return circular_flattened_Gaussian_beamAM(0.,r)*(np.vectorize(time_envelope)(t))
+            if r not in spatial_envelope_at_xmin:
+                # first time this r is met: compute it and store it
+                spatial_envelope_at_xmin[r] = circular_flattened_Gaussian_beamAM(0.,r)
+            return spatial_envelope_at_xmin[r]*time_envelope(t)
 
     # Create Laser Envelope
     LaserEnvelope(

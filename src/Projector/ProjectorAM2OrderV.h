@@ -248,13 +248,16 @@ private:
 
         //mode 0
         std::complex<double> crt_p= charge_weight[ipart]*( momentum_z[ipart]* real(e_bar_m1[ipart]) - momentum_y[ipart]*imag(e_bar_m1[ipart]) ) * invgf[ipart];
-        std::complex<double> e_delta = 0.5;
         std::complex<double> e_bar = 1.;
+        //temporary values used for mode 0 only
+        std::complex<double> e_delta = 0.5;
+        std::complex<double> e_delta_conj = 1.5;
 
 
         for (unsigned int imode=0; imode<Nmode_; imode++){ 
             if (imode > 0){
                 e_delta *= e_delta_m1[ipart];
+                e_delta_conj = std::conj(e_delta);
                 e_bar *= e_bar_m1[ipart];
                 crt_p = charge_weight[ipart]*Icpx*e_bar * one_ov_dt * 2. * r_bar[ipart] /( double )imode ;
             }
@@ -275,7 +278,7 @@ private:
             for( unsigned int i=1 ; i<5 ; i++ ) {
                 UNROLL_S(4)
                 for ( unsigned int j=1; j<5 ; j++ ) {
-                    bJ [200*imode + (i*5+j )*vecSize + ipart] -= crt_p*(Sr1[j]*Sl1[i]*( e_delta-1. ) - Sr0_buff_vect[(j-1)*vecSize + ipart]*Sl0_buff_vect[(i-1)*vecSize + ipart]*(std::conj(e_delta) - 1.));
+                    bJ [200*imode + (i*5+j )*vecSize + ipart] -= crt_p*(Sr1[j]*Sl1[i]*( e_delta-1. ) - Sr0_buff_vect[(j-1)*vecSize + ipart]*Sl0_buff_vect[(i-1)*vecSize + ipart]*(e_delta_conj - 1.));
                 }
             }
 
