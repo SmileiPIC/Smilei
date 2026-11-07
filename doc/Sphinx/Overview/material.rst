@@ -51,7 +51,7 @@ Following is the distribution of these topics in the listed publications up to D
    Use the python script doc/doi2publications.py to generate entries from a DOI number, and paste them here
    You can count the number of papers in the list with the vim command :%s/.. \[//gn.
 
-.. [Geng2026]
+.. [Wang2026]
 
     Z.-X. Wang, Qing Jia, Z.-M. Sheng, and J. Zheng,
     `Forward Raman plasma holography for waveform encoding and density-uniformity diagnostics`,
