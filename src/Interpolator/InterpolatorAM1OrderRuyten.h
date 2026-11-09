@@ -97,10 +97,17 @@ private:
             coeffxd[2] = 0.5 * ( delta2+delta+0.25 );
 
             delta      = ypn - ( double )idx_d[1] + 0.5;
-            double x_np1 = ( double )idx_d[1] + 0.5 ; 
-            x_n = ( (( double )idx_d[1] - 0.5 > 0.) ? ( double )idx_d[1] - 0.5 : 0. ); 
-            //Ruyten scheme
-            coeffyd[0] = 0.5*(1. - delta)*(5*x_n + 2 - ypn)/(x_np1*x_np1-x_n*x_n);
+            if( idx_d[1] == 0 ) {
+                // Cell between the ghost dual node at r = -dr/2 and the dual node at r = +dr/2.
+                // Standard linear weights: they are symmetric with respect to the axis, so that fields odd in r
+                // (e.g. Er and Bt of mode 0) vanish on axis, as assumed by the axis boundary condition.
+                coeffyd[0] = 1. - delta;
+            } else {
+                double x_np1 = ( double )idx_d[1] + 0.5 ;
+                x_n = ( double )idx_d[1] - 0.5 ;
+                //Ruyten scheme
+                coeffyd[0] = 0.5*(1. - delta)*(5*x_n + 2 - ypn)/(x_np1*x_np1-x_n*x_n);
+            }
             coeffyd[1] = 1. - coeffyd[0]; //conservation de la charge
 
             idx_d[0]   = idx_d[0] - i_domain_begin_;
