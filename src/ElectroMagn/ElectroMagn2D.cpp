@@ -877,7 +877,11 @@ void ElectroMagn2D::saveMagneticFields( bool is_spectral )
 
         // TODO(Etienne M): Can we somehow get CPU pointer when GPU mode is enabled ? If not, remove the
         // is_memory_on_device check.
+#ifndef SMILEI_ACCELERATOR_GPU
+        const bool is_memory_on_device = false;
+#else
         const bool is_memory_on_device = smilei::tools::gpu::HostDeviceMemoryManagement::IsHostPointerMappedOnDevice( Bx2D );
+#endif
 
         if( is_memory_on_device ) {
             smilei::tools::gpu::HostDeviceMemoryManagement::DeviceMemoryCopy( smilei::tools::gpu::HostDeviceMemoryManagement::GetDevicePointer( Bx2D_m ),
