@@ -787,6 +787,25 @@ void ElectroMagn2D::sum_rel_fields_to_em_fields()
             ( *Bz2D0 )( i, j ) += ( *Bz_rel_t_minus_halfdt )( i, j );
         }
     }
+
+    // B-TIS3 fields: add the contribution of the relativistic fields, combining
+    // B at t+dt/2 (already added to B) and B at t-dt/2 (already added to B_m) as in centerMagneticFields
+    if( use_BTIS3 ) {
+        Field2D *By2D_BTIS3 = static_cast<Field2D *>( By_mBTIS3 );
+        Field2D *Bz2D_BTIS3 = static_cast<Field2D *>( Bz_mBTIS3 );
+        // By^(p,p) for B-TIS3 interpolation
+        for( unsigned int i=1 ; i<nx_p-1 ; i++ ) {
+            for( unsigned int j=0 ; j<ny_p ; j++ ) {
+                ( *By2D_BTIS3 )( i, j ) += 0.5 * ( ( *By_rel_t_plus_halfdt )( i+1, j ) + ( *By_rel_t_minus_halfdt )( i, j ) );
+            }
+        }
+        // Bz^(p,d) for B-TIS3 interpolation
+        for( unsigned int i=1 ; i<nx_p-1 ; i++ ) {
+            for( unsigned int j=1 ; j<ny_d-1 ; j++ ) {
+                ( *Bz2D_BTIS3 )( i, j ) += 0.5 * ( ( *Bz_rel_t_plus_halfdt )( i+1, j ) + ( *Bz_rel_t_minus_halfdt )( i, j ) );
+            }
+        }
+    }
     
     // delete temporary fields used for relativistic initialization
     delete Ex_rel_;

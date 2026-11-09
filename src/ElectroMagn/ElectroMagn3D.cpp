@@ -944,6 +944,29 @@ void ElectroMagn3D::sum_rel_fields_to_em_fields()
     }
 
 
+    // B-TIS3 fields: add the contribution of the relativistic fields, combining
+    // B at t+dt/2 (already added to B) and B at t-dt/2 (already added to B_m) as in centerMagneticFields
+    if( use_BTIS3 ) {
+        Field3D *By3D_BTIS3 = static_cast<Field3D *>( By_mBTIS3 );
+        Field3D *Bz3D_BTIS3 = static_cast<Field3D *>( Bz_mBTIS3 );
+        // By^(p,p,d) for B-TIS3 interpolation
+        for( unsigned int i=1 ; i<nx_p-1 ; i++ ) {
+            for( unsigned int j=0 ; j<ny_p ; j++ ) {
+                for( unsigned int k=1 ; k<nz_d-1 ; k++ ) {
+                    ( *By3D_BTIS3 )( i, j, k ) += 0.5 * ( ( *By_rel_t_plus_halfdt )( i+1, j, k ) + ( *By_rel_t_minus_halfdt )( i, j, k ) );
+                }
+            }
+        }
+        // Bz^(p,d,p) for B-TIS3 interpolation
+        for( unsigned int i=1 ; i<nx_p-1 ; i++ ) {
+            for( unsigned int j=1 ; j<ny_d-1 ; j++ ) {
+                for( unsigned int k=0 ; k<nz_p ; k++ ) {
+                    ( *Bz3D_BTIS3 )( i, j, k ) += 0.5 * ( ( *Bz_rel_t_plus_halfdt )( i+1, j, k ) + ( *Bz_rel_t_minus_halfdt )( i, j, k ) );
+                }
+            }
+        }
+    }
+
     // delete temporary fields used for relativistic initialization
     delete Ex_rel_;
     delete Ey_rel_;
