@@ -753,7 +753,8 @@ void ElectroMagn3D::initB_relativistic_Poisson( double gamma_mean )
     Field3D *By3D  = static_cast<Field3D *>( By_rel_ );
     Field3D *Bz3D  = static_cast<Field3D *>( Bz_rel_ );
 
-    double beta_mean = sqrt( 1.-1./gamma_mean/gamma_mean );
+    //The sign of gamma_mean here indicates the direction of propagation hence the sign of beta.
+    double beta_mean = copysign(sqrt( 1.-1./gamma_mean/gamma_mean ), gamma_mean);
 
     // ------------------------------------------
     // Compute the fields Ex and Ey

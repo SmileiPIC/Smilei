@@ -579,7 +579,8 @@ void ElectroMagn2D::initB_relativistic_Poisson( double gamma_mean )
     // Compute the field Bz; Bx and By are identically zero
     // ------------------------------------------
     
-    double beta_mean = sqrt( 1.-1./gamma_mean/gamma_mean );
+    //The sign of gamma_mean here indicates the direction of propagation hence the sign of beta.
+    double beta_mean = copysign(sqrt( 1.-1./gamma_mean/gamma_mean ), gamma_mean);
     MESSAGE( 0, "In relativistic Poisson solver, gamma_mean = " << gamma_mean );
     
     // Bx^(p,d) is identically zero
