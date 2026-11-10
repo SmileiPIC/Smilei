@@ -1920,6 +1920,276 @@ def LaserCircularFlattenedGaussian3D( box_side="xmin", a0=1., omega=1., focus=No
         space_time_profile = [ By_profile, Bz_profile ]
     )
 
+def LaserRectangularFlattenedGaussian3D( box_side="xmin", a0=1., omega=1., focus=None, waist=3.,incidence_angle=[0.,0.],
+        polarization_phi=0., ellipticity=0., time_envelope=tconstant(), phase_offset=0.,order_N=10, rectangle_rotation_angle=0.,
+        flattened_intensity_position="far_from_focus"):
+    import numpy as np
+    import scipy.special as sp
+    global Main
+
+    # waist and order_N can be given as a number (square beam) or as a list of two values
+    # [first side, second side] (rectangular beam)
+    # If rectangle_rotation_angle=0, the first side corresponds to the first transverse axis of the beam
+    # (the y axis if incidence_angle=[0.,0.])
+    waist_of_side   = list(waist)   if isinstance(waist,   (list, tuple)) else [waist,   waist  ]
+    order_N_of_side = list(order_N) if isinstance(order_N, (list, tuple)) else [order_N, order_N]
+
+    assert len(Main)==1, "LaserRectangularFlattenedGaussian3D profile has been defined before `Main()`"
+    assert len(focus)==3, "LaserRectangularFlattenedGaussian3D: focus must be a list of length 3."
+    assert len(incidence_angle)==2, "LaserRectangularFlattenedGaussian3D: incidence_angle must be a list of length 2."
+    assert len(waist_of_side)==2, "LaserRectangularFlattenedGaussian3D: waist must be a number or a list of length 2."
+    assert len(order_N_of_side)==2, "LaserRectangularFlattenedGaussian3D: order_N must be an integer or a list of 2 integers."
+    assert all(isinstance(order_N_side, int) for order_N_side in order_N_of_side), (
+    "LaserRectangularFlattenedGaussian3D: order_N must be an integer or a list of 2 integers.")
+    assert flattened_intensity_position in ("far_from_focus", "at_focus"), (
+    "LaserRectangularFlattenedGaussian3D: flattened_intensity_position must be either 'at_focus' or 'far_from_focus'.")
+
+    # Polarization and amplitude
+    [dephasing, amplitudeZ, amplitudeY] = transformPolarization(polarization_phi, ellipticity)
+    amplitudeY *= a0 * omega
+    amplitudeZ *= a0 * omega
+    delay_phase = [ 0., dephasing ]
+
+    # Work in a frame where the laser always enters from "xmin":
+    # first coordinate = normal to the injection boundary, the other two = along the boundary
+    # (same convention as LaserGaussian3D). A copy is made so the user's list is not modified.
+    focus       = list(focus)
+    grid_length = list(Main.grid_length)
+    # Injection on ymin/ymax or zmin/zmax
+    if box_side[0] == "y":
+        focus       = [focus[1],focus[0],focus[2]]
+        grid_length = [grid_length[1],grid_length[0],grid_length[2]]
+        amplitudeY  = -amplitudeY
+    elif box_side[0] == "z":
+        focus       = [focus[2],focus[0],focus[1]]
+        grid_length = [grid_length[2],grid_length[0],grid_length[1]]
+    # Injection on max boundary
+    if box_side.endswith("max"):
+        focus[0]    = grid_length[0] - focus[0]
+
+    # Beam frame (same rotation as LaserGaussian3D), unit vectors expressed in the box frame:
+    # propagation         e_longitudinal = ( cos_y*cos_z, cos_y*sin_z, -sin_y )
+    # first transverse    e_transverse_1 = (      -sin_z,       cos_z,     0. )
+    # second transverse   e_transverse_2 = ( sin_y*cos_z, sin_y*sin_z,  cos_y )
+    # Only the components of the magnetic field tangential to the boundary (box y and z) are injected.
+    no_incidence_angle = (list(incidence_angle) == [0.,0.])
+    cos_y              = np.cos(incidence_angle[0])
+    sin_y              = np.sin(incidence_angle[0])
+    cos_z              = np.cos(incidence_angle[1])
+    sin_z              = np.sin(incidence_angle[1])
+    cos_y_cos_z        = cos_y*cos_z
+    cos_y_sin_z        = cos_y*sin_z
+    sin_y_cos_z        = sin_y*cos_z
+    sin_y_sin_z        = sin_y*sin_z
+
+    # Projection on the boundary identical to LaserGaussian3D
+    complex_amplitude_By = cos_z*amplitudeY                           * np.exp(1j*delay_phase[1])
+    complex_amplitude_Bz = (sin_y_sin_z*amplitudeY + cos_y*amplitudeZ) * np.exp(1j*delay_phase[0])
+
+    # Orientation of the rectangle in the plane transverse to the propagation:
+    # rectangle_rotation_angle is the angle between the first side of the rectangle and e_transverse_1,
+    # measured towards e_transverse_2, as polarization_phi. The angle between the polarization and the first side
+    # of the rectangle is polarization_phi - rectangle_rotation_angle.
+    cos_rotation = np.cos(rectangle_rotation_angle)
+    sin_rotation = np.sin(rectangle_rotation_angle)
+
+    # Distance, along the beam axis, from the point where the axis crosses the boundary of
+    # the box to the focus. It defines the reference point where the carrier phase and
+    # the time envelope are not shifted (as in LaserGaussian3D).
+    # For incidence_angle=[0.,0.] this point is (0, focus[1], focus[2]).
+    if no_incidence_angle:
+        distance_to_boundary = focus[0]
+    else:
+        faces                = (focus[0], focus[1], focus[2], focus[1]-grid_length[1], focus[2]-grid_length[2])
+        denominators         = (cos_y_cos_z, cos_y_sin_z, -sin_y, cos_y_sin_z, -sin_y)
+        distance_to_boundary = min([numerator/denominator for numerator,denominator in zip(faces,denominators)
+                                    if denominator != 0 and numerator/denominator > 0])
+    longitudinal_coordinate_reference = -distance_to_boundary
+
+    # Normalizing quantity to have a normalized peak field before the multiplication by a0
+    # This recursive way of computing it avoids the overflow given by a brute force calculation
+    # of the factorial
+    def S_N(order_N):
+        S = 0.0
+        k = 1.0  # k_0 = 1
+        for m in range(0, order_N+1):
+            S += k
+            # update a -> a_{m+1}
+            k *= (2*m + 1) / (2*(m + 1))
+        return S
+
+    # Parameters of the flattened Gaussian profile along one side of the rectangle
+    def parameters_of_side(waist, order_N):
+        # Effective waist
+        waist_corrected = (
+                           waist * np.sqrt(order_N + 1) if flattened_intensity_position == "far_from_focus"
+                           else waist / np.sqrt(order_N + 1)
+                           )
+        # Effective Rayleigh length, normalized
+        x_R             = omega * waist_corrected**2/2.
+        # Store the Hermite-Gauss (HG) mode coefficients
+        cn = np.zeros(order_N+1)
+        for n in range(order_N+1):
+            m_values = np.arange(n, order_N+1)
+            # computing this in log scale and then using the exponential
+            # avoids overflow for high order_N
+            # remember that gamma(n+1)=n!
+            log_terms = (
+                        -3*m_values*np.log(2.)
+                        + sp.gammaln(2*m_values+1)
+                        - sp.gammaln(m_values+1)
+                        - sp.gammaln(m_values-n+1))
+            cn[n] = np.sum(np.exp(log_terms - np.max(log_terms))) \
+                        * np.exp(np.max(log_terms) - sp.gammaln(2*n+1))
+        # The HG mode coefficients have alternating signs
+        # if the flattened profile is far from focus
+        if flattened_intensity_position == "far_from_focus":
+            cn = cn*(-1.)**np.arange(order_N+1)
+        normalization_constant = 1. if (flattened_intensity_position=="at_focus") else S_N(order_N)
+        return order_N, waist_corrected, x_R, cn, normalization_constant
+
+    first_side  = parameters_of_side(waist_of_side[0], order_N_of_side[0])
+    second_side = parameters_of_side(waist_of_side[1], order_N_of_side[1])
+
+    # Recursive definition of the HG modes with even index
+    def even_hermite_polynomials(x, order_N):
+        # Returns an array of Hermite polynomials with even index using recursion relations
+        H_even = np.empty((order_N+1,) + np.shape(x), dtype=float)
+        H0 = np.ones_like(x)
+        H_even[0] = H0
+        if order_N == 0:
+            return H_even
+        H1   = 2*x
+        Hnm2 = H0
+        Hnm1 = H1
+        even = 1
+
+        for k in range(1, 2*order_N):
+            Hn = 2*x*Hnm1 - 2*k*Hnm2
+            Hnm2 = Hnm1
+            Hnm1 = Hn
+            if (k+1) % 2 == 0:
+                H_even[even] = Hn
+                even += 1
+
+        return H_even
+
+    # Coordinates of a point (0, y, z) of the injection boundary in the beam frame:
+    # longitudinal = along the propagation axis, relative to the focus (negative before focus)
+    # transverse_1, transverse_2 = along e_transverse_1 and e_transverse_2, from the propagation axis
+    def beam_frame_coordinates(y, z):
+        longitudinal_coordinate = -focus[0]*cos_y_cos_z + (y-focus[1])*cos_y_sin_z - (z-focus[2])*sin_y
+        transverse_coordinate_1 =  focus[0]*sin_z       + (y-focus[1])*cos_z
+        transverse_coordinate_2 = -focus[0]*sin_y_cos_z + (y-focus[1])*sin_y_sin_z + (z-focus[2])*cos_y
+        return longitudinal_coordinate, transverse_coordinate_1, transverse_coordinate_2
+
+    # Flattened Gaussian profile along one side of the rectangle (a sum of HG modes with even index), in the beam frame.
+    # Each side contributes half of the Gouy phase of the mode and a factor sqrt(waist_corrected/w),
+    # so that their product is the field of a 3D beam.
+    def flattened_Gaussian_along_side(longitudinal_coordinate, transverse_coordinate, parameters):
+        order_N, waist_corrected, x_R, cn, normalization_constant = parameters
+        # HG mode waist
+        w                = waist_corrected * np.sqrt(1 + (longitudinal_coordinate/x_R)**2)
+        # HG mode Gouy phase argument, to multiply by the the mode factor
+        Gouy_phase_arg   = np.arctan2(longitudinal_coordinate, x_R)
+        # HG mode curved wavefront
+        one_ov_R         = longitudinal_coordinate / (longitudinal_coordinate**2 + x_R**2)
+        curved_phase     = np.exp(1j * omega * transverse_coordinate**2 * one_ov_R / 2 )
+        # HG mode exponential decay
+        exp_transverse   = np.exp(-transverse_coordinate**2 / w**2)
+        # Precompute the Hermite polynomials
+        mask             = exp_transverse > 0.
+        scaled_transverse_coordinate = np.sqrt(2) * transverse_coordinate / w
+        H = np.zeros((order_N+1,) + transverse_coordinate.shape, dtype=float)
+        if np.any(mask):
+            # Only evaluate Hermite polynomials where the Gaussian has not underflown to zero
+            H[:, mask]   = even_hermite_polynomials(scaled_transverse_coordinate[mask], order_N)
+            # Convert the nan to zero, that can happen only when the exponential is ~0
+            H            = np.nan_to_num(H,nan=0.0,posinf=0.0,neginf=0.0)
+        # Sum the HG modes parts that change for each mode
+        HG_field_along_side = np.zeros(transverse_coordinate.shape, dtype=complex)
+        for n in range(0, order_N+1):
+            HG_field_along_side += cn[n] * H[n] * np.exp(-1j*(2*n+1/2.)*Gouy_phase_arg)
+        # Multiply by the part in common for all modes
+        HG_field_along_side = HG_field_along_side * exp_transverse * curved_phase * np.sqrt(waist_corrected/w)
+
+        return HG_field_along_side/normalization_constant
+
+    # Rectangular flattened Gauss definition in the beam frame
+    def rectangular_flattened_Gaussian_beam3D(longitudinal_coordinate, transverse_coordinate_1, transverse_coordinate_2):
+        # the coordinates can be numbers or arrays: they are treated as arrays (at least 1 element)
+        # so that the mask always works, and the result is given back with the shape of the inputs
+        input_shape      = np.broadcast(longitudinal_coordinate, transverse_coordinate_1, transverse_coordinate_2).shape
+        longitudinal_coordinate, transverse_coordinate_1, transverse_coordinate_2 = np.broadcast_arrays(
+                                                     np.atleast_1d(np.asarray(longitudinal_coordinate, dtype=float)),
+                                                     np.atleast_1d(np.asarray(transverse_coordinate_1, dtype=float)),
+                                                     np.atleast_1d(np.asarray(transverse_coordinate_2, dtype=float)))
+        # Coordinates along the two sides of the rectangle, from the propagation axis
+        coordinate_along_first_side  =  cos_rotation*transverse_coordinate_1 + sin_rotation*transverse_coordinate_2
+        coordinate_along_second_side = -sin_rotation*transverse_coordinate_1 + cos_rotation*transverse_coordinate_2
+        # The field is the product of the flattened Gaussian profiles along the two sides
+        field = ( flattened_Gaussian_along_side(longitudinal_coordinate, coordinate_along_first_side,  first_side )
+                * flattened_Gaussian_along_side(longitudinal_coordinate, coordinate_along_second_side, second_side) )
+
+        return field.reshape(input_shape)[()]
+
+    # On the injection boundary, the transverse part of the field is multiplied by the time profile
+    # and by the carrier, both evaluated at the retarded time of each point of the boundary.
+    # Neither the transverse part nor the delay of each point change in time:
+    # to avoid recalculating them at each timestep,
+    # a dictionary is created to store previously computed values of the transverse profile and of the delay.
+    # If a new (y,z) pair of coordinates is encountered, it is added to the dictionary with the
+    # corresponding values of the transverse profile and of the delay.
+    # By and Bz are computed on different grids (primal and dual):
+    # their (y,z) coordinates are simply different entries of the dictionary.
+    # This makes the laser injection quicker, especially for high order_N.
+    spatial_field_and_delay_on_boundary = {}
+    def spatial_field_and_delay(y, z):
+        longitudinal_coordinate, transverse_coordinate_1, transverse_coordinate_2 = beam_frame_coordinates(
+                                                                            np.asarray(y, dtype=float),
+                                                                            np.asarray(z, dtype=float))
+        spatial_field = rectangular_flattened_Gaussian_beam3D(longitudinal_coordinate, transverse_coordinate_1, transverse_coordinate_2)
+        delay         = longitudinal_coordinate - longitudinal_coordinate_reference
+        return spatial_field, delay
+
+    # Complex field on the injection boundary.
+    # A point of the boundary further along the propagation axis than the reference point
+    # (positive delay) is reached later by the pulse: both the carrier and the time envelope
+    # are retarded, so the pulse front stays perpendicular to the propagation direction.
+    # For incidence_angle=[0.,0.] the delay is zero everywhere on the boundary.
+    def complex_field_on_boundary(y, z, t):
+        if np.ndim(y) > 0 or np.ndim(z) > 0:
+            # call with arrays: no caching
+            spatial_field, delay = spatial_field_and_delay(y, z)
+        else:
+            if (y,z) not in spatial_field_and_delay_on_boundary:
+                # first time this (y,z) pair is met: compute the transverse part and the delay and store them
+                spatial_field_and_delay_on_boundary[(y,z)] = spatial_field_and_delay(y, z)
+            spatial_field, delay = spatial_field_and_delay_on_boundary[(y,z)]
+        if no_incidence_angle:
+            # no delay along the boundary: time_envelope is called with a scalar
+            retarded_time       = t
+            time_envelope_value = time_envelope(t)
+        else:
+            retarded_time       = t - delay
+            time_envelope_value = time_envelope(retarded_time)
+        return ( spatial_field
+                 * time_envelope_value
+                 * np.exp(-1j*omega*retarded_time)
+                 * np.exp(-1j*phase_offset) )
+
+    # Define the Laser block through space_time_profile
+    # (the arguments named y, z are the two coordinates along the injection boundary)
+    def By_profile(y,z,t):
+        return np.real(complex_amplitude_By*complex_field_on_boundary(y,z,t))
+    def Bz_profile(y,z,t):
+        return np.real(complex_amplitude_Bz*complex_field_on_boundary(y,z,t))
+
+    Laser(
+        box_side           = box_side,
+        space_time_profile = [ By_profile, Bz_profile ]
+    )
+
 # We will assume in 3D that angle is only in the (x,y) plane
 # Transverse SSD along Y or Z in order to have a transverse SSD in the angle plane or perpendicular to the plane
 
