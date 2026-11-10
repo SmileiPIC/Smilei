@@ -2326,12 +2326,12 @@ As an example::
   paraxial laser beam with a flattened intensity profile with characteristic transverse size ``waist`` 
   at the focal plane was introduced.
   This field distribution is obtained through the sum of ``order_N`` paraxial modes 
-  (Laguerre-Gauss for circular beams, or Hermite-Gauss for square beams as in 
+  (Laguerre-Gauss for circular beams, or Hermite-Gauss for rectangular or square beams as in
   `S.-A. Amarande, High Power Lasers - Science and Engineering (1996) <https://doi.org/10.1007/978-94-015-8725-9_22>`_).
   A flattened Gaussian beam with order ``order_N=0`` corresponds to a classic Gaussian beam.
 
   Far from the focal plane, these beams have an intensity distribution with lateral rings/lobes, 
-  similar to the diffraction pattern obtained from a circular/square aperture.
+  similar to the diffraction pattern obtained from a circular/rectangular aperture.
   This behavior can be obtained through ``flattened_intensity_position="at_focus"`` in the 
   following macros, whose other arguments are defined exactly as for a Gaussian beam Laser creator.
 
@@ -2354,11 +2354,11 @@ As an example::
   is defined through a sum of Hermite-Gauss modes that satisfy the paraxial wave equation 
   in that geometry. The corresponding laser creator is::
 
-      LaserSquareFlattenedGaussian2D(
+      LaserRectangularFlattenedGaussian2D(
           box_side         = "xmin",
           a0               = 1.,
           omega            = 1.,
-          focus            = [50.],
+          focus            = [50., 40.],
           waist            = 3.,
           incidence_angle  = 0.,
           polarization_phi = 0.,
@@ -2398,25 +2398,30 @@ As an example::
               flattened_intensity_position="far_from_focus"
           )
 
-  A flattened Gaussian beam defined through a sum of Hermite-Gauss modes is symmetric 
-  under rotations around the propagation axis by multiples of 90 degrees. 
-  For ``order_N``>0, the transverse intensity distribution at focus and far from focus 
-  can be either a cross-like pattern or a square-like shape 
+  A flattened Gaussian beam can also be defined through the product of two sums of Hermite-Gauss modes,
+  one along each side of a rectangle in the plane transverse to the propagation axis.
+  The two sides can have different ``waist`` and ``order_N``, given as lists of two values;
+  if a single value is given for each, the beam is square.
+  For ``order_N``>0, the transverse intensity distribution at focus and far from focus
+  can be either a cross-like pattern or a rectangle-like shape
   (depending on the chosen ``flattened_intensity_position``).
-  The corresponding laser creator for this square flattened Gaussian beam
+  A rectangular beam is symmetric under rotations around the propagation axis by 180 degrees,
+  a square beam by multiples of 90 degrees.
+  The corresponding laser creator for this rectangular flattened Gaussian beam
   in ``3Dcartesian`` geometry is::
 
-          LaserSquareFlattenedGaussian3D(
-              box_side         = "xmin",
-              a0               = 1.,
-              omega            = 1.,
-              focus            = [50., 40., 40.],
-              waist            = 3.,
-              incidence_angle  = [0., 0.1],
-              polarization_phi = 0.,
-              ellipticity      = 0.,
-              time_envelope    = tconstant(),
-              order_N          = 10,
+          LaserRectangularFlattenedGaussian3D(
+              box_side                 = "xmin",
+              a0                       = 1.,
+              omega                    = 1.,
+              focus                    = [50., 40., 40.],
+              waist                    = [3., 5.],
+              incidence_angle          = [0., 0.1],
+              polarization_phi         = 0.,
+              ellipticity              = 0.,
+              time_envelope            = tconstant(),
+              order_N                  = [10, 6],
+              rectangle_rotation_angle = 0.,
               flattened_intensity_position="far_from_focus"
           )
 
@@ -2441,7 +2446,7 @@ As an example::
   thus a ``3Dcartesian`` geometry would be more suited.
 
   Compared to the creators for Gaussian beams, two additional arguments are present
-  in all the flattened Gaussian beam profiles:
+  in all the flattened Gaussian beam profiles (three for rectangular beams in ``3Dcartesian`` geometry):
 
     .. py:data:: order_N
 
@@ -2450,6 +2455,10 @@ As an example::
 
       The order of the flattened Gaussian beam. 
       The higher, the steeper is the decay of the flattened intensity profile, and the more intense are the lateral rings/lobes.
+      For rectangular beams in ``3Dcartesian`` geometry, it can be a list of two integers, representing
+      the order of the flattened Gaussian on the first and second side. 
+      If ``rectangle_rotation_angle=0``, the first side corresponds to the first transverse axis of the beam 
+      (the y axis if ``incidence_angle=[0.,0.]``).
     
     .. py:data:: flattened_intensity_position
 
@@ -2457,12 +2466,30 @@ As an example::
       :default:  "far_from_focus"
 
       The zone (``"far_from_focus"`` or  ``"at_focus"``) where the flattened intensity distribution is found (far from focus may mean tens of Rayleigh lengths).
+
+    .. py:data:: rectangle_rotation_angle
+
+      :type: float
+      :default:  0.
+
+      Only for the rectangular profiles in ``3Dcartesian`` geometry.
+      The angle, in radians, between the first side of the rectangle
+      (the one with the first values of ``waist`` and ``order_N``)
+      and the first transverse axis of the beam (the y axis when ``incidence_angle=[0.,0.]``),
+      measured around the propagation axis in the same way as ``polarization_phi``.
+      The angle between the polarization and the first side of the rectangle is thus
+      ``polarization_phi - rectangle_rotation_angle``.
+      In the rectangular profiles in ``3Dcartesian`` geometry, ``waist`` and ``order_N``
+      can also be a list of two values, one for each side of the rectangle.
+      If ``rectangle_rotation_angle=0``, the first side corresponds to the first transverse axis of the beam 
+      (the y axis if ``incidence_angle=[0.,0.]``).
   
 Note that the ``Laser`` in these blocks is created by defining a complex envelope 
 (including a transverse and temporal envelope). 
-This complex envelope is multiplied by :math:`exp(-i\omega~t)` and then the real field 
-components are computed as the real part of the result (after adding phases due to the polarization).
-This means that using a complex-valued `time_envelope` function, it is possible to introduce 
+This complex envelope is multiplied by :math:`exp(-i\omega~t)`  (where :math:`\omega` is the argument ``omega``)
+and then the real field components are computed as the real part of the result 
+(after adding phases due to the polarization).
+This means that using a complex-valued ``time_envelope`` function, it is possible to introduce 
 modulations in the instantaneous angular frequency and phase, for example to define a chirp.
 
 .. rubric:: 12. Defining a generic wave at some distance from the boundary
@@ -2790,14 +2817,14 @@ the evolution of the laser), the polarization angle of the laser plays no role i
 .. rubric:: 6. Defining a flattened Gaussian laser envelope
 
 The flattened Gaussian lasers corresponding to the profiles 
-``LaserEnvelopeSquareFlattenedGaussian2D``, ``LaserEnvelopeCircularFlattenedGaussian3D``,
-``LaserEnvelopeSquareFlattenedGaussian3D``, ``LaserEnvelopeCircularFlattenedGaussianAM``
+``LaserEnvelopeRectangularFlattenedGaussian2D``, ``LaserEnvelopeCircularFlattenedGaussian3D``,
+``LaserEnvelopeRectangularFlattenedGaussian3D``, ``LaserEnvelopeCircularFlattenedGaussianAM``
 propagating along the `x` axis can be defined also as laser envelopes.
 Their ``LaserEnvelope`` creators are reported in the following.
 
 Flattened Gaussian beam in ``2Dcartesian`` geometry::
 
-    LaserEnvelopeSquareFlattenedGaussian2D(
+    LaserEnvelopeRectangularFlattenedGaussian2D(
         a0              = 1.,
         focus           = [150., 40.],
         waist           = 30.,
@@ -2825,21 +2852,6 @@ Circular flattened Gaussian beam in ``3Dcartesian`` geometry::
         flattened_intensity_position="far_from_focus",
     )
 
-Square flattened Gaussian beam in ``3Dcartesian`` geometry::
-
-    LaserEnvelopeSquareFlattenedGaussian3D(
-        a0              = 1.,
-        focus           = [150., 40., 40.],
-        waist           = 30.,
-        time_envelope   = tgaussian(center=150., fwhm=40.),
-        envelope_solver = 'explicit',
-        Envelope_boundary_conditions = [ ["reflective"] ],
-        polarization_phi = 0.,
-        ellipticity      = 0.,
-        order_N          = 10,
-        flattened_intensity_position="far_from_focus",
-    )
-
 Circular flattened Gaussian beam in ``AMcylindrical`` geometry::
 
     LaserEnvelopeCircularFlattenedGaussianAM(
@@ -2855,10 +2867,26 @@ Circular flattened Gaussian beam in ``AMcylindrical`` geometry::
         flattened_intensity_position="far_from_focus",
     )
 
+Rectangular flattened Gaussian beam in ``3Dcartesian`` geometry::
+
+    LaserEnvelopeRectangularFlattenedGaussian3D(
+        a0              = 1.,
+        focus           = [150., 40., 40.],
+        waist           = [30., 20.],
+        time_envelope   = tgaussian(center=150., fwhm=40.),
+        envelope_solver = 'explicit',
+        Envelope_boundary_conditions = [ ["reflective"] ],
+        polarization_phi = 0.,
+        ellipticity      = 0.,
+        order_N          = [10, 6],
+        rectangle_rotation_angle = 0.,
+        flattened_intensity_position="far_from_focus",
+    )
+
 for these ``LaserEnvelope`` creators, the arguments are defined as for the 
 ``LaserEnvelope`` creators for Gaussian beams, with the two additional arguments
-``order_N`` and ``flattened_intensity_position`` defined as for the corresponding ``LaserSquareFlattenedGaussian2D``,
-``LaserCircularFlattenedGaussian3D``, ``LaserSquareFlattenedGaussian3D``, 
+``order_N`` and ``flattened_intensity_position`` defined as for the corresponding ``LaserRectangularFlattenedGaussian2D``,
+``LaserCircularFlattenedGaussian3D``, ``LaserRectangularFlattenedGaussian3D``, 
 ``LaserCircularFlattenedGaussianAM`` creators.
 
 

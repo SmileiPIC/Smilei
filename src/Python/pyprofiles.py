@@ -2828,6 +2828,186 @@ def LaserEnvelopeCircularFlattenedGaussian3D( a0=1., omega=1., focus=None, waist
         ellipticity                  = ellipticity
     )
 
+def LaserEnvelopeRectangularFlattenedGaussian3D( a0=1., omega=1., focus=None, waist=3., order_N=10, rectangle_rotation_angle=0.,
+        time_envelope=tconstant(), envelope_solver = "explicit",Envelope_boundary_conditions = [["reflective"]], box_side = "inside",
+        polarization_phi = 0.,ellipticity = 0.,flattened_intensity_position="far_from_focus"):
+    import numpy as np
+    import scipy.special as sp
+
+    # waist and order_N can be given as a number (square beam) or as a list of two values
+    # [first side, second side] (rectangular beam)
+    # If rectangle_rotation_angle=0, the first side corresponds to the y axis
+    waist_of_side   = list(waist)   if isinstance(waist,   (list, tuple)) else [waist,   waist  ]
+    order_N_of_side = list(order_N) if isinstance(order_N, (list, tuple)) else [order_N, order_N]
+
+    assert len(focus)==3, "LaserEnvelopeRectangularFlattenedGaussian3D: focus must be a list of length 3."
+    assert box_side in ("xmin", "inside"), "LaserEnvelopeRectangularFlattenedGaussian3D: box_side must be either 'inside' or 'xmin'."
+    assert len(waist_of_side)==2, "LaserEnvelopeRectangularFlattenedGaussian3D: waist must be a number or a list of length 2."
+    assert len(order_N_of_side)==2, "LaserEnvelopeRectangularFlattenedGaussian3D: order_N must be an integer or a list of 2 integers."
+    assert all(isinstance(order_N_side, int) for order_N_side in order_N_of_side), (
+    "LaserEnvelopeRectangularFlattenedGaussian3D: order_N must be an integer or a list of 2 integers.")
+    assert flattened_intensity_position in ("far_from_focus", "at_focus"), (
+    "LaserEnvelopeRectangularFlattenedGaussian3D: flattened_intensity_position must be either 'at_focus' or 'far_from_focus'.")
+
+    # Polarization amplitude factor
+    polarization_amplitude_factor = 1/np.sqrt(1.+ellipticity**2)
+
+    # Orientation of the rectangle in the transverse plane (y,z):
+    # rectangle_rotation_angle is the angle between the first side of the rectangle and the y axis,
+    # measured towards z, as polarization_phi. The angle between the polarization and the first side
+    # of the rectangle is polarization_phi - rectangle_rotation_angle.
+    cos_rotation = np.cos(rectangle_rotation_angle)
+    sin_rotation = np.sin(rectangle_rotation_angle)
+
+    # Normalizing quantity to have a normalized peak before the multiplication by a0
+    # This recursive way of computing it avoids the overflow given by a brute force calculation
+    # of the factorial
+    def S_N(order_N):
+        S = 0.0
+        k = 1.0  # k_0 = 1
+        for m in range(0, order_N+1):
+            S += k
+            # update a -> a_{m+1}
+            k *= (2*m + 1) / (2*(m + 1))
+        return S
+
+    # Parameters of the flattened Gaussian profile along one side of the rectangle
+    def parameters_of_side(waist, order_N):
+        # Effective waist
+        waist_corrected = (
+                           waist * np.sqrt(order_N + 1) if flattened_intensity_position == "far_from_focus"
+                           else waist / np.sqrt(order_N + 1)
+                           )
+        # Effective Rayleigh length, normalized
+        x_R             = omega * waist_corrected**2/2.
+        # Store the Hermite-Gauss (HG) mode coefficients
+        cn = np.zeros(order_N+1)
+        for n in range(order_N+1):
+            m_values = np.arange(n, order_N+1)
+            # computing this in log scale and then using the exponential
+            # avoids overflow for high order_N
+            # remember that gamma(n+1)=n!
+            log_terms = (
+                        -3*m_values*np.log(2.)
+                        + sp.gammaln(2*m_values+1)
+                        - sp.gammaln(m_values+1)
+                        - sp.gammaln(m_values-n+1))
+            cn[n] = np.sum(np.exp(log_terms - np.max(log_terms))) \
+                        * np.exp(np.max(log_terms) - sp.gammaln(2*n+1))
+        # The HG mode coefficients have alternating signs
+        # if the flattened profile is far from focus
+        if flattened_intensity_position == "far_from_focus":
+            cn = cn*(-1.)**np.arange(order_N+1)
+        normalization_constant = 1. if (flattened_intensity_position=="at_focus") else S_N(order_N)
+        return order_N, waist_corrected, x_R, cn, normalization_constant
+
+    first_side  = parameters_of_side(waist_of_side[0], order_N_of_side[0])
+    second_side = parameters_of_side(waist_of_side[1], order_N_of_side[1])
+
+    # Recursive definition of the HG modes with even index
+    def even_hermite_polynomials(x, order_N):
+        # Returns an array of Hermite polynomials with even index using recursion relations
+        H_even = np.empty((order_N+1,) + np.shape(x), dtype=float)
+        H0 = np.ones_like(x)
+        H_even[0] = H0
+        if order_N == 0:
+            return H_even
+        H1   = 2*x
+        Hnm2 = H0
+        Hnm1 = H1
+        even = 1
+
+        for k in range(1, 2*order_N):
+            Hn = 2*x*Hnm1 - 2*k*Hnm2
+            Hnm2 = Hnm1
+            Hnm1 = Hn
+            if (k+1) % 2 == 0:
+                H_even[even] = Hn
+                even += 1
+
+        return H_even
+
+    # Flattened Gaussian profile along one side of the rectangle (a sum of HG modes with even index).
+    # Each side contributes half of the Gouy phase of the mode and a factor sqrt(waist_corrected/w),
+    # so that their product is the field of a 3D beam.
+    def flattened_Gaussian_along_side(x, transverse_coordinate, parameters):
+        order_N, waist_corrected, x_R, cn, normalization_constant = parameters
+        # HG mode waist at x
+        w                = waist_corrected * np.sqrt(1 + ((x-focus[0]) /x_R)**2)
+        # HG mode Gouy phase argument at x, to multiply by the the mode factor
+        Gouy_phase_arg   = np.arctan2((x-focus[0]),x_R)
+        # HG mode curved wavefront at x
+        one_ov_R         = (x - focus[0]) / ((x - focus[0])**2 + x_R**2)
+        curved_phase     = np.exp(1j * omega * transverse_coordinate**2 * one_ov_R / 2 )
+        # HG mode exponential decay
+        exp_transverse   = np.exp(-transverse_coordinate**2 / w**2)
+        # Precompute the Hermite polynomials
+        mask             = exp_transverse > 0.
+        scaled_transverse_coordinate = np.sqrt(2) * transverse_coordinate / w
+        H = np.zeros((order_N+1,) + transverse_coordinate.shape, dtype=float)
+        if np.any(mask):
+            # Only evaluate Hermite polynomials where the Gaussian has not underflown to zero
+            H[:, mask]   = even_hermite_polynomials(scaled_transverse_coordinate[mask], order_N)
+            # Convert the nan to zero, that can happen only when the exponential is ~0
+            H            = np.nan_to_num(H,nan=0.0,posinf=0.0,neginf=0.0)
+        # Sum the HG modes parts that change for each mode
+        HG_field_along_side = np.zeros(transverse_coordinate.shape, dtype=complex)
+        for n in range(0, order_N+1):
+            HG_field_along_side += cn[n] * H[n] * np.exp(-1j*(2*n+1/2.)*Gouy_phase_arg)
+        # Multiply by the part in common for all modes
+        HG_field_along_side = HG_field_along_side * exp_transverse * curved_phase * np.sqrt(waist_corrected/w)
+
+        return HG_field_along_side/normalization_constant
+
+    # Rectangular flattened Gauss definition in 3D Cartesian geometry
+    def rectangularFlattenedGaussianBeam3D(x,y,z):
+        # x, y and z can be numbers or arrays: they are treated as arrays (at least 1 element)
+        # so that the mask always works, and the result is given back with the shape of the inputs
+        input_shape    = np.broadcast(x, y, z).shape
+        x, y, z        = np.broadcast_arrays(np.atleast_1d(np.asarray(x, dtype=float)),
+                                             np.atleast_1d(np.asarray(y, dtype=float)),
+                                             np.atleast_1d(np.asarray(z, dtype=float)))
+        # Coordinates along the two sides of the rectangle, from the propagation axis
+        coordinate_along_first_side  =  cos_rotation*(y-focus[1]) + sin_rotation*(z-focus[2])
+        coordinate_along_second_side = -sin_rotation*(y-focus[1]) + cos_rotation*(z-focus[2])
+        # The field is the product of the flattened Gaussian profiles along the two sides
+        field = ( flattened_Gaussian_along_side(x, coordinate_along_first_side,  first_side )
+                * flattened_Gaussian_along_side(x, coordinate_along_second_side, second_side) )
+
+        return (a0*polarization_amplitude_factor*field).reshape(input_shape)[()]
+
+    if (box_side=="inside"):
+        # in 3D, the "inside" profiles are evaluated on numpy arrays (also t): vectorize lets time_envelope accept them
+        def envelope_profile(x,y,z,t):
+            return rectangularFlattenedGaussianBeam3D(x,y,z)*(np.vectorize(time_envelope)(t))
+    else: # box_side=="xmin"
+        # At xmin, the transverse part is multiplied by the time profile.
+        # To avoid recalculating the transverse part at each timestep,
+        # a dictionary is created to store previously computed values of the transverse profile.
+        # If a new (y,z) pair of coordinates is encountered, it is added to the dictionary with the
+        # corresponding value of the transverse profile.
+        # This makes the laser injection quicker, especially for high order_N.
+        spatial_envelope_at_xmin = {}
+        def envelope_profile(y,z,t):
+            if np.ndim(y) > 0 or np.ndim(z) > 0:
+                # call with arrays: no caching
+                return rectangularFlattenedGaussianBeam3D(0.,y,z)*(time_envelope(t))
+            if (y,z) not in spatial_envelope_at_xmin:
+                # first time this (y,z) pair is met: compute it and store it
+                spatial_envelope_at_xmin[(y,z)] = rectangularFlattenedGaussianBeam3D(0.,y,z)
+            return spatial_envelope_at_xmin[(y,z)]*(time_envelope(t))
+
+    # Create Laser Envelope
+    LaserEnvelope(
+        omega                        = omega,
+        envelope_profile             = envelope_profile,
+        envelope_solver              = envelope_solver,
+        box_side                     = box_side,
+        Envelope_boundary_conditions = Envelope_boundary_conditions,
+        polarization_phi             = polarization_phi,
+        ellipticity                  = ellipticity
+    )
+
 def LaserGaussianAM( box_side="xmin", a0=1., omega=1., focus=None, waist=3.,
         polarization_phi=0., ellipticity=0., time_envelope=tconstant(), phase_offset=0.):
     from math import cos, sin, tan, atan, sqrt, exp
