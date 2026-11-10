@@ -97,23 +97,32 @@ private:
             coeffxd[2] = 0.5 * ( delta2+delta+0.25 );
 
             delta      = ypn - ( double )idx_d[1] + 0.5;
-            if( idx_d[1] == 0 ) {
-                // Cell between the ghost dual node at r = -dr/2 and the dual node at r = +dr/2.
-                // Standard linear weights: they are symmetric with respect to the axis, so that fields odd in r
-                // (e.g. Er and Bt of mode 0) vanish on axis, as assumed by the axis boundary condition.
-                coeffyd[0] = 1. - delta;
-            } else {
-                double x_np1 = ( double )idx_d[1] + 0.5 ;
-                x_n = ( double )idx_d[1] - 0.5 ;
-                //Ruyten scheme
-                coeffyd[0] = 0.5*(1. - delta)*(5*x_n + 2 - ypn)/(x_np1*x_np1-x_n*x_n);
-            }
-            coeffyd[1] = 1. - coeffyd[0]; //conservation de la charge
 
             idx_d[0]   = idx_d[0] - i_domain_begin_;
             idx_d[1]   = idx_d[1] - j_domain_begin_;
+
+            //Ruyten scheme, W. Ruyten, J. Comp. Phys. 105, 224 (1993), Eq. (4.2), weight of the lower node x_n of the cell:
+            //    S_n^+(x) = (x_{n+1} - x)*(2*x_{n+1} + 3*x_n - x) / (2*(x_{n+1}^2 - x_n^2))
+            //In units of dr, with x = ypn, x_n = (global idx_d) - 0.5 the radius of the lower dual node,
+            //x_{n+1} = x_n + 1 and delta = x - x_n:
+            //    x_{n+1} - x                 = 1 - delta
+            //    2*x_{n+1} + 3*x_n - x       = 5*x_n + 2 - ypn
+            //    2*(x_{n+1}^2 - x_n^2)       = 2*(2*x_n + 1) = 4*x_n + 2
+            //so coeffyd[0] = (1 - delta)*(5*x_n + 2 - ypn)/(4*x_n + 2), the same expression as coeffyp[0] for the primal nodes.
+            //Writing 5*x_n + 2 - ypn = (4*x_n + 2) - delta:
+            //    coeffyd[0] = (1 - delta)*(1 - delta/(4*x_n + 2)),
+            //with 1/(4*x_n + 2) precomputed for each cell in one_ov_4x_n_plus_2_ (see the constructor).
+            //In the axis cell the lower node is the ghost at r = -dr/2 (x_n = -0.5, 4*x_n + 2 = 0) and Eq. (4.2) does not apply:
+            //there one_ov_4x_n_plus_2_ = 0, i.e. linear weights, symmetric with respect to the axis,
+            //as assumed by the axis boundary conditions on the dual fields.
+            coeffyd[0] = (1. - delta)*(1. - delta*one_ov_4x_n_plus_2_[idx_d[1]]);
+            coeffyd[1] = 1. - coeffyd[0]; //conservation de la charge
         }
     }
+
+    //! 1/(4*x_n + 2), x_n radius of the lower dual node of the particle cell (in units of dr), 0 in the axis cell;
+    //! indexed with the patch-local dual radial index
+    std::vector<double> one_ov_4x_n_plus_2_;
 
     // exp m theta
     std::complex<double> exp_m_theta_;
