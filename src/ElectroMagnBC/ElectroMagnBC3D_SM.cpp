@@ -41,13 +41,13 @@ ElectroMagnBC3D_SM::ElectroMagnBC3D_SM( Params &params, Patch *patch, unsigned i
         B_val[axis1_] = new Field2D( dims1, "B_val1" );
         B_val[axis2_] = new Field2D( dims2, "B_val2" );
 
-        smilei::tools::gpu::HostDeviceMemoryManagement::DeviceAllocate( B_val[0]->data_, B_val[0]->number_of_points_, B_val_device[0] );
-        smilei::tools::gpu::HostDeviceMemoryManagement::DeviceAllocate( B_val[1]->data_, B_val[1]->number_of_points_, B_val_device[1]  );
-        smilei::tools::gpu::HostDeviceMemoryManagement::DeviceAllocate( B_val[2]->data_, B_val[2]->number_of_points_, B_val_device[2]  );
-
         B_val[0]->put_to( 0. );
         B_val[1]->put_to( 0. );
         B_val[2]->put_to( 0. );
+
+        smilei::tools::gpu::HostDeviceMemoryManagement::DeviceAllocateAndCopyHostToDevice( B_val[0]->data_, B_val[0]->number_of_points_, B_val_device[0] );
+        smilei::tools::gpu::HostDeviceMemoryManagement::DeviceAllocateAndCopyHostToDevice( B_val[1]->data_, B_val[1]->number_of_points_, B_val_device[1] );
+        smilei::tools::gpu::HostDeviceMemoryManagement::DeviceAllocateAndCopyHostToDevice( B_val[2]->data_, B_val[2]->number_of_points_, B_val_device[2] );
     }
     
     // -----------------------------------------------------
@@ -74,18 +74,15 @@ ElectroMagnBC3D_SM::ElectroMagnBC3D_SM( Params &params, Patch *patch, unsigned i
 ElectroMagnBC3D_SM::~ElectroMagnBC3D_SM()
 {
     if( B_val[0] ) {
-        //smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( B_val[0]->data_, B_val[0]->number_of_points_ );
-        smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( B_val_device[0] );//, B_val[0]->number_of_points_ );
+        smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( B_val_device[0] );
         delete B_val[0];
     }
     if( B_val[1] ) {
-        //smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( B_val[1]->data_, B_val[1]->number_of_points_ );
-        smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( B_val_device[1] );//, B_val[1]->number_of_points_ );
+        smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( B_val_device[1] );
         delete B_val[1];
     }
     if( B_val[2] ) {
-        //smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( B_val[2]->data_, B_val[2]->number_of_points_ );
-        smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( B_val_device[2] );//, B_val[2]->number_of_points_ );
+        smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( B_val_device[2] );
         delete B_val[2];
     }
 }
@@ -126,12 +123,9 @@ void ElectroMagnBC3D_SM::save_fields( Field *my_field, Patch *patch )
 
 void ElectroMagnBC3D_SM::disableExternalFields()
 {
-    /*smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( B_val[0]->data_, B_val[0]->number_of_points_ );
-    smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( B_val[1]->data_, B_val[1]->number_of_points_ );
-    smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( B_val[2]->data_, B_val[2]->number_of_points_ );*/
-    smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( B_val_device[0] );//, B_val[0]->number_of_points_ );
-    smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( B_val_device[1] );//, B_val[1]->number_of_points_ );
-    smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( B_val_device[2] );//, B_val[2]->number_of_points_ );
+    smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( B_val_device[0] );
+    smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( B_val_device[1] );
+    smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( B_val_device[2] );
     delete B_val[0];
     B_val[0] = NULL;
     delete B_val[1];
@@ -195,19 +189,6 @@ void ElectroMagnBC3D_SM::apply( ElectroMagn *EMfields, double time_dual, Patch *
         const int isBoundary2min = patch->isBoundary( axis2_, 0 );
         const int isBoundary2max = patch->isBoundary( axis2_, 1 );
 
-/*#ifdef SMILEI_ACCELERATOR_GPU_OACC
-        const int sizeofE0 = E[axis0_]->number_of_points_;
-        const int sizeofE1 = E[axis1_]->number_of_points_;
-        const int sizeofE2 = E[axis2_]->number_of_points_;
-        const int sizeofB0 = B[axis0_]->number_of_points_;
-        const int sizeofB1 = B[axis1_]->number_of_points_;
-        const int sizeofB2 = B[axis2_]->number_of_points_;
-
-        const int B_ext_size0 = B_val[axis0_]->number_of_points_;
-        const int B_ext_size1 = B_val[axis1_]->number_of_points_;
-        const int B_ext_size2 = B_val[axis2_]->number_of_points_;
-#endif*/
-
         // Component along axis 1
         // Lasers
         if( !vecLaser.empty() ) {
@@ -242,10 +223,10 @@ void ElectroMagnBC3D_SM::apply( ElectroMagn *EMfields, double time_dual, Patch *
                 for( unsigned int k=isBoundary2min ; k<n2d-isBoundary2max ; k++ ) {
                     B1[ iB1*nyz_pd + j*nz_d + k ]
                         = Alpha_   *  E2[ p0*nyz_pd + j*nz_d + k ]
-                        + Beta_    *( B1[ p1*nyz_pd + j*nz_d + k ]-B_ext1[ j*n2d + k ] )
+                        + Beta_    *( B1[ p1*nyz_pd + j*nz_d + k ] - B_ext1[ j*n2d + k ] )
                         + Gamma_   * db1[ j*n2d + k ]
-                        + Delta_   *( B0[ p0*nyz_dd + (j+1)*nz_d + k ]-B_ext0[ (j+1)*nz_d + k ] )
-                        + Epsilon_ *( B0[ p0*nyz_dd +  j   *nz_d + k ]-B_ext0[  j   *nz_d + k ] )
+                        + Delta_   *( B0[ p0*nyz_dd + (j+1)*nz_d + k ] - B_ext0[ (j+1)*nz_d + k ] )
+                        + Epsilon_ *( B0[ p0*nyz_dd +  j   *nz_d + k ] - B_ext0[  j   *nz_d + k ]  )
                         + B_ext1[ j*n2d + k ];
                 }
             }
@@ -265,10 +246,10 @@ void ElectroMagnBC3D_SM::apply( ElectroMagn *EMfields, double time_dual, Patch *
                 for( unsigned int k=isBoundary2min ; k<n2d-isBoundary2max ; k++ ) {
                     B1[ i*nyz_dd + iB1*nz_d + k ]
                         =-Alpha_   *  E2[ i*nyz_pd + p0*nz_d + k ]
-                        + Beta_    *( B1[ i*nyz_dd + p1*nz_d + k ]-B_ext1[ i*n2d + k ] )
+                        + Beta_    *( B1[ i*nyz_dd + p1*nz_d + k ] - B_ext1[ i*n2d + k ] )
                         + Gamma_   * db1[ i*n2d + k ]
-                        + Delta_   *( B0[ (i+1)*nyz_pd + p0*nz_d + k ]-B_ext0[ (i+1)*nz_d + k ] )
-                        + Epsilon_ *( B0[  i   *nyz_pd + p0*nz_d + k ]-B_ext0[  i   *nz_d + k ] )
+                        + Delta_   *( B0[ (i+1)*nyz_pd + p0*nz_d + k ] - B_ext0[ (i+1)*nz_d + k ] )
+                        + Epsilon_ *( B0[  i   *nyz_pd + p0*nz_d + k ] - B_ext0[  i   *nz_d + k ] )
                         + B_ext1[ i*n2d + k ];
                 }
             }
@@ -288,16 +269,16 @@ void ElectroMagnBC3D_SM::apply( ElectroMagn *EMfields, double time_dual, Patch *
                 for( unsigned int j=isBoundary2min ; j<n2d-isBoundary2max ; j++ ) {
                     B1[ i*nyz_dd + j*nz_d + iB1 ]
                         = Alpha_   *  E2[ i*nyz_dp + j*nz_p + p0 ]
-                        + Beta_    *( B1[ i*nyz_dd + j*nz_d + p1 ]-B_ext1[ i*n2d + j ] )
+                        + Beta_    *( B1[ i*nyz_dd + j*nz_d + p1 ] - B_ext1[ i*n2d + j ] )
                         + Gamma_   * db1[ i*n2d + j ]
-                        + Delta_   *( B0[ (i+1)*nyz_dp + j*nz_p + p0 ]-B_ext0[ (i+1)*n2d + j ] )
-                        + Epsilon_ *( B0[  i   *nyz_dp + j*nz_p + p0 ]-B_ext0[  i   *n2d + j ] )
+                        + Delta_   *( B0[ (i+1)*nyz_dp + j*nz_p + p0 ] - B_ext0[ (i+1)*n2d + j ] )
+                        + Epsilon_ *( B0[  i   *nyz_dp + j*nz_p + p0 ] - B_ext0[  i   *n2d + j ] )
                         + B_ext1[ i*n2d + j ];
                 }
             }
         }
         
-        smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( db1_device ) ;//, b1_size);
+        smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( db1_device ) ;
 
         // Component along axis 2
         // Lasers
@@ -333,10 +314,10 @@ void ElectroMagnBC3D_SM::apply( ElectroMagn *EMfields, double time_dual, Patch *
                 for( unsigned int k=isBoundary2min; k<n2p-isBoundary2max ; k++ ) {
                     B2[ iB1*nyz_dp + j*nz_p + k ]
                         = -Alpha_ *  E1[ p0*nyz_dp + j*nz_p + k ]
-                        +  Beta_  *( B2[ p1*nyz_dp + j*nz_p + k ]-B_ext2[ j*n2p + k ] )
+                        +  Beta_  *( B2[ p1*nyz_dp + j*nz_p + k ]  - B_ext2[ j*n2p + k ] )
                         +  Gamma_ * db2[ j*n2p + k ]
-                        +  Zeta_  *( B0[ p0*nyz_dd + j*nz_d + k+1 ]-B_ext0[ j*n2d + (k+1) ] )
-                        +  Eta_   *( B0[ p0*nyz_dd + j*nz_d + k   ]-B_ext0[ j*n2d +  k    ] )
+                        +  Zeta_  *( B0[ p0*nyz_dd + j*nz_d + k+1 ] - B_ext0[ j*n2d + (k+1) ] )
+                        +  Eta_   *( B0[ p0*nyz_dd + j*nz_d + k   ] - B_ext0[ j*n2d +  k    ] )
                         +  B_ext2[ j*n2p + k ];
                 }
             }
@@ -356,10 +337,10 @@ void ElectroMagnBC3D_SM::apply( ElectroMagn *EMfields, double time_dual, Patch *
                 for( unsigned int k=isBoundary2min; k<n2p-isBoundary2max ; k++ ) {
                     B2[ i*nyz_dp + iB1*nz_p + k ]
                         =  Alpha_ *  E1[ i*nyz_pp + p0*nz_p + k ]
-                        +  Beta_  *( B2[ i*nyz_dp + p1*nz_p + k ]-B_ext2[ i*n2p + k ] )
+                        +  Beta_  *( B2[ i*nyz_dp + p1*nz_p + k ]  - B_ext2[ i*n2p + k ] )
                         +  Gamma_ * db2[ i*n2p + k ]
-                        +  Zeta_  *( B0[ i*nyz_pd + p0*nz_d + k+1 ]-B_ext0[ i*n2d + (k+1) ] )
-                        +  Eta_   *( B0[ i*nyz_pd + p0*nz_d + k   ]-B_ext0[ i*n2d +  k    ] )
+                        +  Zeta_  *( B0[ i*nyz_pd + p0*nz_d + k+1 ] - B_ext0[ i*n2d + (k+1) ] )
+                        +  Eta_   *( B0[ i*nyz_pd + p0*nz_d + k   ] - B_ext0[ i*n2d +  k    ] )
                         +  B_ext2[ i*n2p + k ];
                 }
             }
@@ -379,15 +360,15 @@ void ElectroMagnBC3D_SM::apply( ElectroMagn *EMfields, double time_dual, Patch *
                 for( unsigned int j=isBoundary2min; j<n2p-isBoundary2max ; j++ ) {
                     B2[ i*nyz_pd + j*nz_d + iB1 ]
                         = -Alpha_ *  E1[ i*nyz_pp + j*nz_p + p0 ]
-                        +  Beta_  *( B2[ i*nyz_pd + j*nz_d  + p1 ]-B_ext2[ i*n2p + j ] )
+                        +  Beta_  *( B2[ i*nyz_pd + j*nz_d  + p1 ] - B_ext2[ i*n2p + j ] )
                         +  Gamma_ * db2[ i*n2p + j ]
-                        +  Zeta_  *( B0[ i*nyz_dp + (j+1)*nz_p + p0 ]-B_ext0[ i*n2d + (j+1) ] )
-                        +  Eta_   *( B0[ i*nyz_dp +  j   *nz_p + p0 ]-B_ext0[ i*n2d +  j    ] )
+                        +  Zeta_  *( B0[ i*nyz_dp + (j+1)*nz_p + p0 ] - B_ext0[ i*n2d + (j+1) ] )
+                        +  Eta_   *( B0[ i*nyz_dp +  j   *nz_p + p0 ] - B_ext0[ i*n2d +  j    ] )
                         +  B_ext2[ i*n2p + j ];
                 }
             }
         }
 
-        smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( db2_device );//, b2_size );
+        smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( db2_device );
     }
 }
