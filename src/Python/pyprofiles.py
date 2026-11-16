@@ -3882,3 +3882,171 @@ def LaserFromLasy(filename, dt, dtrans, Ltrans, ntrans, N_time, Nm, lambda_0,ome
         box_side         = box_side,
         space_time_profile_AM =  mode_functions
     )
+
+def LaserFromLaguerreGaussModeDecompositionAM( box_side="xmin", omega=1., focus=None, waist=3., coefficients=None,
+        polarization_phi=0., ellipticity=0., time_envelope=tconstant(), phase_offset=0.):
+
+    # This laser profile implements the laser initialization through a Laguerre-Gauss mode decomposition
+    # in AMcylindrical geometry, following the method in section VII of F. Massimo et al., Phys. Rev. E (2026).
+    # The user provides the coefficients for the Laguerre-Gauss modes (which should already be in normalized units)
+    # and the time_envelope (which can be complex) of the laser pulse.
+    # Note that the power of each Laguerre-Gauss mode defined in this profile along a transverse plane is normalized to 1,
+    # therefore the user must provide the coefficients and the time envelope already scaled to 
+    # yield the desired energy (see Eqs. 43, 44 of that section).
+    
+    import numpy as np
+    import scipy.special as sp
+    global Main
+    assert len(Main)==1, "LaserFromLaguerreGaussModeDecompositionAM profile has been defined before `Main()`"
+    assert box_side == "xmin", "LaserFromLaguerreGaussModeDecompositionAM: currently only box_side=`xmin` is supported."
+    assert len(focus)==1, "LaserFromLaguerreGaussModeDecompositionAM: focus must be a list of length 1."
+    assert coefficients is not None, "LaserFromLaguerreGaussModeDecompositionAM: the coefficients of the Laguerre-Gauss modes must be given."
+
+    # Coefficients C_pl of the Laguerre-Gauss (LG) modes, in Smilei units:
+    # the sum of C_pl * LG^pl(x,r,theta), with the LG modes normalized to 1 (integral of |LG^pl|^2 r dr dtheta = 1)
+    # and the lengths in normalized units, gives the transverse electric field in units of m_e*omega_r*c/e.
+    # They are stored in an array of shape (max_index_p+1, 2*max_index_l+1), with index [p, l_index]:
+    # l_index = l for l>=0, l_index = max_index_l+abs(l) for l<0 (i.e. l = 0, 1, ..., max_index_l, -1, ..., -max_index_l).
+    coefficients = np.asarray(coefficients, dtype=complex)
+    assert coefficients.ndim == 2 and coefficients.shape[1] % 2 == 1, (
+    "LaserFromLaguerreGaussModeDecompositionAM: coefficients must be an array of shape (max_index_p+1, 2*max_index_l+1).")
+    max_index_p = coefficients.shape[0] - 1
+    max_index_l = (coefficients.shape[1] - 1) // 2
+    def l_index_of(l):
+        return l if l >= 0 else max_index_l + abs(l)
+    # Azimuthal indices l of the LG modes that have at least one non-zero coefficient
+    l_values = [ l for l in range(-max_index_l, max_index_l+1) if np.any(coefficients[:, l_index_of(l)] != 0.) ]
+
+    # Polarization: complex amplitudes of the By and Bz components of the transverse magnetic field
+    # (same convention as LaserCircularFlattenedGaussianAM)
+    [dephasing, amplitudeY, amplitudeZ] = transformPolarization(polarization_phi, ellipticity)
+    complex_amplitude_By = amplitudeZ * np.exp(1j*dephasing)
+    complex_amplitude_Bz = amplitudeY
+
+    # Waist, Rayleigh length and the terms that depend only on x, computed at the injection plane x=0
+    x_R              = omega * waist**2/2.
+    x                = 0.
+    # LG mode waist at x
+    w                = waist * np.sqrt(1 + ((x-focus[0]) /x_R)**2)
+    # LG mode Gouy phase argument at x, to multiply by the mode factor (2p+|l|+1)
+    Gouy_phase_arg   = np.arctan2((x-focus[0]),x_R)
+    # LG mode curved wavefront at x
+    one_ov_R         = (x - focus[0]) / ((x - focus[0])**2 + x_R**2)
+
+    # Generalized Laguerre polynomials L_p^|l|(x), p = 0, ..., max_index_p, through recursion relations
+    def generalized_Laguerre_polynomials(x, abs_l):
+        L = np.empty((max_index_p+1,) + np.shape(x), dtype=float)
+        for p in range(0, max_index_p+1):
+            if p==0:
+                L[p] = 1.
+            elif p==1:
+                L[p] = 1. + abs_l - x
+            else:
+                L[p] = (((2*p - 1 + abs_l) - x) * L[p-1] - (p - 1 + abs_l) * L[p-2]) / p
+        return L
+
+    # Radial part at x=0 of the sum over p of C_pl LG^pl(x,r,theta), for each l (without the factor exp(i l theta)).
+    # Returns an array of shape (len(l_values),) + shape of r
+    def radial_fields_at_xmin(r):
+        r                = np.atleast_1d(np.abs(np.asarray(r, dtype=float)))
+        curved_phase_r   = np.exp(1j * omega * r**2 * one_ov_R / 2 )
+        exp_along_r      = np.exp(-r**2 / w**2)
+        r_sq_scaled      = 2 * r**2 / w**2
+        fields           = np.zeros((len(l_values),) + r.shape, dtype=complex)
+        for index_l, l in enumerate(l_values):
+            abs_l = abs(l)
+            # Laguerre polynomials only where the Gaussian has not underflown to zero
+            mask  = exp_along_r > 0.
+            L     = np.zeros((max_index_p+1,) + r.shape, dtype=float)
+            if np.any(mask):
+                L[:, mask] = generalized_Laguerre_polynomials(r_sq_scaled[mask], abs_l)
+                L          = np.nan_to_num(L,nan=0.0,posinf=0.0,neginf=0.0)
+            sum_over_p = np.zeros(r.shape, dtype=complex)
+            for p in range(0, max_index_p+1):
+                coefficient = coefficients[p, l_index_of(l)]
+                if coefficient == 0.:
+                    continue
+                # normalization of the LG mode, sqrt(2 p!/(pi (p+|l|)!)), computed in log scale to avoid overflow
+                normalization_pl = np.exp( 0.5*(np.log(2./np.pi) + sp.gammaln(p+1) - sp.gammaln(p+abs_l+1)) )
+                sum_over_p      += coefficient * normalization_pl * L[p] * np.exp(-1j*(2*p+abs_l+1.)*Gouy_phase_arg)
+            # Multiply by the part in common for all p
+            fields[index_l] = sum_over_p * (1./w) * (np.sqrt(2)*r/w)**abs_l * exp_along_r * curved_phase_r
+        return fields
+
+    # At xmin, the transverse part is multiplied by the time profile and by the carrier.
+    # To avoid recalculating the transverse part at each timestep,
+    # a dictionary is created to store previously computed values of the transverse profile.
+    # If a new r coordinate is encountered, it is added to the dictionary with the
+    # corresponding values of the transverse profile (one for each l).
+    # Br and Bt are computed on different radial grids (primal and dual):
+    # their r coordinates are simply different entries of the dictionary.
+    # This makes the laser injection quicker, especially for many LG modes.
+    radial_fields_at_xmin_dictionary = {}
+    def radial_fields(r):
+        if np.ndim(r) > 0:
+            # call with arrays: no caching
+            return radial_fields_at_xmin(r).reshape((len(l_values),) + np.shape(r))
+        if r not in radial_fields_at_xmin_dictionary:
+            # first time this r is met: compute it and store it
+            radial_fields_at_xmin_dictionary[r] = radial_fields_at_xmin(r)[:, 0]
+        return radial_fields_at_xmin_dictionary[r]
+
+    # Decomposition in Smilei's azimuthal modes m, where each field is sum_m Re[ F^m exp(-i m theta) ].
+    # A LG mode of index l gives a transverse magnetic field B = Re[ u_l exp(i l theta) (By_amp e_y + Bz_amp e_z) ],
+    # with u_l = (radial field) * time_envelope * exp(-i omega t) * exp(-i phase_offset). Its cylindrical components are
+    #   Br     = By cos(theta) + Bz sin(theta)
+    #          = Re[ u_l ( (By_amp - i Bz_amp)/2 exp(i(l+1)theta) + (By_amp + i Bz_amp)/2 exp(i(l-1)theta) ) ]
+    #   Btheta = -By sin(theta) + Bz cos(theta)
+    #          = Re[ u_l ( (Bz_amp + i By_amp)/2 exp(i(l+1)theta) + (Bz_amp - i By_amp)/2 exp(i(l-1)theta) ) ]
+    # A term Re[ c exp(i k theta) ] contributes to the mode m=|k|: with c if k<0, with conj(c) if k>0
+    # (since Re[c exp(i k theta)] = Re[conj(c) exp(-i k theta)]).
+    # For k=0 both choices give the same physical field (only the real part of the mode m=0 matters):
+    # as in the article, conj(c) is used for l>0 and c for l<0.
+    # For a linear polarization along y this gives Eqs. 40-42 of the article on the cylindrical GSA-MD (Phys. Rev. E).
+    Br_terms_of_mode = { m: [] for m in range(Main.number_of_AM) }
+    Bt_terms_of_mode = { m: [] for m in range(Main.number_of_AM) }
+    missing_modes    = set()
+    for index_l, l in enumerate(l_values):
+        for k, factor_Br, factor_Bt in [ (l+1, (complex_amplitude_By - 1j*complex_amplitude_Bz)/2., (complex_amplitude_Bz + 1j*complex_amplitude_By)/2.),
+                                         (l-1, (complex_amplitude_By + 1j*complex_amplitude_Bz)/2., (complex_amplitude_Bz - 1j*complex_amplitude_By)/2.) ]:
+            m             = abs(k)
+            use_conjugate = (k > 0) or (k == 0 and l > 0)
+            if m >= Main.number_of_AM:
+                missing_modes.add(m)
+                continue
+            Br_terms_of_mode[m].append( (index_l, factor_Br, use_conjugate) )
+            Bt_terms_of_mode[m].append( (index_l, factor_Bt, use_conjugate) )
+    if len(missing_modes) > 0:
+        print("WARNING: LaserFromLaguerreGaussModeDecompositionAM: the LG modes with |l| up to "+str(max(abs(l) for l in l_values))
+              +" need number_of_AM >= "+str(max(missing_modes)+1)+": their contributions to the azimuthal modes "
+              +str(sorted(missing_modes))+" are neglected.")
+
+    # Field u_l for all the l values, at r and t
+    def u_of_all_l(r,t):
+        return radial_fields(r) * time_envelope(t) * np.exp(-1j*omega*t) * np.exp(-1j*phase_offset)
+
+    def sum_of_terms(terms, u):
+        result = 0j
+        for index_l, factor, use_conjugate in terms:
+            term = factor * u[index_l]
+            result = result + (np.conj(term) if use_conjugate else term)
+        return result
+
+    # Define the functions of each azimuthal mode m for Br and Bt
+    def make_mode_function(terms):
+        if len(terms) == 0:
+            return lambda r,t: 0j
+        def mode_function(r,t):
+            return sum_of_terms(terms, u_of_all_l(r,t))
+        return mode_function
+
+    space_time_profile_AM = []
+    for m in range(Main.number_of_AM):
+        space_time_profile_AM.append( make_mode_function(Br_terms_of_mode[m]) )
+        space_time_profile_AM.append( make_mode_function(Bt_terms_of_mode[m]) )
+
+    Laser(
+        box_side              = box_side,
+        space_time_profile_AM = space_time_profile_AM
+    )
+
