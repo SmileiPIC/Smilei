@@ -1799,7 +1799,7 @@ def LaserCircularFlattenedGaussian3D( box_side="xmin", a0=1., omega=1., focus=No
         cn[n]    = np.sum((1./2)**m_values * sp.binom(m_values,n))
 
     # The LG mode coefficients have alternating signs
-    # if the flattened profile is far from focus
+    # if the flattened profile is at focus
     if flattened_intensity_position == "at_focus":
         cn = cn*(-1.)**np.arange(order_N+1)
 
@@ -3008,7 +3008,7 @@ def LaserEnvelopeCircularFlattenedGaussian3D( a0=1., omega=1., focus=None, waist
         cn[n]    = np.sum((1./2)**m_values * sp.binom(m_values,n))
 
     # The LG mode coefficients have alternating signs
-    # if the flattened profile is far from focus
+    # if the flattened profile is at focus
     if flattened_intensity_position == "at_focus":
         cn = cn*(-1.)**np.arange(order_N+1)
 
@@ -3315,7 +3315,7 @@ def LaserCircularFlattenedGaussianAM( box_side="xmin", a0=1., omega=1., focus=No
         order_N=10,flattened_intensity_position="far_from_focus"):
     import numpy as np
     import scipy.special as sp
-    assert len(focus)==1, "LaserCircularFlattenedGaussianAM: focus must be a list of length 1."
+    assert focus is not None and len(focus)==1, "LaserCircularFlattenedGaussianAM: focus must be a list of length 1."
     assert box_side == "xmin", "LaserCircularFlattenedGaussianAM: currently only box_side=`xmin` is supported."
     assert isinstance(order_N, int), "LaserCircularFlattenedGaussianAM: order_N must be an integer."
     assert flattened_intensity_position in ("far_from_focus", "at_focus"), (
@@ -3342,7 +3342,7 @@ def LaserCircularFlattenedGaussianAM( box_side="xmin", a0=1., omega=1., focus=No
         cn[n]    = np.sum((1./2)**m_values * sp.binom(m_values,n))
 
     # The LG mode coefficients have alternating signs
-    # if the flattened profile is far from focus
+    # if the flattened profile is at focus
     if flattened_intensity_position == "at_focus":
         cn = cn*(-1.)**np.arange(order_N+1)
 
@@ -3529,7 +3529,7 @@ def LaserEnvelopeCircularFlattenedGaussianAM( box_side="xmin", a0=1., omega=1., 
         cn[n]    = np.sum((1./2)**m_values * sp.binom(m_values,n))
 
     # the LG mode coefficients have alternating signs
-    # if the flattened profile is far from focus
+    # if the flattened profile is at focus
     if flattened_intensity_position == "at_focus":
         cn = cn*(-1.)**np.arange(order_N+1)
 
@@ -3590,7 +3590,7 @@ def LaserEnvelopeCircularFlattenedGaussianAM( box_side="xmin", a0=1., omega=1., 
     if (box_side=="inside"):
         def envelope_profile(x,r,t):
             return circular_flattened_Gaussian_beamAM(x,r)*(np.vectorize(time_envelope)(t))
-    elif (box_side=="xmin"):
+    else: # box_side=="xmin"
         # At xmin, the transverse part is multiplied by the time profile.
         # To avoid recalculating the transverse part at each timestep, 
         # a dictionary is created to store previously computed values of the transverse profile.
