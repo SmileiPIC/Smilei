@@ -321,35 +321,38 @@ void ProjectorAM1OrderRuyten::basicForComplex( complex<double> *rhoj, Particles 
     Sl1[1] = 0.5 * ( delta2-delta+0.25 );
     Sl1[2] = 0.75-delta2;
     Sl1[3] = 0.5 * ( delta2+delta+0.25 );
+    // Ruyten scheme along r, with the same weights as in currents() and in InterpolatorAM1OrderRuyten::coeffs:
+    // Sr1[0] = (1-delta)*(5*x_n + 2 - ypn)/(4*x_n + 2) for the lower node x_n of the cell, Sr1[1] for the upper node
     ypn = r * dr_inv_ ;
-    int jp = round( ypn + 0.5*( type==2 ) );
-    delta  = ypn - ( double )jp;
-    delta2 = delta*delta;
-    Sr1[1] = 0.5 * ( delta2-delta+0.25 );
-    Sr1[2] = 0.75-delta2;
-    Sr1[3] = 0.5 * ( delta2+delta+0.25 );
+    int jp;
+    if( type != 2 ) {
+        // primal radial grid, x_n = jp
+        jp         = floor( ypn );
+        delta      = ypn - ( double )jp;
+        double x_n = jp;
+        Sr1[0]     = ( 1. - delta )*( 5*x_n + 2 - ypn )/( 4.*x_n + 2. );
+    } else {
+        // dual radial grid (Jr), x_n = jp - 0.5, so 4*x_n + 2 = 4*jp and 5*x_n + 2 - ypn = 4*jp - delta.
+        // Axis cell (jp = 0, lower node = ghost at -dr/2): linear weights, as in the interpolator
+        jp         = floor( ypn + 0.5 );
+        delta      = ypn - ( double )jp + 0.5;
+        Sr1[0]     = ( jp > 0 ) ? ( 1. - delta )*( 1. - delta/( 4.*( double )jp ) ) : 1. - delta;
+    }
+    Sr1[1] = 1. - Sr1[0]; // charge conservation
 
     // ---------------------------
     // Calculate the total charge
     // ---------------------------
     ip -= i_domain_begin_ + 2;
-    jp -= j_domain_begin_ + 2;
+    jp -= j_domain_begin_;
 
-    if( type != 2 ) {
-        for( unsigned int i=1 ; i<4 ; i++ ) {
-            iloc = ( i+ip )*nr+jp;
-            for( unsigned int j=1 ; j<4 ; j++ ) {
-                rhoj [iloc+j] += C_m*charge_weight* Sl1[i]*Sr1[j] * invR_[j+jp];
-            }
-        }//i
-    } else {
-        for( unsigned int i=1 ; i<4 ; i++ ) {
-            iloc = ( i+ip )*nr+jp;
-            for( unsigned int j=1 ; j<4 ; j++ ) {
-                rhoj [iloc+j] += C_m*charge_weight* Sl1[i]*Sr1[j] * invRd_[j+jp];
-            }
-        }//i
-    }
+    double *inv_r = ( type != 2 ) ? invR_ : invRd_;
+    for( unsigned int i=1 ; i<4 ; i++ ) {
+        iloc = ( i+ip )*nr+jp;
+        for( unsigned int j=0 ; j<2 ; j++ ) {
+            rhoj [iloc+j] += C_m*charge_weight* Sl1[i]*Sr1[j] * inv_r[j+jp];
+        }
+    }//i
 } // END Project for diags local current densities
 
 // Apply boundary conditions on axis for currents and densities
