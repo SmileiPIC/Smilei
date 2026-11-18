@@ -47,6 +47,7 @@ Changes made in the repository (not released)
   * New ``Laser`` creators: ``LaserRectangularFlattenedGaussian2D`` and ``LaserEnvelopeRectangularFlattenedGaussian2D`` for ``2Dcartesian`` geometry.
   * New ``Laser`` creators: ``LaserCircularFlattenedGaussian3D`` and ``LaserEnvelopeCircularFlattenedGaussian3D`` for ``3Dcartesian`` geometry.
   * New ``Laser`` creators: ``LaserRectangularFlattenedGaussian3D`` and ``LaserEnvelopeRectangularFlattenedGaussian3D`` for ``3Dcartesian`` geometry.
+  * New ``Laser`` creator: ``LaserFromLasyAM`` and ``LaserEnvelopeFromLasyAM`` for ``AMcylindrical`` geometry.
 
 * **Bug fixes**:
 
