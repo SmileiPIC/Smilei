@@ -291,9 +291,9 @@ double Field3D::norm2OnDevice( unsigned int istart[3][2], unsigned int bufsize[3
 	      map(tofrom: nrj)  \
               map(to: ny, nz, ixstart, ixend, iystart, iyend, izstart, izend) \
 	      reduction(+:nrj)*/
-   #pragma omp target teams distribute parallel for collapse(3) \
-          is_device_ptr(field) \
-          reduction(+:nrj)
+    #pragma omp target teams distribute parallel for collapse(3) \
+        is_device_ptr(field) map(tofrom: nrj) \
+        reduction(+:nrj)
 #elif defined( SMILEI_ACCELERATOR_GPU_OACC )
     #pragma acc parallel deviceptr( field )//present(field[0:number_of_points_]) //deviceptr( data_ )
     #pragma acc loop gang worker vector collapse(3) reduction(+:nrj)
@@ -599,7 +599,7 @@ void Field3D::extract_fields_sum ( int iDim, int iNeighbor, int ghost_size )
     //const int subSize = sendFields_[iDim*2+iNeighbor]->size();
     const int fSize = number_of_points_;
     //bool fieldName( (name.substr(0,1) == "J") || (name.substr(0,1) == "R"));
-    #pragma acc parallel copy(field[0:fSize]) if( is_on_device ) deviceptr(field, sub)  //present(  sub[0:subSize] ) if (fieldName)
+    #pragma acc parallel if( is_on_device ) deviceptr(field, sub)  //present(  sub[0:subSize] ) if (fieldName)
     //#pragma acc parallel present( field[0:fSize], sub[0:subSize] ) if (fieldName)
     #pragma acc loop gang
 #endif
@@ -653,7 +653,7 @@ void Field3D::inject_fields_sum  ( int iDim, int iNeighbor, int ghost_size )
     //int subSize = recvFields_[iDim*2+(iNeighbor+1)%2]->size();
     int fSize = number_of_points_;
     //bool fieldName( name.substr(0,1) == "J" || name.substr(0,1) == "R");
-    #pragma acc parallel copy(field[0:fSize]) if( is_on_device ) deviceptr(field, sub) //present(  sub[0:subSize] ) if (fieldName)
+    #pragma acc parallel if( is_on_device ) deviceptr(field, sub) //present(  sub[0:subSize] ) if (fieldName)
     #pragma acc loop gang
 #endif
     for( unsigned int i=0; i<(unsigned int)NX; i++ ) {

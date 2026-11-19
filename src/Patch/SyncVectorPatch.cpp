@@ -1495,10 +1495,9 @@ void SyncVectorPatch::exchangeAllComponentsAlongY( std::vector<Field *> &fields,
 
             int ipatch = vecPatches.LocalyIdx[ ifield-icomp*nFieldLocaly ];
             if( vecPatches( ipatch )->MPI_me_ == vecPatches( ipatch )->MPI_neighbor_[1][0] ) {
-                //pt1 = &( fields[vecPatches( ipatch )->neighbor_[1][0]-h0+icomp*nPatches]->data_[size*nz_] );
                 //pt1 = &( fields[vecPatches( ipatch )->neighbor_[1][0]-h0+icomp*nPatches]->data_[0] );
                 //pt2 = &( vecPatches.B1_localy[ifield]->data_[0] );
-                pt1 = fields[vecPatches( ipatch )->neighbor_[1][0]-h0+icomp*nPatches]->data_device_ != nullptr ? &( fields[vecPatches( ipatch )->neighbor_[1][0]-h0+icomp*nPatches]->data_device_[size*nz_] ) : &( fields[vecPatches( ipatch )->neighbor_[1][0]-h0+icomp*nPatches]->data_[size*nz_] );
+                pt1 = fields[vecPatches( ipatch )->neighbor_[1][0]-h0+icomp*nPatches]->data_device_ != nullptr ? &( fields[vecPatches( ipatch )->neighbor_[1][0]-h0+icomp*nPatches]->data_device_[0] ) : &( fields[vecPatches( ipatch )->neighbor_[1][0]-h0+icomp*nPatches]->data_[0] );
                 pt2 = vecPatches.B1_localy[ifield]->data_device_ != nullptr ? &(vecPatches.B1_localy[ifield]->data_device_[0]) : &( vecPatches.B1_localy[ifield]->data_[0] );
 
                 const unsigned int start_pt1 = size*nz_;

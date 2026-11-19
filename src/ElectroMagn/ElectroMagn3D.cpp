@@ -1085,9 +1085,9 @@ void ElectroMagn3D::saveMagneticFields( bool is_spectral )
             smilei::tools::gpu::HostDeviceMemoryManagement::DeviceMemoryCopy( smilei::tools::gpu::HostDeviceMemoryManagement::GetDevicePointer( Bz3D_m ),
                                                                               smilei::tools::gpu::HostDeviceMemoryManagement::GetDevicePointer( Bz3D ),
                                                                               nx_d * ny_d * nz_p );*/
-            smilei::tools::gpu::HostDeviceMemoryManagement::DeviceMemoryCopy( Bx3D_m, Bx3D, nx_p * ny_d );
-            smilei::tools::gpu::HostDeviceMemoryManagement::DeviceMemoryCopy( By3D_m, By3D, ( nx_p + 1 ) * ny_p );
-            smilei::tools::gpu::HostDeviceMemoryManagement::DeviceMemoryCopy( Bz3D_m, Bz3D, ( nx_p + 1 ) * ny_d );
+            smilei::tools::gpu::HostDeviceMemoryManagement::DeviceMemoryCopy( Bx3D_m, Bx3D, nx_p * ny_d * nz_d  );
+            smilei::tools::gpu::HostDeviceMemoryManagement::DeviceMemoryCopy( By3D_m, By3D, nx_d * ny_p * nz_d  );
+            smilei::tools::gpu::HostDeviceMemoryManagement::DeviceMemoryCopy( Bz3D_m, Bz3D, nx_d * ny_d * nz_p );
         } else {
             // Magnetic field Bx^(p,d,d)
             memcpy( Bx3D_m, Bx3D, nx_p*ny_d*nz_d*sizeof( double ) );

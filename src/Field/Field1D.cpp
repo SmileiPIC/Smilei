@@ -235,7 +235,7 @@ double Field1D::norm2OnDevice( unsigned int istart[3][2], unsigned int bufsize[3
 
 #if defined( SMILEI_ACCELERATOR_GPU_OMP )
     #pragma omp target teams distribute parallel for\
-              is_device_ptr(field) \
+              is_device_ptr(field) map(tofrom: nrj) \
 		      reduction(+:nrj) 
 		      /*map(tofrom: nrj)  \
                       map(to: idxlocalstart[0]) \
