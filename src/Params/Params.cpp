@@ -1203,6 +1203,15 @@ void Params::compute()
              ERROR_NAMELIST( "With `Bouchard` solver the oversize have to be greater than 4", LINK_NAMELIST + std::string("#main-variables") );
         }
         oversize[i]  = std::max( interpolation_order, custom_oversize ) + ( exchange_particles_each-1 );
+        // In AMcylindrical geometry, several functions assume the axis at the radial index 2 (i.e. 2 ghost cells along r).
+        // To avoid related issues, custom_oversize in this geometry only acts along the ongitudinal direction
+        if( geometry == "AMcylindrical" && !is_spectral && i == 1 ) {
+            unsigned int default_radial_oversize = std::max( interpolation_order, ( unsigned int )2 ) + ( exchange_particles_each-1 );
+            if( oversize[i] > default_radial_oversize ) {
+                WARNING( "In AMcylindrical geometry custom_oversize = " << custom_oversize << " is applied only along x; the number of ghost cells along r is kept to " << default_radial_oversize );
+            }
+        oversize[i]  = default_radial_oversize;
+        }
         if( currentFilter_model == "customFIR" && oversize[i] < (currentFilter_kernelFIR.size()-1)/2 ) {
             ERROR_NAMELIST( "With the `customFIR` current filter model, the ghost cell number (oversize) = " << oversize[i] << " have to be >= " << (currentFilter_kernelFIR.size()-1)/2 << ", the (kernelFIR size - 1)/2", LINK_NAMELIST + std::string("#current-filtering")  );
         }

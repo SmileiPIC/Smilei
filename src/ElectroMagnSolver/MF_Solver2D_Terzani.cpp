@@ -32,14 +32,16 @@ void MF_Solver2D_Terzani::operator()( ElectroMagn *fields )
     // Static-cast of the fields
     Field2D *Ex2D;
     Field2D *Ey2D;
+    Field2D *Ez2D;
     if( !isEFilterApplied ) {
         Ex2D = static_cast<Field2D *>( fields->Ex_ );
         Ey2D = static_cast<Field2D *>( fields->Ey_ );
+        Ez2D = static_cast<Field2D *>( fields->Ez_ );
     } else {
         Ex2D = static_cast<Field2D *>( fields->filter_->Ex_[0] );
         Ey2D = static_cast<Field2D *>( fields->filter_->Ey_[0] );
+        Ez2D = static_cast<Field2D *>( fields->filter_->Ez_[0] );
     }
-    Field2D *Ez2D = static_cast<Field2D *>( fields->Ez_ );
     Field2D *Bx2D = static_cast<Field2D *>( fields->Bx_ );
     Field2D *By2D = static_cast<Field2D *>( fields->By_ );
     Field2D *Bz2D = static_cast<Field2D *>( fields->Bz_ );

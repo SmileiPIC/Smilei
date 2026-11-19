@@ -43,6 +43,11 @@ Changes made in the repository (not released)
   * Custom oversize in AM geometry solvers.
   * New 2D and 3D laser block and profile to help using spatial and temporal smoothed-beam.
   * LaserEnvelope model: added PML for solver ``"explicit_reduced_dispersion"`` in 2D and 3D geometry.
+  * New ``Laser`` creator: ``LaserCircularFlattenedGaussianAM`` and ``LaserEnvelopeCircularFlattenedGaussianAM`` for ``AMcylindrical`` geometry.
+  * New ``Laser`` creators: ``LaserRectangularFlattenedGaussian2D`` and ``LaserEnvelopeRectangularFlattenedGaussian2D`` for ``2Dcartesian`` geometry.
+  * New ``Laser`` creators: ``LaserCircularFlattenedGaussian3D`` and ``LaserEnvelopeCircularFlattenedGaussian3D`` for ``3Dcartesian`` geometry.
+  * New ``Laser`` creators: ``LaserRectangularFlattenedGaussian3D`` and ``LaserEnvelopeRectangularFlattenedGaussian3D`` for ``3Dcartesian`` geometry.
+  * New ``Laser`` creator: ``LaserFromLasyAM`` and ``LaserEnvelopeFromLasyAM`` for ``AMcylindrical`` geometry.
 
 * **Bug fixes**:
 
@@ -67,6 +72,7 @@ Changes made in the repository (not released)
   * Laser envelope: fixed on-axis noise in AMcylindrical simulations using interpolation order 1.
   * Fix PML envelope size definition in 3D geometry.
   * Fix bug of repeated RNG seed  when the moving window is active.
+  * Fixed bug when ``custom_oversize`` is used in ``AMcylindrical`` geometry: now that parameter acts only on the longitudinal direction.
 
 * **Experimental**
 

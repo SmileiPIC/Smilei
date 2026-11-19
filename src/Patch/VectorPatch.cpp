@@ -2448,6 +2448,11 @@ void VectorPatch::solveRelativisticPoisson( Params &params, SmileiMPI *smpi, dou
     SyncVectorPatch::exchangeAlongAllDirectionsNoOMP<double,Field>( listBz_m, *this, smpi );
     SyncVectorPatch::finalizeExchangeAlongAllDirectionsNoOMP( listBz_m, *this );
 
+    // Exchange the B-TIS3 fields, which received the contribution of the relativistic species fields
+    if( params.use_BTIS3 && params.geometry != "1Dcartesian" ) {
+        SyncVectorPatch::exchangeBmBTIS3( params, ( *this ), smpi );
+    }
+
     MESSAGE( 0, "Fields of relativistic species initialized" );
     //!\todo Reduce to find global max
     //if (smpi->isMaster())
@@ -2770,6 +2775,13 @@ void VectorPatch::solveRelativisticPoissonAM( Params &params, SmileiMPI *smpi, d
     SyncVectorPatch::finalizeExchangeAlongAllDirectionsNoOMP( listBr_m, *this );
     SyncVectorPatch::exchangeAlongAllDirectionsNoOMP<complex<double>,cField>( listBt_m, *this, smpi );
     SyncVectorPatch::finalizeExchangeAlongAllDirectionsNoOMP( listBt_m, *this );
+
+    // Exchange the B-TIS3 fields, which received the contribution of the relativistic species fields
+    if( params.use_BTIS3 ) {
+        for( unsigned int imode = 0 ; imode < params.nmodes_rel_field_init ; imode++ ) {
+            SyncVectorPatch::exchangeBmBTIS3( params, ( *this ), imode, smpi );
+        }
+    }
 
     MESSAGE( 0, "Fields of relativistic species initialized" );
     //!\todo Reduce to find global max

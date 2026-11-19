@@ -13,11 +13,11 @@
 # To compile you may want these modules:
 #
 # module purge
+# module load cpe
 # module load craype-accel-amd-gfx90a craype-x86-trento
-# module load PrgEnv-cray/8.3.3
-# module load cpe/23.02
-# module load cray-mpich/8.1.24 cray-hdf5-parallel/1.12.2.1 cray-python/3.9.13.1
-# module load amd-mixed/5.2.3
+# module load PrgEnv-cray
+# module load cray-hdf5-parallel cray-python
+# module load amd-mixed
 # module list
 #
 # Optionally, you may want to use a virtual python environment in which to 
@@ -109,7 +109,7 @@ endif
 # ADASTRA_INCLUDES_MPI := -I$(CRAY_MPICH_DIR)/include
 # ADASTRA_INCLUDES_HIP := -I$(ROCM_PATH)/hiprand/include -I$(ROCM_PATH)/rocrand/include
 
-ADASTRA_INCLUDES := $(ADASTRA_INCLUDES_MPI) $(ADASTRA_INCLUDES_HIP) -I/opt/software/rocm/5.7.1/include 
+ADASTRA_INCLUDES := $(ADASTRA_INCLUDES_MPI) $(ADASTRA_INCLUDES_HIP)
 
 ################################################################################
 # Libs

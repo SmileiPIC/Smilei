@@ -753,7 +753,8 @@ void ElectroMagn3D::initB_relativistic_Poisson( double gamma_mean )
     Field3D *By3D  = static_cast<Field3D *>( By_rel_ );
     Field3D *Bz3D  = static_cast<Field3D *>( Bz_rel_ );
 
-    double beta_mean = sqrt( 1.-1./gamma_mean/gamma_mean );
+    //The sign of gamma_mean here indicates the direction of propagation hence the sign of beta.
+    double beta_mean = copysign(sqrt( 1.-1./gamma_mean/gamma_mean ), gamma_mean);
 
     // ------------------------------------------
     // Compute the fields Ex and Ey
@@ -944,6 +945,29 @@ void ElectroMagn3D::sum_rel_fields_to_em_fields()
     }
 
 
+    // B-TIS3 fields: add the contribution of the relativistic fields, combining
+    // B at t+dt/2 (already added to B) and B at t-dt/2 (already added to B_m) as in centerMagneticFields
+    if( use_BTIS3 ) {
+        Field3D *By3D_BTIS3 = static_cast<Field3D *>( By_mBTIS3 );
+        Field3D *Bz3D_BTIS3 = static_cast<Field3D *>( Bz_mBTIS3 );
+        // By^(p,p,d) for B-TIS3 interpolation
+        for( unsigned int i=1 ; i<nx_p-1 ; i++ ) {
+            for( unsigned int j=0 ; j<ny_p ; j++ ) {
+                for( unsigned int k=1 ; k<nz_d-1 ; k++ ) {
+                    ( *By3D_BTIS3 )( i, j, k ) += 0.5 * ( ( *By_rel_t_plus_halfdt )( i+1, j, k ) + ( *By_rel_t_minus_halfdt )( i, j, k ) );
+                }
+            }
+        }
+        // Bz^(p,d,p) for B-TIS3 interpolation
+        for( unsigned int i=1 ; i<nx_p-1 ; i++ ) {
+            for( unsigned int j=1 ; j<ny_d-1 ; j++ ) {
+                for( unsigned int k=0 ; k<nz_p ; k++ ) {
+                    ( *Bz3D_BTIS3 )( i, j, k ) += 0.5 * ( ( *Bz_rel_t_plus_halfdt )( i+1, j, k ) + ( *Bz_rel_t_minus_halfdt )( i, j, k ) );
+                }
+            }
+        }
+    }
+
     // delete temporary fields used for relativistic initialization
     delete Ex_rel_;
     delete Ey_rel_;
@@ -1070,8 +1094,11 @@ void ElectroMagn3D::saveMagneticFields( bool is_spectral )
     
         // TODO(Etienne M): Can we somehow get CPU pointer when GPU mode is enabled ? If not, remove the
         // is_memory_on_device check.
-        //const bool is_memory_on_device = smilei::tools::gpu::HostDeviceMemoryManagement::IsHostPointerMappedOnDevice( Bx3D );
+#ifndef SMILEI_ACCELERATOR_GPU
+        const bool is_memory_on_device = false;
+#else
         const bool is_memory_on_device = Bx_->data_device_ != nullptr;
+#endif
 
         if( is_memory_on_device ) {
             /*smilei::tools::gpu::HostDeviceMemoryManagement::DeviceMemoryCopy( smilei::tools::gpu::HostDeviceMemoryManagement::GetDevicePointer( Bx3D_m ),
