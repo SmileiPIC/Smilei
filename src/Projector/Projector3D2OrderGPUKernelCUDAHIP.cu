@@ -366,8 +366,8 @@ namespace cudahip {
                         atomic::LDS::AddNoReturn( &Jx_scratch_space[buffer_copy_id][loc], static_cast<ReductionFloat>( tmp_reduction ) );
                     }
                 }
-                // j=0, k=1..3
-                for( unsigned int k = 1; k < 4; ++k ) {
+                // j=0, k=1..4
+                for( unsigned int k = 1; k < 5; ++k ) {
                     ComputeFloat tmp = crx_p * Sy1[0] * ( static_cast<ComputeFloat>( 0.5 ) * Sz0[k-1]
                                                     + one_third * ( Sz1[k] - Sz0[k-1] ) );
                     ComputeFloat tmp_reduction{};
@@ -382,8 +382,8 @@ namespace cudahip {
                         atomic::LDS::AddNoReturn( &Jx_scratch_space[buffer_copy_id][loc], static_cast<ReductionFloat>( tmp_reduction ) );
                     }
                 }
-                // j=1..3
-                for( unsigned int j = 1; j < 4; ++j ) {
+                // j=1..4
+                for( unsigned int j = 1; j <5; ++j ) {
                     // k=0
                     {
                         ComputeFloat tmp = crx_p * ( static_cast<ComputeFloat>( 0.5 ) * Sz1[0]*Sy0[j-1] 
@@ -399,8 +399,8 @@ namespace cudahip {
                             atomic::LDS::AddNoReturn( &Jx_scratch_space[buffer_copy_id][loc], static_cast<ReductionFloat>( tmp_reduction ) );
                         }
                     }
-                    // k=1..3
-                    for( unsigned int k = 1; k < 4; ++k ) {
+                    // k=1..4
+                    for( unsigned int k = 1; k < 5; ++k ) {
                         ComputeFloat tmp = crx_p * (   Sy0[j-1]*Sz0[k-1]
                                                      + static_cast<ComputeFloat>( 0.5 ) * ( ( Sy1[j] - Sy0[j-1] )*Sz0[k-1] + ( Sz1[k] - Sz0[k-1] )*Sy0[j-1] )
                                                      + one_third * ( Sy1[j] - Sy0[j-1] ) * ( Sz1[k] - Sz0[k-1] ) );
@@ -435,8 +435,8 @@ namespace cudahip {
                         atomic::LDS::AddNoReturn( &Jy_scratch_space[buffer_copy_id][loc], static_cast<ReductionFloat>( tmp_reduction ) );
                     }
                 }
-                // i=0, k=1..3
-                for( unsigned int k = 1; k < 4; ++k ) {
+                // i=0, k=1..4
+                for( unsigned int k = 1; k < 5; ++k ) {
                     ComputeFloat tmp = cry_p * Sx1[0] * ( static_cast<ComputeFloat>( 0.5 ) * Sz0[k-1]
                                                     + one_third * ( Sz1[k] - Sz0[k-1] ) );
                     ComputeFloat tmp_reduction{};
@@ -450,8 +450,8 @@ namespace cudahip {
                         atomic::LDS::AddNoReturn( &Jy_scratch_space[buffer_copy_id][loc], static_cast<ReductionFloat>( tmp_reduction ) );
                     }
                 }
-                // i=1..3
-                for( unsigned int i = 1; i < 4; ++i ) {
+                // i=1..4
+                for( unsigned int i = 1; i < 5; ++i ) {
                     // k=0
                     {
                         ComputeFloat tmp = cry_p * ( static_cast<ComputeFloat>( 0.5 ) * Sz1[0] * Sx0[i-1] 
@@ -467,8 +467,8 @@ namespace cudahip {
                             atomic::LDS::AddNoReturn( &Jy_scratch_space[buffer_copy_id][loc], static_cast<ReductionFloat>( tmp_reduction ) );
                         }
                     }
-                    // k=1..3
-                    for( unsigned int k = 1; k < 4; ++k ) {
+                    // k=1..4
+                    for( unsigned int k = 1; k < 5; ++k ) {
                         ComputeFloat tmp = cry_p * (   Sx0[i-1]*Sz0[k-1]
                                                      + static_cast<ComputeFloat>( 0.5 ) * ( ( Sx1[i] - Sx0[i-1] )*Sz0[k-1] + ( Sz1[k] - Sz0[k-1] )*Sx0[i-1] )
                                                      + one_third * ( Sx1[i] - Sx0[i-1] ) * ( Sz1[k] - Sz0[k-1] ) );
@@ -504,7 +504,7 @@ namespace cudahip {
                     }
                 }
                 // i=0, j=1..3
-                for( unsigned int j = 1; j < 4; ++j ) {
+                for( unsigned int j = 1; j < 5; ++j ) {
                     ComputeFloat tmp = crz_p * Sx1[0] * ( static_cast<ComputeFloat>( 0.5 ) * Sy0[j-1]
                                                     + one_third * ( Sy1[j] - Sy0[j-1] ) );
                     ComputeFloat tmp_reduction{};
@@ -519,7 +519,7 @@ namespace cudahip {
                     }
                 }
                 // i=1..3
-                for( unsigned int i = 1; i < 4; ++i ) {
+                for( unsigned int i = 1; i < 5 ;++i ) {
                     // j=0
                     {
                         ComputeFloat tmp = crz_p * Sy1[0] * ( static_cast<ComputeFloat>( 0.5 ) * Sx0[i-1]
@@ -536,7 +536,7 @@ namespace cudahip {
                         }
                     }
                     // j=1..3
-                    for( unsigned int j = 1; j < 4; ++j ) {
+                    for( unsigned int j = 1; j < 5; ++j ) {
                         ComputeFloat tmp = crz_p * (   Sx0[i-1]*Sy0[j-1]
                                                      + static_cast<ComputeFloat>( 0.5 ) * ( ( Sx1[i] - Sx0[i-1] )*Sy0[j-1] + ( Sy1[j] - Sy0[j-1] )*Sx0[i-1] )
                                                      + one_third * ( Sx1[i] - Sx0[i-1] ) * ( Sy1[j] - Sy0[j-1] ) );
@@ -553,7 +553,6 @@ namespace cudahip {
                     }
                 }
             } // end particle loop
-
             __syncthreads();
 
             // Reduction (no-op when kNBufferCopies=1)
