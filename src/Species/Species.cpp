@@ -349,12 +349,12 @@ void Species::prepareSpeciesCurrentAndChargeOnDevice(
     unsigned int ispec,
     ElectroMagn * EMfields)
 {
-
-    unsigned int Jx_size  = 0;
-    unsigned int Jy_size  = 0;
-    unsigned int Jz_size  = 0;
-    unsigned int rho_size = 0;
-    //TITLE(" in prepareSpeciesCurrentAndChargeOnDevice" );
+    // since we are only calling this in the time loop and we are not deleting Jx_s etc , we need to reset them to 0
+    // for every diag iteration and give the size 
+    unsigned int Jx_size  = EMfields->Jx_s[ispec]->size();
+    unsigned int Jy_size  = EMfields->Jy_s[ispec]->size();
+    unsigned int Jz_size  = EMfields->Jz_s[ispec]->size();
+    unsigned int rho_size = EMfields->rho_s[ispec]->size();
 
     double *__restrict__ Jx_s  = nullptr;
     double *__restrict__ Jy_s  = nullptr;
@@ -363,40 +363,30 @@ void Species::prepareSpeciesCurrentAndChargeOnDevice(
 
     if (EMfields->Jx_s[ispec]) {
         Jx_s  = EMfields->Jx_s[ispec]->data_device_;
-        //printf(" pointer current %p \n", Jx_s);
         if ( Jx_s==nullptr ){
-            Jx_size  = EMfields->Jx_s[ispec]->size();
             smilei::tools::gpu::HostDeviceMemoryManagement::DeviceAllocate(
                 EMfields->Jx_s[ispec]->data(), Jx_size, EMfields->Jx_s[ispec]->data_device_ );
-            //Jx_s = EMfields->Jx_s[ispec]->data_device_;
         }
     }
     if (EMfields->Jy_s[ispec]) {
         Jy_s  = EMfields->Jy_s[ispec]->data_device_;
         if ( Jy_s==nullptr ){
-        Jy_size  = EMfields->Jy_s[ispec]->size();
-        smilei::tools::gpu::HostDeviceMemoryManagement::DeviceAllocate(
-            EMfields->Jy_s[ispec]->data(), Jy_size, EMfields->Jy_s[ispec]->data_device_ );
-        //Jy_s = EMfields->Jy_s[ispec]->data_device_;
+            smilei::tools::gpu::HostDeviceMemoryManagement::DeviceAllocate(
+                EMfields->Jy_s[ispec]->data(), Jy_size, EMfields->Jy_s[ispec]->data_device_ );
         }
     }
     if (EMfields->Jz_s[ispec]) {
         Jz_s  = EMfields->Jz_s[ispec]->data_device_;
         if ( Jz_s==nullptr ){
-        Jz_size = EMfields->Jz_s[ispec]->size();
-        smilei::tools::gpu::HostDeviceMemoryManagement::DeviceAllocate(
-            EMfields->Jz_s[ispec]->data(), Jz_size, EMfields->Jz_s[ispec]->data_device_ );
-        //Jz_s = EMfields->Jz_s[ispec]->data_device_;
+            smilei::tools::gpu::HostDeviceMemoryManagement::DeviceAllocate(
+                EMfields->Jz_s[ispec]->data(), Jz_size, EMfields->Jz_s[ispec]->data_device_ );
         }
     }
     if (EMfields->rho_s[ispec]) {
         rho_s  = EMfields->rho_s[ispec]->data_device_;
-        //printf(" pointer current rho_s %p \n", rho_s);
         if ( rho_s==nullptr ){
-        rho_size = EMfields->rho_s[ispec]->size();
-        smilei::tools::gpu::HostDeviceMemoryManagement::DeviceAllocate(
-            EMfields->rho_s[ispec]->data(), rho_size, EMfields->rho_s[ispec]->data_device_ );
-        //rho_s = EMfields->rho_s[ispec]->data_device_;
+            smilei::tools::gpu::HostDeviceMemoryManagement::DeviceAllocate(
+                EMfields->rho_s[ispec]->data(), rho_size, EMfields->rho_s[ispec]->data_device_ );
         }
     }
 
@@ -555,7 +545,7 @@ void Species::dynamics( double time_dual,
 
         // Prepare temporary buffers for this iteration
 #if defined( SMILEI_ACCELERATOR_GPU )
-        smpi->resizeDeviceBuffers( ithread,
+    	smpi->resizeDeviceBuffers( ithread,
                                    nDim_field,
                                    particles->numberOfParticles() );
 #else

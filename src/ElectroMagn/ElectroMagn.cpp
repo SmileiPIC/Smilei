@@ -682,7 +682,7 @@ void ElectroMagn::computeTotalRhoJOnDevice()
 #endif
         if (Jxsp) {
 #if defined( SMILEI_ACCELERATOR_GPU_OMP )
-            #pragma omp target
+            #pragma omp target is_device_ptr( Jxp, Jyp, Jzp, rhop, Jxsp, Jysp, Jzsp, rhosp )
             #pragma omp teams distribute parallel for
 #elif defined( SMILEI_ACCELERATOR_GPU_OACC )
             #pragma acc loop gang worker vector
@@ -693,7 +693,7 @@ void ElectroMagn::computeTotalRhoJOnDevice()
         }
         if (Jysp) {
 #if defined( SMILEI_ACCELERATOR_GPU_OMP )
-            #pragma omp target
+            #pragma omp target is_device_ptr( Jxp, Jyp, Jzp, rhop, Jxsp, Jysp, Jzsp, rhosp )
             #pragma omp teams distribute parallel for
 #elif defined( SMILEI_ACCELERATOR_GPU_OACC )
             #pragma acc loop gang worker vector
@@ -704,7 +704,7 @@ void ElectroMagn::computeTotalRhoJOnDevice()
         }
         if (Jzsp) {
 #if defined( SMILEI_ACCELERATOR_GPU_OMP )
-            #pragma omp target
+            #pragma omp target is_device_ptr( Jxp, Jyp, Jzp, rhop, Jxsp, Jysp, Jzsp, rhosp )
             #pragma omp teams distribute parallel for
 #elif defined( SMILEI_ACCELERATOR_GPU_OACC )
             #pragma acc loop gang worker vector
@@ -715,7 +715,7 @@ void ElectroMagn::computeTotalRhoJOnDevice()
         }
         if (rhosp) {
 #if defined( SMILEI_ACCELERATOR_GPU_OMP )
-            #pragma omp target
+            #pragma omp target is_device_ptr( Jxp, Jyp, Jzp, rhop, Jxsp, Jysp, Jzsp, rhosp )
             #pragma omp teams distribute parallel for
 #elif defined( SMILEI_ACCELERATOR_GPU_OACC )
             #pragma acc loop gang worker vector
