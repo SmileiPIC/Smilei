@@ -349,95 +349,34 @@ void Species::prepareSpeciesCurrentAndChargeOnDevice(
     unsigned int ispec,
     ElectroMagn * EMfields)
 {
-    // since we are only calling this in the time loop and we are not deleting Jx_s etc , we need to reset them to 0
-    // for every diag iteration and give the size 
-    unsigned int Jx_size  = EMfields->Jx_s[ispec]->size();
-    unsigned int Jy_size  = EMfields->Jy_s[ispec]->size();
-    unsigned int Jz_size  = EMfields->Jz_s[ispec]->size();
-    unsigned int rho_size = EMfields->rho_s[ispec]->size();
-
-    double *__restrict__ Jx_s  = nullptr;
-    double *__restrict__ Jy_s  = nullptr;
-    double *__restrict__ Jz_s  = nullptr;
-    double *__restrict__ rho_s = nullptr;
 
     if (EMfields->Jx_s[ispec]) {
-        Jx_s  = EMfields->Jx_s[ispec]->data_device_;
-        if ( Jx_s==nullptr ){
+        if ( EMfields->Jx_s[ispec]->data_device_==nullptr ){
             smilei::tools::gpu::HostDeviceMemoryManagement::DeviceAllocate(
-                EMfields->Jx_s[ispec]->data(), Jx_size, EMfields->Jx_s[ispec]->data_device_ );
+                EMfields->Jx_s[ispec]->data(), EMfields->Jx_s[ispec]->size(), EMfields->Jx_s[ispec]->data_device_ );
         }
+        EMfields->Jx_s[ispec]->put_to( 0. );
     }
     if (EMfields->Jy_s[ispec]) {
-        Jy_s  = EMfields->Jy_s[ispec]->data_device_;
-        if ( Jy_s==nullptr ){
+        if ( EMfields->Jy_s[ispec]->data_device_==nullptr ){
             smilei::tools::gpu::HostDeviceMemoryManagement::DeviceAllocate(
-                EMfields->Jy_s[ispec]->data(), Jy_size, EMfields->Jy_s[ispec]->data_device_ );
+                EMfields->Jy_s[ispec]->data(), EMfields->Jy_s[ispec]->size(), EMfields->Jy_s[ispec]->data_device_ );
         }
+        EMfields->Jy_s[ispec]->put_to( 0. );
     }
     if (EMfields->Jz_s[ispec]) {
-        Jz_s  = EMfields->Jz_s[ispec]->data_device_;
-        if ( Jz_s==nullptr ){
+        if ( EMfields->Jz_s[ispec]->data_device_==nullptr ){
             smilei::tools::gpu::HostDeviceMemoryManagement::DeviceAllocate(
-                EMfields->Jz_s[ispec]->data(), Jz_size, EMfields->Jz_s[ispec]->data_device_ );
+                EMfields->Jz_s[ispec]->data(), EMfields->Jz_s[ispec]->size(), EMfields->Jz_s[ispec]->data_device_ );
         }
+        EMfields->Jz_s[ispec]->put_to( 0. );
     }
     if (EMfields->rho_s[ispec]) {
-        rho_s  = EMfields->rho_s[ispec]->data_device_;
-        if ( rho_s==nullptr ){
+        if ( EMfields->rho_s[ispec]->data_device_==nullptr ){
             smilei::tools::gpu::HostDeviceMemoryManagement::DeviceAllocate(
-                EMfields->rho_s[ispec]->data(), rho_size, EMfields->rho_s[ispec]->data_device_ );
+                EMfields->rho_s[ispec]->data(), EMfields->rho_s[ispec]->size(), EMfields->rho_s[ispec]->data_device_ );
         }
-    }
-
-    if (Jx_s) {
-#if defined( SMILEI_ACCELERATOR_GPU_OMP )
-        #pragma omp target is_device_ptr(Jx_s)
-        #pragma omp teams distribute parallel for
-#elif defined( SMILEI_ACCELERATOR_GPU_OACC )
-        #pragma acc parallel deviceptr(Jx_s)
-        #pragma acc loop gang worker vector
-#endif
-        for( unsigned int i=0 ; i<Jx_size; i++ ) {
-            Jx_s[i] = 0.;
-        }
-    }
-    if (Jy_s) {
-#if defined( SMILEI_ACCELERATOR_GPU_OMP )
-        #pragma omp target is_device_ptr(Jy_s)
-        #pragma omp teams distribute parallel for
-#elif defined( SMILEI_ACCELERATOR_GPU_OACC )
-        #pragma acc parallel deviceptr(Jy_s)
-        #pragma acc loop gang worker vector
-#endif
-        for( unsigned int i=0 ; i<Jy_size; i++ ) {
-            Jy_s[i] = 0.;
-        }
-    }
-    if (Jz_s) {
-#if defined( SMILEI_ACCELERATOR_GPU_OMP )
-        #pragma omp target is_device_ptr(Jz_s)
-        #pragma omp teams distribute parallel for
-#elif defined( SMILEI_ACCELERATOR_GPU_OACC )
-        #pragma acc parallel deviceptr(Jz_s)
-        #pragma acc loop gang worker vector
-#endif
-        for( unsigned int i=0 ; i<Jz_size; i++ ) {
-            Jz_s[i] = 0.;
-        }
-    }
-    if (rho_s) {
-    //TITLE(" init rho_s to zero " );
-#if defined( SMILEI_ACCELERATOR_GPU_OMP )
-        #pragma omp target is_device_ptr(rho_s)
-        #pragma omp teams distribute parallel for
-#elif defined( SMILEI_ACCELERATOR_GPU_OACC )
-        #pragma acc parallel deviceptr(rho_s)
-        #pragma acc loop gang worker vector
-#endif
-        for( unsigned int i=0 ; i<rho_size; i++ ) {
-            rho_s[i] = 0.;
-        }
+        EMfields->rho_s[ispec]->put_to( 0. );
     }
 }
 

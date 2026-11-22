@@ -149,6 +149,9 @@ namespace smilei {
             {
 #if defined( SMILEI_ACCELERATOR_GPU_OMP ) || defined( SMILEI_ACCELERATOR_GPU_OACC )
                 GPU_Malloc( &a_device_pointer, a_count * an_object_size );
+                if( a_device_pointer == nullptr ) {
+                    ERROR( "device allocation of " << a_count * an_object_size << " bytes failed" );
+                }
 #else
                 SMILEI_UNUSED( a_count );
                 SMILEI_UNUSED( an_object_size );
@@ -181,6 +184,9 @@ namespace smilei {
             {
 #if defined( SMILEI_ACCELERATOR_GPU_OMP ) || defined( SMILEI_ACCELERATOR_GPU_OACC )
                 GPU_Malloc( &a_device_pointer, a_count * an_object_size );
+                if( a_device_pointer == nullptr ) {
+                    ERROR( "device allocation of " << a_count * an_object_size << " bytes failed" );
+                }
                 GPU_MemcpyHostToDevice( a_device_pointer, a_host_pointer, a_count * an_object_size );
 #else
                 SMILEI_UNUSED( a_host_pointer );
