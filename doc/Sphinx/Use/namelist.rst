@@ -2583,6 +2583,61 @@ modulations in the instantaneous angular frequency and phase, for example to def
     can help reduce the computation time by re-using the ``LaserOffset`` computation
     from a previous simulation.
 
+.. rubric:: 14. Defining a laser from Laguerre-Gauss modes
+
+..
+
+    In ``"AMcylindrical"`` geometry, a laser can be defined as a sum of Laguerre-Gauss (LG) modes,
+    given by their complex coefficients: one or a few modes, or many modes like for a laser field
+    reconstructed from fluence images through a mode-based phase retrieval algorithm,
+    e.g. the `GSA-MD <https://github.com/GSA-MD/GSA-MD>`_.
+    The LG mode decomposition refers to the transverse field components in Cartesian coordinates,
+    not cylindrical coordinates. For example, for a laser polarized in the ``y`` direction,
+    the ``Ey`` field will correspond to the chosen LG mode sum.
+    The integration of the LG modes in a simulation in this geometry is based on `F. Massimo et al., Phys. Rev. E. (2026) <https://doi.org/10.1103/m1lt-wz5h>`_.
+    The laser is injected from the ``xmin`` boundary using::
+
+      LaserLaguerreGaussianAM(
+          box_side         = "xmin",
+          omega            = 1.,
+          focus            = [50.],
+          waist            = 3.,
+          coefficients     = {(0, 1): 5.},
+          polarization_phi = 0.,
+          ellipticity      = 0.,
+          time_envelope    = tconstant(),
+          phase_offset     = 0.
+      )
+
+    The arguments ``omega``, ``polarization_phi``, ``ellipticity``, ``time_envelope`` and ``phase_offset``
+    have the same meaning as for ``LaserGaussianAM``. The time envelope may be complex.
+    The other arguments are:
+
+    * ``focus``: a list of one float ``[x]``, the position of the focal plane of the LG modes on the axis ``r=0``.
+      Note that a superposition of interfering modes with the same focal plane may not have the maximum intensity and minimum
+      transverse size at that plane.
+    * ``waist``: the waist of the LG modes at their focal plane. Note that this corresponds to the real waist
+      of the laser only when defining the fundamental mode (equivalent to a Gaussian beam) alone.
+
+    .. py:data:: coefficients
+
+      :type: a dictionary ``{(p, l): C_pl}``
+
+      The complex coefficients :math:`C_{pl}` of the LG modes, where :math:`p \geq 0` is the radial index
+      and :math:`l` the azimuthal index of each mode (which can take negative and positive values, or be equal to zero).
+      The modes with a zero coefficient, or without a coefficient in this dictionary are ignored.
+      The coefficients are in normalized units: with the LG modes having an integral over a plane normalized to 1,
+      where the lengths are in normalized units, the sum of the modes multiplied by their coefficients
+      gives the transverse electric field in units of a reference electric field :math:`m_e\omega_r c/e`.
+      The coefficients given by the user are not rescaled: to obtain a given laser energy or maximum field,
+      the user must be scale them appropriately before giving them to the laser profile.
+
+    A sum of LG modes with :math:`|l| \leq l_{max}` contributes to the azimuthal modes up to :math:`l_{max}+1`,
+    so that :py:data:`number_of_AM` must be at least :math:`l_{max}+2` to take into account all their contributions.
+    Otherwise, the contributions to the missing azimuthal modes are neglected and a warning is printed.
+    This laser profile must be defined after the ``Main`` block, and requires the python packages *numpy* and *scipy*.
+
+    More information can be found in the page :doc:`/Understand/laser_from_laguerre_gauss_modes`.
 
 ----
 
@@ -4558,4 +4613,9 @@ namelist. They should not be re-defined by the user!
   
   These variables can be access during ``happi`` post-processing, e.g.
   ``S.namelist.smilei_mpi_size``.
+
+.. toctree::
+   :hidden:
+
+   /Understand/laser_from_laguerre_gauss_modes
 
