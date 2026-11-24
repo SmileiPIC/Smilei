@@ -1190,6 +1190,25 @@ void ElectroMagnAM::sum_rel_fields_to_em_fields_AM( Params &params, unsigned int
         }
     }
 
+    // B-TIS3 fields: add the contribution of the relativistic fields, combining
+    // B at t+dt/2 (already added to B) and B at t-dt/2 (already added to B_m) as in centerMagneticFields
+    if( use_BTIS3 ) {
+        cField2D *Br_BTIS3 = Br_mBTIS3[imode];
+        cField2D *Bt_BTIS3 = Bt_mBTIS3[imode];
+        // Br^(p,p) for B-TIS3 interpolation
+        for( unsigned int i=1 ; i<nl_p-1 ; i++ ) {
+            for( unsigned int j=0 ; j<nr_p ; j++ ) {
+                ( *Br_BTIS3 )( i, j ) += 0.5 * ( ( *Br_rel_t_plus_halfdt )( i+1, j ) + ( *Br_rel_t_minus_halfdt )( i, j ) );
+            }
+        }
+        // Bt^(p,d) for B-TIS3 interpolation
+        for( unsigned int i=1 ; i<nl_p-1 ; i++ ) {
+            for( unsigned int j=0 ; j<nr_d-1 ; j++ ) {
+                ( *Bt_BTIS3 )( i, j ) += 0.5 * ( ( *Bt_rel_t_plus_halfdt )( i+1, j ) + ( *Bt_rel_t_minus_halfdt )( i, j ) );
+            }
+        }
+    }
+
 } // sum_rel_fields_to_em_fields
 
 void ElectroMagnAM::sum_Poisson_fields_to_em_fields_AM( unsigned int imode )

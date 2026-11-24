@@ -44,9 +44,10 @@ Changes made in the repository (not released)
   * New 2D and 3D laser block and profile to help using spatial and temporal smoothed-beam.
   * LaserEnvelope model: added PML for solver ``"explicit_reduced_dispersion"`` in 2D and 3D geometry.
   * New ``Laser`` creator: ``LaserCircularFlattenedGaussianAM`` and ``LaserEnvelopeCircularFlattenedGaussianAM`` for ``AMcylindrical`` geometry.
-  * New ``Laser`` creators: ``LaserSquareFlattenedGaussian2D`` and ``LaserEnvelopeSquareFlattenedGaussian2D`` for ``2Dcartesian`` geometry.
+  * New ``Laser`` creators: ``LaserRectangularFlattenedGaussian2D`` and ``LaserEnvelopeRectangularFlattenedGaussian2D`` for ``2Dcartesian`` geometry.
   * New ``Laser`` creators: ``LaserCircularFlattenedGaussian3D`` and ``LaserEnvelopeCircularFlattenedGaussian3D`` for ``3Dcartesian`` geometry.
-  * New ``Laser`` creators: ``LaserSquareFlattenedGaussian3D`` and ``LaserEnvelopeSquareFlattenedGaussian3D`` for ``3Dcartesian`` geometry.
+  * New ``Laser`` creators: ``LaserRectangularFlattenedGaussian3D`` and ``LaserEnvelopeRectangularFlattenedGaussian3D`` for ``3Dcartesian`` geometry.
+  * New ``Laser`` creator: ``LaserFromLasyAM`` and ``LaserEnvelopeFromLasyAM`` for ``AMcylindrical`` geometry.
 
 * **Bug fixes**:
 

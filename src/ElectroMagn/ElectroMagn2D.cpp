@@ -579,7 +579,8 @@ void ElectroMagn2D::initB_relativistic_Poisson( double gamma_mean )
     // Compute the field Bz; Bx and By are identically zero
     // ------------------------------------------
     
-    double beta_mean = sqrt( 1.-1./gamma_mean/gamma_mean );
+    //The sign of gamma_mean here indicates the direction of propagation hence the sign of beta.
+    double beta_mean = copysign(sqrt( 1.-1./gamma_mean/gamma_mean ), gamma_mean);
     MESSAGE( 0, "In relativistic Poisson solver, gamma_mean = " << gamma_mean );
     
     // Bx^(p,d) is identically zero
@@ -787,6 +788,25 @@ void ElectroMagn2D::sum_rel_fields_to_em_fields()
             ( *Bz2D0 )( i, j ) += ( *Bz_rel_t_minus_halfdt )( i, j );
         }
     }
+
+    // B-TIS3 fields: add the contribution of the relativistic fields, combining
+    // B at t+dt/2 (already added to B) and B at t-dt/2 (already added to B_m) as in centerMagneticFields
+    if( use_BTIS3 ) {
+        Field2D *By2D_BTIS3 = static_cast<Field2D *>( By_mBTIS3 );
+        Field2D *Bz2D_BTIS3 = static_cast<Field2D *>( Bz_mBTIS3 );
+        // By^(p,p) for B-TIS3 interpolation
+        for( unsigned int i=1 ; i<nx_p-1 ; i++ ) {
+            for( unsigned int j=0 ; j<ny_p ; j++ ) {
+                ( *By2D_BTIS3 )( i, j ) += 0.5 * ( ( *By_rel_t_plus_halfdt )( i+1, j ) + ( *By_rel_t_minus_halfdt )( i, j ) );
+            }
+        }
+        // Bz^(p,d) for B-TIS3 interpolation
+        for( unsigned int i=1 ; i<nx_p-1 ; i++ ) {
+            for( unsigned int j=1 ; j<ny_d-1 ; j++ ) {
+                ( *Bz2D_BTIS3 )( i, j ) += 0.5 * ( ( *Bz_rel_t_plus_halfdt )( i+1, j ) + ( *Bz_rel_t_minus_halfdt )( i, j ) );
+            }
+        }
+    }
     
     // delete temporary fields used for relativistic initialization
     delete Ex_rel_;
@@ -877,7 +897,11 @@ void ElectroMagn2D::saveMagneticFields( bool is_spectral )
 
         // TODO(Etienne M): Can we somehow get CPU pointer when GPU mode is enabled ? If not, remove the
         // is_memory_on_device check.
+#ifndef SMILEI_ACCELERATOR_GPU
+        const bool is_memory_on_device = false;
+#else
         const bool is_memory_on_device = smilei::tools::gpu::HostDeviceMemoryManagement::IsHostPointerMappedOnDevice( Bx2D );
+#endif
 
         if( is_memory_on_device ) {
             smilei::tools::gpu::HostDeviceMemoryManagement::DeviceMemoryCopy( smilei::tools::gpu::HostDeviceMemoryManagement::GetDevicePointer( Bx2D_m ),
