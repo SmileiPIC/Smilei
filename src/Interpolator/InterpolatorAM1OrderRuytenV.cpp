@@ -139,7 +139,7 @@ void InterpolatorAM1OrderRuytenV::fieldsWrapper( ElectroMagn *EMfields, Particle
             double delta_dual = delta + 0.5;
 
             coeff[1][1][0][ipart] = (1. - delta_dual)*(1. - delta_dual*one_ov_4x_n_plus_2);
-            coeff[1][1][1][ipart] = 1. - coeff[1][0][0][ipart];
+            coeff[1][1][1][ipart] = 1. - coeff[1][1][0][ipart]; //conservation of charge
             //coeff[1][0][2][ipart] = 0.; // This coefficient is not supposed to be used
         }
 
