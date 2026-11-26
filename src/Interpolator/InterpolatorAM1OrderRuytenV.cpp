@@ -216,7 +216,7 @@ void InterpolatorAM1OrderRuytenV::fieldsWrapper( ElectroMagn *EMfields, Particle
                        interp_res +=  std::real (*( coefflp+ipart+iloc*32 ) * *( coeffrd+ipart+jloc*32 ) *
                                      ( 
                                        //( 1-dual[1][ipart] )*
-                                       field_buffer[1+iloc][1+jloc] 
+                                       field_buffer[1+iloc][2+jloc]
                                        //  + dual[1][ipart]  *field_buffer[1+iloc][2+jloc]
                                         )
                                            * exp_mm_theta[ipart]);
@@ -264,7 +264,7 @@ void InterpolatorAM1OrderRuytenV::fieldsWrapper( ElectroMagn *EMfields, Particle
                         interp_res +=  std::real(  *( coefflp+ipart+iloc*32 ) * *( coeffrd+ipart+jloc*32 ) *
                                       ( ( 
                                           //( 1-dual[1][ipart] ) * 
-                                          field_buffer[1+iloc][1+jloc] 
+                                          field_buffer[1+iloc][2+jloc]
                                           //  + dual[1][ipart]   * field_buffer[1+iloc][2+jloc]
                                            )
                                                 )  * exp_mm_theta[ipart] );
@@ -311,9 +311,9 @@ void InterpolatorAM1OrderRuytenV::fieldsWrapper( ElectroMagn *EMfields, Particle
                         interp_res +=  std::real(  *( coeffld+ipart+iloc*32 ) * *( coeffrd+ipart+jloc*32 ) *
                                       ( 
                                          //( 1-dual[1][ipart] ) * 
-                                         ( ( 1-dual[0][ipart] )*field_buffer[1+iloc][1+jloc] 
-                                                                     + dual[0][ipart]*field_buffer[2+iloc][1+jloc] )
-                                        //+    dual[1][ipart]  * ( ( 1-dual[0][ipart] )*field_buffer[1+iloc][2+jloc] 
+                                         ( ( 1-dual[0][ipart] )*field_buffer[1+iloc][2+jloc]
+                                                                     + dual[0][ipart]*field_buffer[2+iloc][2+jloc] )
+                                        //+    dual[1][ipart]  * ( ( 1-dual[0][ipart] )*field_buffer[1+iloc][2+jloc]
                                         //                             + dual[0][ipart]*field_buffer[2+iloc][2+jloc] )
                                                 ) * exp_mm_theta[ipart] );
                     }
