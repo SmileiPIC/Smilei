@@ -4,11 +4,11 @@ Lasers from Laguerre-Gauss modes
 The transverse field components of a paraxial laser pulse can be modeled as a sum of Laguerre-Gauss (LG) modes,
 each with a complex coefficient.
 The laser profile ``LaserLaguerreGaussianAM`` injects such a laser from the ``xmin`` boundary in ``"AMcylindrical"`` geometry
-(see :doc:`azimuthal_modes_decomposition`). It can be used to inject one or a few LG modes defined by the user, or for the many LG modes
+(see :doc:`azimuthal_modes_decomposition`). It can be used to inject one or few LG modes defined by the user, or for the many LG modes
 of a laser field reconstructed from fluence images, for example by the cylindrical GSA-MD
 (Gerchberg-Saxton algorithm with Mode Decomposition) described in
 `F. Massimo et al., Laser field reconstruction for the modeling of laser-plasma interaction in cylindrical geometry (2026)
-<https://doi.org/10.1103/m1lt-wz5h>`_ and implemented in the `GSA-MD library <https://github.com/GSA-MD/GSA-MD>`_.
+<https://doi.org/10.1103/m1lt-wz5hhi>`_ and implemented in the `GSA-MD library <https://github.com/GSA-MD/GSA-MD>`_.
 Examples of namelists, for the propagation in vacuum and for laser wakefield acceleration
 of a laser reconstructed by the GSA-MD, can be found in the repository
 `Smilei_import_GSA_MD_results <https://github.com/SmileiPIC/Smilei_import_GSA_MD_results>`_.
@@ -38,7 +38,7 @@ and their Gouy phase at the position :math:`x` are
   \psi_{pl}(x) = (2p+|l|+1)\arctan\left(\frac{x-x_f}{x_R}\right),
 
 where :math:`x_R = \omega w_0^2/2` is the Rayleigh length.
-Note that that waist corresponds to the real value of the waist only for the fundamental mode, i.e. the Gaussian beam.
+Note: that waist corresponds to the real value of the waist only for the fundamental mode, i.e. the Gaussian beam.
 
 The LG mode with radial index :math:`p \geq 0` and azimuthal index :math:`l`
 (the latter can take positive and negative values, or be equal to zero) is
@@ -61,11 +61,10 @@ These are the helical LG modes of the article cited above (its Eq. 16), with the
 The coefficients
 ^^^^^^^^^^^^^^^^
 
-For a linear polarization, the complex envelope of the transverse electric field component along the polarization direction,
-not counting its time dependence, is the sum :math:`\sum_{p,l} C_{pl}\, LG^{pl}(x,r,\theta)`,
-where the complex coefficients :math:`C_{pl}` are in normalized units, i.e. such that the field is in units of :math:`m_e\omega_r c/e`.
-For an elliptical polarization, each of the two Cartesian components of the transverse electric field is this sum
-multiplied by the corresponding complex amplitude of the polarization vector (defined by ``polarization_phi`` and ``ellipticity``).
+The complex envelope of the Cartesian component of the transverse electric field of the laser
+on the polarization direction, not counting its time dependence,
+is the sum :math:`\sum_{p,l} C_{pl}\, LG^{pl}(x,r,\theta)`, where the complex coefficients :math:`C_{pl}`
+are in normalized units, i.e. such that the field is in units of :math:`m_e\omega_r c/e`.
 
 The coefficients are given to ``LaserLaguerreGaussianAM`` as a dictionary ``{(p, l): C_pl}``,
 whose keys are the indices of the LG modes. The modes with a zero coefficient are ignored.
@@ -205,10 +204,12 @@ The cylindrical components of Eq. :eq:`LGInjectedField`,
   \qquad \beta_\theta^{\pm} = \frac{b_z \pm i b_y}{2}.
 
 Each LG mode of index :math:`l` therefore contributes to the azimuthal modes :math:`m=|l+1|` and :math:`m=|l-1|`.
-A term :math:`\mathrm{Re}\left[c\, e^{i(l\pm1)\theta}\right]` contributes to the mode :math:`m=|l\pm1|` with :math:`c` if :math:`l\pm1<0`,
+A term :math:`\mathrm{Re}\left[c\, e^{i(l\pm1)\theta}\right]` with :math:`l\pm1 \neq 0` contributes to the mode :math:`m=|l\pm1|` with :math:`c` if :math:`l\pm1<0`,
 and with its complex conjugate :math:`c^*` if :math:`l\pm1>0`, since :math:`\mathrm{Re}[c\,e^{i(l\pm1)\theta}] = \mathrm{Re}[c^*\,e^{-i(l\pm1)\theta}]`.
-For :math:`l\pm1=0` (i.e. :math:`l=\mp1`), both choices give the same physical field, since only the real part of the mode
-:math:`m=0` matters: as in the article cited above, :math:`c^*` is used for :math:`l>0` and :math:`c` for :math:`l<0`.
+A term with :math:`l\pm1=0` (i.e. :math:`l=\mp1`) contributes to the mode :math:`m=0`, which is the average over :math:`\theta` of the field.
+Since the field is real, the mode :math:`m=0` is real: the term contributes with :math:`\mathrm{Re}[c] = (c+c^*)/2`.
+Note that the relation :math:`\mathrm{Re}[c] = \mathrm{Re}[\tilde{G}^0]` alone would not determine the imaginary part of :math:`\tilde{G}^0`:
+it is the condition that the mode :math:`m=0` is real, assumed in the azimuthal decomposition of real fields, that makes it unique.
 
 .. _LGComplexTimeEnvelope:
 
@@ -227,7 +228,9 @@ Each mode is thus the sum of a term proportional to :math:`\mathcal{T}` and of a
 where the coefficient of the time factor :math:`C_{r,\mathcal{T}}^m` is the sum of the terms :math:`\beta_r^{\pm} U_l` contributing
 to the mode :math:`m` without conjugate, and the coefficient of the conjugate time factor :math:`C_{r,\mathcal{T}^*}^m` is the sum of
 the terms :math:`(\beta_r^{\pm} U_l)^*` contributing to the mode :math:`m` with conjugate (the same for :math:`B_\theta`).
-These two coefficients are independent, since they are sums of the contributions of different LG modes.
+For :math:`m \geq 1`, these two coefficients are independent, since they are sums of the contributions of different LG modes.
+For :math:`m=0`, each term contributes half to each of them, so that :math:`C_{\mathcal{T}^*}^0 = (C_{\mathcal{T}}^0)^*`
+and the mode :math:`m=0` is real.
 
 For a linear polarization along ``y`` (:math:`\beta_r^{\pm} = \mp i/2`, :math:`\beta_\theta^{\pm} = 1/2`),
 the contributions of a LG mode of index :math:`l` are:
@@ -235,17 +238,29 @@ the contributions of a LG mode of index :math:`l` are:
 .. math::
   :label: LGModesLinearPolarization
 
-  l = 0: & \qquad \tilde{B}_r^{1}           = \frac{i}{2}\left[U_0\,\mathcal{T} + U_0^*\,\mathcal{T}^*\right], \qquad
-                   \tilde{B}_\theta^{1}      = \frac{1}{2}\left[U_0\,\mathcal{T} + U_0^*\,\mathcal{T}^*\right], \\
-  l > 0: & \qquad \tilde{B}_r^{l\mp1}       = \mp\frac{i}{2}\, U_l^*\,\mathcal{T}^*, \qquad
-                   \tilde{B}_\theta^{l\mp1}  = \frac{1}{2}\, U_l^*\,\mathcal{T}^*, \\
-  l < 0: & \qquad \tilde{B}_r^{|l|\mp1}     = \mp\frac{i}{2}\, U_l\,\mathcal{T}, \qquad
-                   \tilde{B}_\theta^{|l|\mp1} = \frac{1}{2}\, U_l\,\mathcal{T}.
+  l = 0:     & \qquad \tilde{B}_r^{1}         = \frac{i}{2}\left[U_0\,\mathcal{T} + U_0^*\,\mathcal{T}^*\right], \qquad
+                       \tilde{B}_\theta^{1}    = \frac{1}{2}\left[U_0\,\mathcal{T} + U_0^*\,\mathcal{T}^*\right], \\
+  l > 0:     & \qquad \tilde{B}_r^{l+1}       = \frac{i}{2}\, U_l^*\,\mathcal{T}^*, \qquad
+                       \tilde{B}_\theta^{l+1}  = \frac{1}{2}\, U_l^*\,\mathcal{T}^*, \\
+  l \geq 2:  & \qquad \tilde{B}_r^{l-1}       = -\frac{i}{2}\, U_l^*\,\mathcal{T}^*, \qquad
+                       \tilde{B}_\theta^{l-1}  = \frac{1}{2}\, U_l^*\,\mathcal{T}^*, \\
+  l = 1:     & \qquad \tilde{B}_r^{0}         = \mathrm{Re}\left[\frac{i}{2}\, U_1\,\mathcal{T}\right], \qquad
+                       \tilde{B}_\theta^{0}    = \mathrm{Re}\left[\frac{1}{2}\, U_1\,\mathcal{T}\right], \\
+  l < 0:     & \qquad \tilde{B}_r^{|l|+1}     = \frac{i}{2}\, U_l\,\mathcal{T}, \qquad
+                       \tilde{B}_\theta^{|l|+1} = \frac{1}{2}\, U_l\,\mathcal{T}, \\
+  l \leq -2: & \qquad \tilde{B}_r^{|l|-1}     = -\frac{i}{2}\, U_l\,\mathcal{T}, \qquad
+                       \tilde{B}_\theta^{|l|-1} = \frac{1}{2}\, U_l\,\mathcal{T}, \\
+  l = -1:    & \qquad \tilde{B}_r^{0}         = \mathrm{Re}\left[-\frac{i}{2}\, U_{-1}\,\mathcal{T}\right], \qquad
+                       \tilde{B}_\theta^{0}    = \mathrm{Re}\left[\frac{1}{2}\, U_{-1}\,\mathcal{T}\right].
 
-For a real time envelope these are Eqs. 40-42 of the article cited above, where :math:`T` appears unconjugated
+For a real time envelope and :math:`m \geq 1`, these are Eqs. 40-42 of the article cited above, where :math:`T` appears unconjugated
 in all the terms (in the article, :math:`\mathcal{T}(t)` at :math:`x=0` corresponds to :math:`T(\xi)\,e^{ik_0\xi}`, with :math:`\xi = x-ct`).
 For a complex time envelope, the conjugated terms must contain :math:`T^*`, as in Eq. :eq:`LGModesLinearPolarization`:
 otherwise the chirp or the spectral phase would have the opposite sign in the conjugated terms.
+For :math:`m=0`, the contributions of the LG modes with :math:`l=\pm1` are the real part of those of Eqs. 40-42 of the article,
+which give the same physical field but also have an imaginary part. This imaginary part is not part of the field:
+injected in a simulation, it would propagate in the mode :math:`m=0` without acting on the particles,
+and it would be counted in the electromagnetic energy computed from the azimuthal modes (e.g. the scalar ``Uelm``).
 
 **Number of azimuthal modes.**
 The LG modes with :math:`|l| \leq l_{max}` contribute to the azimuthal modes up to :math:`m = l_{max}+1`,

@@ -4138,21 +4138,31 @@ def LaserLaguerreGaussianAM( box_side="xmin", omega=1., focus=None, waist=3., co
         # Term in exp(i(l+1)theta)
         l_plus_1      = l+1
         m             = abs(l_plus_1)
-        use_conjugate = (l_plus_1 > 0) or (l_plus_1 == 0 and l > 0)
-        if m < Main.number_of_AM:
-            Br_terms_of_mode[m].append( (index_l, beta_plus_r    , use_conjugate) )
-            Bt_terms_of_mode[m].append( (index_l, beta_plus_theta, use_conjugate) )
-        else:
+        if m >= Main.number_of_AM:
             missing_modes.add(m)
+        elif m == 0:
+            Br_terms_of_mode[m].append( (index_l, beta_plus_r/2.    , False) )
+            Br_terms_of_mode[m].append( (index_l, beta_plus_r/2.    , True ) )
+            Bt_terms_of_mode[m].append( (index_l, beta_plus_theta/2., False) )
+            Bt_terms_of_mode[m].append( (index_l, beta_plus_theta/2., True ) )
+        else:
+            use_conjugate = (l_plus_1 > 0)
+            Br_terms_of_mode[m].append( (index_l, beta_plus_r       , use_conjugate) )
+            Bt_terms_of_mode[m].append( (index_l, beta_plus_theta   , use_conjugate) )
         # Term in exp(i(l-1)theta)
         l_minus_1     = l-1
         m             = abs(l_minus_1)
-        use_conjugate = (l_minus_1 > 0) or (l_minus_1 == 0 and l > 0)
-        if m < Main.number_of_AM:
-            Br_terms_of_mode[m].append( (index_l, beta_minus_r    , use_conjugate) )
-            Bt_terms_of_mode[m].append( (index_l, beta_minus_theta, use_conjugate) )
-        else:
+        if m >= Main.number_of_AM:
             missing_modes.add(m)
+        elif m == 0:
+            Br_terms_of_mode[m].append( (index_l, beta_minus_r/2.    , False) )
+            Br_terms_of_mode[m].append( (index_l, beta_minus_r/2.    , True ) )
+            Bt_terms_of_mode[m].append( (index_l, beta_minus_theta/2., False) )
+            Bt_terms_of_mode[m].append( (index_l, beta_minus_theta/2., True ) )
+        else:
+            use_conjugate = (l_minus_1 > 0)
+            Br_terms_of_mode[m].append( (index_l, beta_minus_r       , use_conjugate) )
+            Bt_terms_of_mode[m].append( (index_l, beta_minus_theta   , use_conjugate) )
     if len(missing_modes) > 0:
         print("WARNING: LaserLaguerreGaussianAM: the LG modes with |l| up to "+str(max(abs(l) for l in l_values))
               +" need number_of_AM >= "+str(max(missing_modes)+1)+": their contributions to the azimuthal modes "
