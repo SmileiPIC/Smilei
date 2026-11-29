@@ -40,6 +40,12 @@ public:
     double ellipticity;                                   // 0 for linear polarization, 1 for circular polarization
     // This coefficient is used for the ponderomotive potential Phi = ellipticity_factor*|A|^2/2.
     double ellipticity_factor;                            // 1 for linear polarization, 2 for circular polarization.
+    // Coefficients of dA/dy and dA/dz in the envelope of the longitudinal laser field,
+    // Ex = -( Ex_coefficient_of_dA_dy*dA/dy + Ex_coefficient_of_dA_dz*dA/dz ),
+    // obtained at lowest order from div A = 0, with the vector envelope A*( e_1 + i*ellipticity*e_2 ),
+    // e_1 = ( cos(polarization_phi), sin(polarization_phi) ), e_2 = ( -sin(polarization_phi), cos(polarization_phi) )
+    std::complex<double> Ex_coefficient_of_dA_dy;
+    std::complex<double> Ex_coefficient_of_dA_dz;
 
     std:: string envelope_solver       = "explicit";      // default value for the solver for the envelope equation 
     
