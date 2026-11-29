@@ -504,8 +504,10 @@ void LaserEnvelope3D::computePhiEnvAEnvE( ElectroMagn *EMfields )
                 ( *Env_Aabs3D )( i, j, k ) = std::abs( ( *A3D )( i, j, k ) );
                 // |E envelope| = |-(dA/dt-ik0cA)|, forward finite differences for the time derivative
                 ( *Env_Eabs3D )( i, j, k ) = std::abs( ( ( *A3D )( i, j, k )-( *A03D )( i, j, k ) )/timestep - i1*omega*( *A3D )( i, j, k ) );
-                // |Ex envelope| = |-(dA/dy|, central finite difference for the space derivative
-                ( *Env_Exabs3D )( i, j,k ) = std::abs( ( ( *A3D )( i, j+1,k)-( *A3D  )( i, j-1,k) )*one_ov_2dy );
+                // |Ex envelope| = |-( Ex_coefficient_of_dA_dy*dA/dy + Ex_coefficient_of_dA_dz*dA/dz )|,
+                // central finite differences for the space derivatives
+                ( *Env_Exabs3D )( i, j, k ) = std::abs( Ex_coefficient_of_dA_dy*( ( *A3D )( i, j+1, k )-( *A3D )( i, j-1, k ) )*one_ov_2dy
+                                                      + Ex_coefficient_of_dA_dz*( ( *A3D )( i, j, k+1 )-( *A3D )( i, j, k-1 ) )*one_ov_2dz );
             } // end z loop
         } // end y loop
     } // end x loop
