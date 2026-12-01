@@ -2796,7 +2796,8 @@ Following is the generic laser envelope creator ::
 
   :default: 0.
 
-  The angle of the polarization ellipse major axis relative to the X-Y plane, in radians. Needed only for ionization.
+  The angle of the polarization ellipse major axis relative to the X-Y plane, in radians.
+  Needed only for ionization and for the envelope of the longitudinal laser electric field ``Env_Ex_abs``.
 
 .. py:data:: ellipticity
 
@@ -2902,7 +2903,8 @@ Note that only order 2 interpolation and projection are supported in presence of
 the envelope model for the laser.
 
 The parameters ``polarization_phi`` and ``ellipticity`` specify the polarization state of the laser. In envelope model implemented in :program:`Smilei`,
-they are only used to compute the rate of ionization and the initial momentum of the electrons newly created by ionization,
+they are only used to compute the envelope of the longitudinal laser electric field ``Env_Ex_abs`` (see :doc:`/Understand/laser_envelope`),
+the rate of ionization and the initial momentum of the electrons newly created by ionization,
 where the polarization of the laser plays an important role (see :doc:`/Understand/ionization`).
 For all other purposes (e.g. the particles equations of motions, the computation of the ponderomotive force,
 the evolution of the laser), the polarization angle of the laser plays no role in the envelope model.

@@ -1288,6 +1288,13 @@ void SmileiMPI::isend( ElectroMagn *EM, int to, int &irequest, vector<MPI_Reques
     irequest++;
 //  #endif
 
+    if( use_BTIS3 ) {
+        isend( EM->By_mBTIS3, to, tag+irequest, requests[irequest] );
+        irequest++;
+        isend( EM->Bz_mBTIS3, to, tag+irequest, requests[irequest] );
+        irequest++;
+    }
+
     // if laser envelope is present, send it
     // send also Phi, Phi_m, GradPhi, GradPhi_m
     if( EM->envelope!=NULL ) {
@@ -1827,6 +1834,13 @@ void SmileiMPI::recv( ElectroMagn *EM, int from, int &tag, bool recv_xmin_bc )
     tag++;
 
 //  #endif
+
+    if( use_BTIS3 ) {
+        recv( EM->By_mBTIS3, from, tag );
+        tag++;
+        recv( EM->Bz_mBTIS3, from, tag );
+        tag++;
+    }
 
     if( EM->envelope!=NULL ) {
         recvComplex( EM->envelope->A_, from, tag );
