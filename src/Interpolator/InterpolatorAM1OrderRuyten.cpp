@@ -24,6 +24,18 @@ InterpolatorAM1OrderRuyten::InterpolatorAM1OrderRuyten( Params &params, Patch *p
     D_inv_[1] = 1.0/params.cell_length[1];
     nmodes_ = params.nmodes;
 
+    // Inverse 1/(4*x_n + 2) = 1/(2*(x_{n+1}^2 - x_n^2)) of the denominator of the Ruyten radial weights on the dual grid
+    // (Ruyten 1993, Eq. (4.2), derivation in InterpolatorAM1OrderRuyten::coeffs), for each patch-local dual index;
+    // x_n = global_index - 0.5 is the radius of the lower dual node of the cell (in units of dr).
+    // 0 in the axis cell (global_index = 0, lower node = ghost at -dr/2): linear weights there.
+    unsigned int number_of_local_dual_indices = params.patch_size_[1] + 2*params.oversize[1] + 2;
+    one_ov_4x_n_plus_2_.resize( number_of_local_dual_indices );
+    for( unsigned int local_index = 0; local_index < number_of_local_dual_indices; local_index++ ) {
+        int global_index = ( int )local_index + j_domain_begin_;
+        double x_n       = ( double )global_index - 0.5;
+        one_ov_4x_n_plus_2_[local_index] = ( global_index > 0 ) ? 1./( 4.*x_n + 2. ) : 0.;
+    }
+
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
