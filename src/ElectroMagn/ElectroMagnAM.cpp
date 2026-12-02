@@ -1498,6 +1498,25 @@ void ElectroMagnAM::centerMagneticFields()
 // ---------------------------------------------------------------------------------------------------------------------
 void ElectroMagnAM::binomialCurrentFilter(unsigned int ipass, std::vector<unsigned int> passes)
 {
+    // Compared to the binomial filtering in Cartesian geometry, in AMcylindrical geometry
+    // a special treatment is needed to ensure that the filter commutes with the discretized divergence.
+    // Maxwell-Ampère: d/dt[E = rot B - filter(J)]
+    // -> d/dt [div E] = - div [filtered (J)]. 
+    // Without filtering d/dt(div E) = - div [J] = d/dt(rho)
+    // -> d/dt(div E-rho)=0. 
+    // With a linear filter, independent of time, commuting with the discretized divergence
+    // (discretized as in the Maxwell-Ampère solver) we have
+    // d/dt[div E-filtered(rho)].
+    // If this condition is not satisfied, the field E obtained from filtered(J)
+    // will behave as if there was an additional rho, that is not compatible with filtered (J).
+    // The derivatives along x (and the Cartesian derivatives in the Cartesian solvers)
+    // already commute with the discretized divergence, so no modification is needed.
+    // In AMcylindrical geometry, a special treatment (implemented below) is needed in the filtering along R.
+    // This filtering is compatible with Maxwell-solvers 
+    // that change the stencils only in the Maxwell-Faraday equation
+    // This filter is time-independent, so it is compatible 
+    // with solvers using a time-filtering like the Friedman filter 
+
     const unsigned int nl_p = dimPrim[0];
     const unsigned int nr_p = dimPrim[1];
     const unsigned int nl_d = dimDual[0];
