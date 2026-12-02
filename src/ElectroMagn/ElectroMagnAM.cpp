@@ -1546,89 +1546,84 @@ void ElectroMagnAM::binomialCurrentFilter(unsigned int ipass, std::vector<unsign
             }
         }
 
-        // applying a single pass of the binomial filter along Y
+        // applying a single pass of the binomial filter along R
+        // The filter is written in conservative form, as an exchange of charge between neighbouring rings,
+        // so that div(filtered J) = filtered div(J): charge conservation is kept, also on the axis.
+        // V_j = r_j dr is the volume (divided by dl dtheta) of the ring around the primal point j,
+        // the axis cell being the disk r < dr/2 (V = dr^2/8).
+        // A density-like quantity f (e.g. Jl) is filtered as
+        //   V_j f~_j = V_j f_j + K_{j+1/2} (f_{j+1}-f_j) - K_{j-1/2} (f_j-f_{j-1}),
+        // where K_{j+1/2} (interface_exchange_weight) is the weight of the exchange between the rings j and j+1
+        // through their interface at r_{j+1/2}.
+        // The term K_{j+1/2} (f_{j+1}-f_j) is added to V_j f_j and subtracted from V_{j+1} f_{j+1}:
+        // what ring j gains, ring j+1 loses, so the sum over j of V_j f_j does not change.
+        // The choice K_{j+1/2} = dr r_{j+1/2}/4 gives
+        //   f~_j = [ (r_{j-1/2}/r_j) f_{j-1} + 2 f_j + (r_{j+1/2}/r_j) f_{j+1} ] / 4,
+        // which is the binomial stencil (1,2,1)/4 far from the axis, where r_{j-1/2}/r_j and r_{j+1/2}/r_j tend to 1.
+        // To keep div(filtered J) = filtered div(J), the three components are filtered with the same exchanges:
+        // - Jl is filtered as f;
+        // - Jt enters r div(J) without the factor r, so Jt/V_j is filtered as f and then multiplied back by V_j;
+        // - Jr is filtered through the flux Phi = r Jr: Phi~_{j+1/2} = Phi_{j+1/2} + K_{j+1/2} (d_{j+1}-d_j),
+        //   where d_j = (Phi_{j+1/2}-Phi_{j-1/2})/V_j is the radial part of div(J) in the ring j.
+        // On the axis:
+        // - mode 0: K_{1/2} = dr^2/16, half the value given by the formula above, which would flip the sign
+        //   of the shortest-wavelength radial modulation next to the axis instead of damping it;
+        // - modes > 0: K_{1/2} = 0 (no exchange through r = dr/2), because the axis cell is not part of
+        //   the Gauss law of the solver for these modes.
         if (ipass < passes[1]){
 
-            double qp[nr_p], qm[nr_p]; // Coefficient to retrieve proper binomial stencil along r in cylindrical geometry.
-            complex<double> temp[nl_d];
-            for( unsigned int j=isYmin*2+1; j<nr_p-1; j++ ) {
-                qp[j] = 1.+dr*invR[j];
-                qm[j] = 1.-dr*invR[j];
+            const unsigned int j_axis = 2; // primal index of the axis on the axis patch
+
+            double volume[nr_p], r_dual[nr_d], interface_exchange_weight[nr_d];
+            for( unsigned int j=0; j<nr_p; j++ ) {
+                volume[j] = std::abs( (double)( j_glob_+(int)j ) )*dr*dr;
+            }
+            for( unsigned int j=0; j<nr_d; j++ ) {
+                r_dual[j]                    = std::abs( ( (double)( j_glob_+(int)j ) - 0.5 )*dr );
+                interface_exchange_weight[j] = 0.25*dr*r_dual[j];
+            }
+            if( isYmin ) {
+                volume[j_axis]                      = 0.125*dr*dr;
+                interface_exchange_weight[j_axis+1] = ( imode==0 ) ? dr*dr/16. : 0.;
             }
 
-            double qdp[nr_d], qdm[nr_d];
-            for( unsigned int j=isYmin*3; j<nr_d-1; j++ ) {
-                qdp[j] = 1.+dr*invRd[j];
-                qdm[j] = 1.-dr*invRd[j];
-            }
+            // first primal point updated and first primal point used to compute a flux
+            const unsigned int j_first_updated = isYmin ? ( imode==0 ? j_axis : j_axis+1 ) : 1;
+            const unsigned int j_first_flux    = isYmin ? j_axis : 0;
+            complex<double> flux[nr_d], divergence[nr_p];
 
             //Jl
-            if(isYmin){
-                int j0 = 3;
-                for( unsigned int i=1; i<nl_d-1; i++ ) {
-                    temp[i] = ( qm[j0]*( *Jl )( i, j0-1) + qp[j0]*( *Jl )( i, j0) )*0.25;
-                }
-            }
             for( unsigned int i=1; i<nl_d-1; i++ ) {
-                for( unsigned int j=isYmin*2+1; j<nr_p-1; j++ ) {
-                        ( *Jl )( i, j) = ( qm[j]*( *Jl )( i, j) + qp[j]*( *Jl )( i, j+1) )*0.5;
+                for( unsigned int j=j_first_flux; j<nr_p-1; j++ ) {
+                    flux[j+1] = interface_exchange_weight[j+1]*( ( *Jl )( i, j+1 ) - ( *Jl )( i, j ) );
+                }
+                for( unsigned int j=j_first_updated; j<nr_p-1; j++ ) {
+                    complex<double> flux_below = ( j > j_first_flux ) ? flux[j] : 0.;
+                    ( *Jl )( i, j ) += ( flux[j+1] - flux_below )/volume[j];
                 }
             }
-            for( unsigned int i=1; i<nl_d-1; i++ ) {
-                for(  int j=nr_p-2; j>isYmin*2+1; j-- ) {
-                        ( *Jl )( i, j) = ( ( *Jl )( i, j) + ( *Jl )( i, j-1)  )*0.5;
-                }
-            }
-            if(isYmin){
-                int j0 = 3;
-                for( unsigned int i=1; i<nl_d-1; i++ ) {
-                        ( *Jl )( i, j0) = 0.5*( *Jl )( i, j0) + temp[i];
-                }
-            }
-            //Jr
-            if(isYmin){
-                int j0 = 4;
-                for( unsigned int i=1; i<nl_p-1; i++ ) {
-                    temp[i] = ( qdm[j0]*( *Jr )( i, j0-1) + qdp[j0]*( *Jr )( i, j0) )*0.25;
-                }
-            }
+
+            //Jt (the axis value is not modified: zero for mode 0, not used by the solver for modes > 0)
+            const unsigned int j_first_flux_Jt = isYmin ? j_axis+1 : 0;
             for( unsigned int i=1; i<nl_p-1; i++ ) {
-                for( unsigned int j=isYmin*3+1; j<nr_d-1; j++ ) {
-                        ( *Jr )( i, j) = ( qdp[j]*( *Jr )( i, j) + qdm[j]*( *Jr )( i, j+1) )*0.5;
+                for( unsigned int j=j_first_flux_Jt; j<nr_p-1; j++ ) {
+                    flux[j+1] = interface_exchange_weight[j+1]*( ( *Jt )( i, j+1 )/volume[j+1] - ( *Jt )( i, j )/volume[j] );
+                }
+                for( unsigned int j=( isYmin ? j_axis+1 : 1 ); j<nr_p-1; j++ ) {
+                    complex<double> flux_below = ( j > j_first_flux_Jt ) ? flux[j] : 0.;
+                    ( *Jt )( i, j ) += flux[j+1] - flux_below;
                 }
             }
+
+            //Jr: d_j = (Phi_{j+1/2}-Phi_{j-1/2})/V_j, then Phi~_{j+1/2} = Phi_{j+1/2} + K_{j+1/2} (d_{j+1}-d_j)
+            const unsigned int j_first_updated_dual = isYmin ? ( imode==0 ? j_axis+1 : j_axis+2 ) : 1;
             for( unsigned int i=1; i<nl_p-1; i++ ) {
-                for(  int j=nr_d-2; j>isYmin*3+1; j-- ) {
-                        ( *Jr )( i, j) = ( ( *Jr )( i, j) + ( *Jr )( i, j-1) )*0.5;
+                for( unsigned int j=j_first_flux; j<nr_p; j++ ) {
+                    complex<double> flux_below = ( isYmin && j==j_axis ) ? 0. : r_dual[j]*( *Jr )( i, j );
+                    divergence[j] = ( r_dual[j+1]*( *Jr )( i, j+1 ) - flux_below )/volume[j];
                 }
-            }
-            if(isYmin){
-                int j0 = 4;
-                for( unsigned int i=1; i<nl_p-1; i++ ) {
-                        ( *Jr )( i, j0) = 0.5*( *Jr )( i, j0) + temp[i];
-                }
-            }
-            //Jt
-            if(isYmin){
-                int j0 = 3;
-                for( unsigned int i=1; i<nl_p-1; i++ ) {
-                    temp[i] = ( qm[j0]*( *Jt )( i, j0-1) + qp[j0]*( *Jt )( i, j0) )*0.25;
-                }
-            }
-            for( unsigned int i=1; i<nl_p-1; i++ ) {
-                for( unsigned int j=isYmin*2+1; j<nr_p-1; j++ ) {
-                        ( *Jt )( i, j) = ( qp[j]*( *Jt )( i, j) + qm[j]*( *Jt )( i, j+1) )*0.5;
-                }
-            }
-            for( unsigned int i=1; i<nl_p-1; i++ ) {
-                for(  int j=nr_p-2; j>isYmin*2+1; j-- ) {
-                        ( *Jt )( i, j) = ( ( *Jt )( i, j) + ( *Jt )( i, j-1) )*0.5;
-                }
-            }
-            if(isYmin){
-                int j0 = 3;
-                for( unsigned int i=1; i<nl_p-1; i++ ) {
-                        ( *Jt )( i, j0) = 0.5*( *Jt )( i, j0) + temp[i];
+                for( unsigned int j=j_first_updated_dual; j<nr_d-1; j++ ) {
+                    ( *Jr )( i, j ) += interface_exchange_weight[j]*( divergence[j] - divergence[j-1] )/r_dual[j];
                 }
             }
         }
