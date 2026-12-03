@@ -73,6 +73,7 @@ Changes made in the repository (not released)
   * Fix PML envelope size definition in 3D geometry.
   * Fix bug of repeated RNG seed  when the moving window is active.
   * Fixed bug when ``custom_oversize`` is used in ``AMcylindrical`` geometry: now that parameter acts only on the longitudinal direction.
+  * Improvement of the Gauss' law residual for the ``CurrentFilter`` in ``AMcylindrical`` geometry.
 
 * **Experimental**
 
