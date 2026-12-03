@@ -535,6 +535,41 @@ void ElectroMagnAM::initRelativisticPoisson_axis_r_p( unsigned int imode )
     }
 }
 
+void ElectroMagnAM::initRelativisticPoisson_border_r_p_Ap()
+{
+    // Dirichlet condition phi = 0 on the borders of the domain: the nodes from the border (r = r_max, or the
+    // first/last ghost node along x) outward are not unknowns, their r, p and Ap are kept null.
+    // Otherwise they evolve with the iterations without being included in the scalar products, the operator seen by
+    // conjugate gradient is not symmetric and the iterations depend on the patch decomposition.
+    zero_Poisson_border_nodes( r_AM_ );
+    zero_Poisson_border_nodes( p_AM_ );
+    zero_Poisson_border_nodes( Ap_AM_ );
+}
+
+void ElectroMagnAM::zero_Poisson_border_nodes( cField *field_to_zero )
+{
+    cField2D *field = static_cast<cField2D *>( field_to_zero );
+    const unsigned int nl_p = dimPrim[0];
+    const unsigned int nr_p = dimPrim[1];
+    if( isYmax ) {
+        for( unsigned int i=0; i<nl_p; i++ ) {
+            for( unsigned int j=index_max_p_[1]+1; j<nr_p; j++ ) {
+                ( *field )( i, j ) = 0.;
+            }
+        }
+    }
+    if( isXmin ) {
+        for( unsigned int j=0; j<nr_p; j++ ) {
+            ( *field )( 0, j ) = 0.;
+        }
+    }
+    if( isXmax ) {
+        for( unsigned int j=0; j<nr_p; j++ ) {
+            ( *field )( nl_p-1, j ) = 0.;
+        }
+    }
+}
+
 void ElectroMagnAM::apply_axis_parity_to_phi( unsigned int imode )
 {
     // phi_m(-r) = (-1)^m phi_m(r), with phi_m = 0 on axis for m > 0: fill the nodes below axis,
@@ -639,6 +674,8 @@ void ElectroMagnAM::compute_Ap_relativistic_Poisson_AM( Patch *patch, double gam
         ( *Ap_AM_ )( nl_p-1, nr_p-1 )= 0.;
     }
 
+    // Dirichlet border nodes are not unknowns (see initRelativisticPoisson_border_r_p_Ap)
+    zero_Poisson_border_nodes( Ap_AM_ );
 
 } // compute_pAp
 
