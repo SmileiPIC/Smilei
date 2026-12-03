@@ -510,6 +510,52 @@ void ElectroMagnAM::initPoisson_init_phi_r_p_Ap( unsigned int imode ){
 
 }
 
+void ElectroMagnAM::initRelativisticPoisson_axis_r_p( unsigned int imode )
+{
+    if( !isYmin ) {
+        return;
+    }
+    const unsigned int nl_p   = dimPrim[0];
+    const unsigned int j_axis = oversize[1];
+    cField2D *rho             = rho_AM_[imode];
+    double dr_sq_dl           = dr*dr*dl;
+    // Axis row: the axis cell has an effective radius dr/8 (as invR on axis in PatchAM and in the projectors,
+    // i.e. a cell volume pi*(dr/2)^2*dl). This keeps the operator symmetric (needed by conjugate gradient)
+    // and consistent with the Yee divergence on axis, div_perp E = 4 Er(r=dr/2)/dr.
+    // Modes > 0 vanish on axis (Dirichlet condition), so their residual is kept null there.
+    double axis_weight = ( imode == 0 ) ? 0.125 : 0.;
+    for( unsigned int i=0; i<nl_p; i++ ) {
+        ( *r_AM_ )( i, j_axis ) = -(( *rho )( i, j_axis ))*axis_weight*dr_sq_dl;
+        ( *p_AM_ )( i, j_axis ) = ( *r_AM_ )( i, j_axis );
+        // nodes below axis are not unknowns of the problem
+        for( unsigned int j=0; j<j_axis; j++ ) {
+            ( *r_AM_ )( i, j ) = 0.;
+            ( *p_AM_ )( i, j ) = 0.;
+        }
+    }
+}
+
+void ElectroMagnAM::apply_axis_parity_to_phi( unsigned int imode )
+{
+    // phi_m(-r) = (-1)^m phi_m(r), with phi_m = 0 on axis for m > 0: fill the nodes below axis,
+    // so that the fields computed below axis satisfy the boundary conditions on axis
+    // El_m(-r) = (-1)^m El_m(r), Er_m(-r) = -(-1)^m Er_m(r), Et_m(-r) = -(-1)^m Et_m(r)
+    if( !isYmin ) {
+        return;
+    }
+    const unsigned int nl_p   = dimPrim[0];
+    const unsigned int j_axis = oversize[1];
+    double parity_sign        = ( imode % 2 == 0 ) ? 1. : -1.;
+    for( unsigned int i=0; i<nl_p; i++ ) {
+        if( imode > 0 ) {
+            ( *phi_AM_ )( i, j_axis ) = 0.;
+        }
+        for( unsigned int j=1; j<=j_axis; j++ ) {
+            ( *phi_AM_ )( i, j_axis-j ) = parity_sign * ( *phi_AM_ )( i, j_axis+j );
+        }
+    }
+}
+
 
 double ElectroMagnAM::compute_r()
 {
@@ -560,10 +606,15 @@ void ElectroMagnAM::compute_Ap_relativistic_Poisson_AM( Patch *patch, double gam
     // Axis BC
     if( patch->isYmin() ) {
         unsigned int j=2;
-        j_ = (double)( j_glob_+j+0.5);
-        for( unsigned int i=i_min; i<i_max; i++ ) { // radial and azimuthal derivative are zero on axis r=0 (p = phi is all on primal grid)
-            ( *Ap_AM_ )( i, j )= j_ * dr_sq_ov_dl_ov_gamma_sq * (          ( *p_AM_ )( i-1, j   )-2.*   ( *p_AM_ )( i, j   )+         ( *p_AM_ )( i+1, j ) )
-                               + j_ * dl * 2.                 * (                                       ( *p_AM_ )( i, j+1 )-         ( *p_AM_ )( i  , j)  );
+        // Finite volume on the axis cell (radius dr/2): effective radius dr/8, flux through r = dr/2.
+        // Multiplied by r_eff*dr*dl like the other rows, so the operator stays symmetric
+        // (coupling 0.5*dl with row j+1, as row j+1 has with the axis) as required by conjugate gradient.
+        // Modes > 0 are zero on axis (Dirichlet): p = r = 0 there, A*p is kept 0 on the axis row.
+        const double axis_weight = ( imode == 0 ) ? 0.125 : 0.;
+        const double axis_flux   = ( imode == 0 ) ? 0.5*dl : 0.;
+        for( unsigned int i=i_min; i<i_max; i++ ) {
+            ( *Ap_AM_ )( i, j )= axis_weight * dr_sq_ov_dl_ov_gamma_sq * ( ( *p_AM_ )( i-1, j )-2.*( *p_AM_ )( i, j )+( *p_AM_ )( i+1, j ) )
+                               + axis_flux                             * ( ( *p_AM_ )( i, j+1 )-( *p_AM_ )( i, j ) );
         }
     }
 
@@ -749,6 +800,9 @@ void ElectroMagnAM::initE_relativistic_Poisson_AM( double gamma_mean, unsigned i
     // Compute the fields El, Er and Et
     // ------------------------------------------
 
+    // phi below axis from its parity, phi_m = 0 on axis for m > 0
+    apply_axis_parity_to_phi( imode );
+
     // El
     MESSAGE( 1, "Computing El from scalar potential, relativistic Poisson problem" );
     for( unsigned int i=1; i<nl_d-1; i++ ) {
@@ -784,9 +838,7 @@ void ElectroMagnAM::initE_relativistic_Poisson_AM( double gamma_mean, unsigned i
             for( unsigned int i=0 ; i<nl_p  ; i++ ) {
                 ( *ErAM )( i, j )= -( *ErAM )( i, j+1 );
             }
-            for( unsigned int i=0 ; i<nl_d ; i++ ) {
-                ( *ElAM )( i, j ) = ( *ElAM )( i, j+1 ) ; //( *ElAM )( i, j ) = ( *ElAM )( i, j+1 ) ;  // not sure about this one
-            }
+            // El on axis is computed from phi on axis, which is an unknown of the relativistic Poisson problem
         } else if( imode==1 ) {
             for( unsigned int i=0 ; i<nl_d  ; i++ ) {
                 ( *ElAM )( i, j )= 0;

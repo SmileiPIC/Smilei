@@ -795,8 +795,22 @@ void VectorPatch::computeChargeRelativisticSpecies( double time_primal, Params &
                 //Fold Rho along axis for each mode as in Projector BC.
                 for(unsigned int imode=0; imode < emAM->Jl_.size() ; imode++){
                     std::complex<double> *rhoj = &( *emAM->rho_AM_[imode] )( 0 );
+                    // apply_axisBC replaces rho mode 0 on axis by its value at r=dr (for the diagnostics),
+                    // but the relativistic Poisson problem needs the charge deposited in the axis cell
+                    const unsigned int nl_p   = emAM->dimPrim[0];
+                    const unsigned int nr_p   = emAM->dimPrim[1];
+                    const unsigned int j_axis = emAM->oversize[1];
+                    std::vector<std::complex<double>> rho_on_axis( nl_p );
+                    for( unsigned int i=0; i<nl_p; i++ ) {
+                        rho_on_axis[i] = rhoj[i*nr_p+j_axis];
+                    }
                     //Warning 2nd order is forced here. Could be generalized.
                     static_cast<ProjectorAM2Order *>(species( ipatch, ispec)->Proj)->apply_axisBC(rhoj, NULL, NULL, NULL, imode, true);
+                    if( imode == 0 ) {
+                        for( unsigned int i=0; i<nl_p; i++ ) {
+                            rhoj[i*nr_p+j_axis] = rho_on_axis[i];
+                        }
+                    }
                 }
             }
         }
@@ -2563,6 +2577,7 @@ void VectorPatch::solveRelativisticPoissonAM( Params &params, SmileiMPI *smpi, d
         for( unsigned int ipatch=0 ; ipatch<this->size() ; ipatch++ ) {
             ElectroMagnAM *emAM = static_cast<ElectroMagnAM *>( ( *this )( ipatch )->EMfields );
             emAM->initPoisson_init_phi_r_p_Ap( imode );
+            emAM->initRelativisticPoisson_axis_r_p( imode );
             rnew_dot_rnew_localAM_ += emAM->compute_r();
         }
 
