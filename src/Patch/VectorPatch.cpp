@@ -780,7 +780,7 @@ void VectorPatch::computeCharge(bool old /*=false*/)
 
 void VectorPatch::computeChargeRelativisticSpecies( double time_primal, Params &params, unsigned int ispec )
 {
-    if( ( (int)(time_primal/params.timestep) == species( 0, ispec )->iter_relativistic_initialization_ ) ) { 
+    if( ( (int)std::round(time_primal/params.timestep) == species( 0, ispec )->iter_relativistic_initialization_ ) ) {
         #pragma omp for schedule(runtime)
         for( unsigned int ipatch=0 ; ipatch<this->size() ; ipatch++ ) {
             ( *this )( ipatch )->EMfields->restartRhoJ();
@@ -2016,7 +2016,13 @@ void VectorPatch::runRelativisticModule( double time_prim, Params &params, Smile
 {
     //Evaluate inital fields for each species separately and sum them
     for (unsigned int ispec=0; ispec < (*this)(0)->vecSpecies.size(); ispec ++ ){
-        if( species( 0, ispec )->relativistic_field_initialization_ ) {
+        // This function is called at every iteration: act only at the initialization iteration of this species.
+        // At the other iterations, no charge of this species is projected, but rho on the grid can still hold
+        // the charge of all the species projected for the diagnostics at the previous iteration: it would be
+        // summed again between patches and, not being null, would start a solve with gamma_mean = 0/0
+        // (no particle of this species at its initialization iteration).
+        if( species( 0, ispec )->relativistic_field_initialization_
+            && (int)std::round( time_prim/params.timestep ) == species( 0, ispec )->iter_relativistic_initialization_ ) {
             // Compute rho only for species needing relativistic field Initialization
             computeChargeRelativisticSpecies( time_prim, params, ispec );
 
@@ -2075,7 +2081,7 @@ void VectorPatch::solveRelativisticPoisson( Params &params, SmileiMPI *smpi, dou
     double s_gamma( 0. ), sign( 1. );
     uint64_t nparticles_mpi( 0 ), nparticles_patch;
     for( unsigned int ipatch=0 ; ipatch<this->size() ; ipatch++ ) {
-        if( (int)(time_primal/params.timestep)==species( ipatch, ispec )->iter_relativistic_initialization_ ) {
+        if( (int)std::round(time_primal/params.timestep)==species( ipatch, ispec )->iter_relativistic_initialization_ ) {
             s_gamma += species( ipatch, ispec )->sumGamma();
             nparticles_patch = species( ipatch, ispec )->getNbrOfParticles();
             nparticles_mpi += nparticles_patch;
@@ -2494,7 +2500,7 @@ void VectorPatch::solveRelativisticPoissonAM( Params &params, SmileiMPI *smpi, d
     double s_gamma( 0. ), sign( 1. );
     uint64_t nparticles_mpi( 0 ), nparticles_patch;
     for( unsigned int ipatch=0 ; ipatch<this->size() ; ipatch++ ) {
-        if( (int)(time_primal/params.timestep)==species( ipatch, ispec )->iter_relativistic_initialization_ ) {
+        if( (int)std::round(time_primal/params.timestep)==species( ipatch, ispec )->iter_relativistic_initialization_ ) {
             s_gamma += species( ipatch, ispec )->sumGamma();
             nparticles_patch = species( ipatch, ispec )->getNbrOfParticles();
             nparticles_mpi += nparticles_patch;
