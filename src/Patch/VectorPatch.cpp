@@ -2043,8 +2043,10 @@ void VectorPatch::runRelativisticModule( double time_prim, Params &params, Smile
             if (params.geometry != "AMcylindrical"){
                 SyncVectorPatch::sum<double,Field>( listrho_, (*this), smpi );
             } else {
+                // sumRhoJ sums rho_AM_ only when diag_flag (or spectral) is true: true at t=0, usually false
+                // during the PIC loop, which left the source term without the patch-border contributions
                 for( unsigned int imode=0 ; imode<params.nmodes ; imode++ ) {
-                    SyncVectorPatch::sumRhoJ( params, (*this), imode, smpi );
+                    SyncVectorPatch::sum<complex<double>,cField>( listrho_AM_[imode], (*this), smpi );
                 }
             }
 
@@ -2589,9 +2591,6 @@ void VectorPatch::solveRelativisticPoissonAM( Params &params, SmileiMPI *smpi, d
 
         for( unsigned int ipatch=0 ; ipatch<this->size() ; ipatch++ ) {
             ElectroMagnAM *emAM = static_cast<ElectroMagnAM *>( ( *this )( ipatch )->EMfields );
-            listBl_m[ipatch] = emAM->Bl_m[imode] ;
-            listBr_m[ipatch] = emAM->Br_m[imode] ;
-            listBt_m[ipatch] = emAM->Bt_m[imode] ;
             listEl_rel[ipatch] = emAM->El_rel_ ;
             listEr_rel[ipatch] = emAM->Er_rel_ ;
             listEt_rel[ipatch] = emAM->Et_rel_ ;
@@ -2785,26 +2784,29 @@ void VectorPatch::solveRelativisticPoissonAM( Params &params, SmileiMPI *smpi, d
         emAM->delete_relativistic_fields();
     }
 
-    // // Exchange the fields after the addition of the relativistic species fields
+    // Exchange the fields of all the modes after the addition of the relativistic species fields.
+    // This function runs on the master thread only (omp master in runRelativisticModule), so the exchanges
+    // without OpenMP are used: exchangeE and exchangeB contain an omp for, which would wait for the other
+    // threads and hang when the solver is called during the PIC loop, inside the OpenMP parallel region.
+    std::vector<std::vector<Field *> *> lists_to_exchange;
     for( unsigned int imode = 0 ; imode < params.nmodes_rel_field_init ; imode++ ) {
-        SyncVectorPatch::exchangeE( params, ( *this ), imode, smpi );
-    }
-    for( unsigned int imode = 0 ; imode < params.nmodes_rel_field_init ; imode++ ) {
-        SyncVectorPatch::exchangeB( params, ( *this ), imode, smpi );
-        // SyncVectorPatch::finalizeexchangeB( params, ( *this ), imode ); // disable async, because of tags which is the same for all modes
-    }
-    // Exchange B_m
-    SyncVectorPatch::exchangeAlongAllDirectionsNoOMP<complex<double>,cField>( listBl_m, *this, smpi );
-    SyncVectorPatch::finalizeExchangeAlongAllDirectionsNoOMP( listBl_m, *this );
-    SyncVectorPatch::exchangeAlongAllDirectionsNoOMP<complex<double>,cField>( listBr_m, *this, smpi );
-    SyncVectorPatch::finalizeExchangeAlongAllDirectionsNoOMP( listBr_m, *this );
-    SyncVectorPatch::exchangeAlongAllDirectionsNoOMP<complex<double>,cField>( listBt_m, *this, smpi );
-    SyncVectorPatch::finalizeExchangeAlongAllDirectionsNoOMP( listBt_m, *this );
-
-    // Exchange the B-TIS3 fields, which received the contribution of the relativistic species fields
-    if( params.use_BTIS3 ) {
-        for( unsigned int imode = 0 ; imode < params.nmodes_rel_field_init ; imode++ ) {
-            SyncVectorPatch::exchangeBmBTIS3( params, ( *this ), imode, smpi );
+        for( unsigned int ipatch=0 ; ipatch<this->size() ; ipatch++ ) {
+            ElectroMagnAM *emAM = static_cast<ElectroMagnAM *>( ( *this )( ipatch )->EMfields );
+            listBl_m[ipatch] = emAM->Bl_m[imode] ;
+            listBr_m[ipatch] = emAM->Br_m[imode] ;
+            listBt_m[ipatch] = emAM->Bt_m[imode] ;
+        }
+        lists_to_exchange = { &listEl_[imode], &listEr_[imode], &listEt_[imode],
+                              &listBl_[imode], &listBr_[imode], &listBt_[imode],
+                              &listBl_m, &listBr_m, &listBt_m };
+        // the B-TIS3 fields received the contribution of the relativistic species fields
+        if( params.use_BTIS3 ) {
+            lists_to_exchange.push_back( &listBr_mBTIS3[imode] );
+            lists_to_exchange.push_back( &listBt_mBTIS3[imode] );
+        }
+        for( std::vector<Field *> *field_list : lists_to_exchange ) {
+            SyncVectorPatch::exchangeAlongAllDirectionsNoOMP<complex<double>,cField>( *field_list, *this, smpi );
+            SyncVectorPatch::finalizeExchangeAlongAllDirectionsNoOMP( *field_list, *this );
         }
     }
 
