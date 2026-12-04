@@ -1833,6 +1833,7 @@ void VectorPatch::solvePoissonAM( Params &params, SmileiMPI *smpi )
             // rho mode 0 on axis was replaced by its value at r = dr by the axis boundary condition
             // of the projector (for the diagnostics): it is used as the density of the axis cell
             emAM->initPoisson_axis_r_p( imode );
+            emAM->initPoisson_border_r_p_Ap();
             rnew_dot_rnew_localAM_ += emAM->compute_r();
         }
 
@@ -2586,7 +2587,7 @@ void VectorPatch::solveRelativisticPoissonAM( Params &params, SmileiMPI *smpi, d
             ElectroMagnAM *emAM = static_cast<ElectroMagnAM *>( ( *this )( ipatch )->EMfields );
             emAM->initPoisson_init_phi_r_p_Ap( imode );
             emAM->initPoisson_axis_r_p( imode );
-            emAM->initRelativisticPoisson_border_r_p_Ap();
+            emAM->initPoisson_border_r_p_Ap();
             rnew_dot_rnew_localAM_ += emAM->compute_r();
         }
 

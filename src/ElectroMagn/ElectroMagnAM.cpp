@@ -535,7 +535,7 @@ void ElectroMagnAM::initPoisson_axis_r_p( unsigned int imode )
     }
 }
 
-void ElectroMagnAM::initRelativisticPoisson_border_r_p_Ap()
+void ElectroMagnAM::initPoisson_border_r_p_Ap()
 {
     // Dirichlet condition phi = 0 on the borders of the domain: the nodes from the border (r = r_max, or the
     // first/last ghost node along x) outward are not unknowns, their r, p and Ap are kept null.
@@ -674,7 +674,7 @@ void ElectroMagnAM::compute_Ap_relativistic_Poisson_AM( Patch *patch, double gam
         ( *Ap_AM_ )( nl_p-1, nr_p-1 )= 0.;
     }
 
-    // Dirichlet border nodes are not unknowns (see initRelativisticPoisson_border_r_p_Ap)
+    // Dirichlet border nodes are not unknowns (see initPoisson_border_r_p_Ap)
     zero_Poisson_border_nodes( Ap_AM_ );
 
 } // compute_pAp
@@ -738,6 +738,8 @@ void ElectroMagnAM::compute_Ap_Poisson_AM( Patch *patch, unsigned int imode )
         ( *Ap_AM_ )( nl_p-1, nr_p-1 )= 0.;
     }
 
+    // Dirichlet border nodes are not unknowns (see initPoisson_border_r_p_Ap)
+    zero_Poisson_border_nodes( Ap_AM_ );
 
 } // compute_pAp
 
