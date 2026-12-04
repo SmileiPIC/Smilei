@@ -510,7 +510,7 @@ void ElectroMagnAM::initPoisson_init_phi_r_p_Ap( unsigned int imode ){
 
 }
 
-void ElectroMagnAM::initRelativisticPoisson_axis_r_p( unsigned int imode )
+void ElectroMagnAM::initPoisson_axis_r_p( unsigned int imode )
 {
     if( !isYmin ) {
         return;
@@ -708,10 +708,12 @@ void ElectroMagnAM::compute_Ap_Poisson_AM( Patch *patch, unsigned int imode )
     // Axis BC
     if( patch->isYmin() ) {
         unsigned int j=2;
-        j_ = (double)( j_glob_+j+0.5);
-        for( unsigned int i=i_min; i<i_max; i++ ) { // radial and azimuthal derivative are zero on axis r=0 (p = phi is all on primal grid)
-            ( *Ap_AM_ )( i, j )= j_ * dr_sq_ov_dl             * (          ( *p_AM_ )( i-1, j   )-2.*   ( *p_AM_ )( i, j   )+         ( *p_AM_ )( i+1, j ) )
-                               + j_ * dl * 2.                 * (                                       ( *p_AM_ )( i, j+1 )-         ( *p_AM_ )( i  , j)  );
+        // same axis treatment as in compute_Ap_relativistic_Poisson_AM
+        const double axis_weight = ( imode == 0 ) ? 0.125 : 0.;
+        const double axis_flux   = ( imode == 0 ) ? 0.5*dl : 0.;
+        for( unsigned int i=i_min; i<i_max; i++ ) {
+            ( *Ap_AM_ )( i, j )= axis_weight * dr_sq_ov_dl * ( ( *p_AM_ )( i-1, j )-2.*( *p_AM_ )( i, j )+( *p_AM_ )( i+1, j ) )
+                               + axis_flux                 * ( ( *p_AM_ )( i, j+1 )-( *p_AM_ )( i, j ) );
         }
     }
 
@@ -919,6 +921,9 @@ void ElectroMagnAM::initE_Poisson_AM( unsigned int imode )
     // Compute the fields El, Er and Et
     // ------------------------------------------
 
+    // phi below axis from its parity, phi_m = 0 on axis for m > 0
+    apply_axis_parity_to_phi( imode );
+
     // El
     MESSAGE( 1, "Computing El from scalar potential, Poisson problem" );
     for( unsigned int i=1; i<nl_d-1; i++ ) {
@@ -954,9 +959,7 @@ void ElectroMagnAM::initE_Poisson_AM( unsigned int imode )
             for( unsigned int i=0 ; i<nl_p  ; i++ ) {
                 ( *ErAM )( i, j )= -( *ErAM )( i, j+1 );
             }
-            for( unsigned int i=0 ; i<nl_d ; i++ ) {
-                ( *ElAM )( i, j ) = ( *ElAM )( i, j+1 ) ; //( *ElAM )( i, j ) = ( *ElAM )( i, j+1 ) ;  // not sure about this one
-            }
+            // El on axis is computed from phi on axis, which is an unknown of the Poisson problem
         } else if( imode==1 ) {
             for( unsigned int i=0 ; i<nl_d  ; i++ ) {
                 ( *ElAM )( i, j )= 0;

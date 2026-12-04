@@ -77,7 +77,7 @@ public:
     void initRelativisticPoissonFields() override;
     void initPoissonFields();
     void initPoisson_init_phi_r_p_Ap( unsigned int imode );
-    void initRelativisticPoisson_axis_r_p( unsigned int imode );
+    void initPoisson_axis_r_p( unsigned int imode );
     void initRelativisticPoisson_border_r_p_Ap();
     void zero_Poisson_border_nodes( cField *field_to_zero );
     void apply_axis_parity_to_phi( unsigned int imode );
