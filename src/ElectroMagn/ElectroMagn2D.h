@@ -25,6 +25,7 @@ public:
     double compute_r() override;
     void compute_Ap( Patch *patch ) override;
     void compute_Ap_relativistic_Poisson( Patch *patch, double gamma_mean ) override;
+    void zero_relativistic_Poisson_border_nodes( Patch *patch, Field *field_to_zero ) override;
     //Access to Ap
     double compute_pAp() override;
     void update_pand_r( double r_dot_r, double p_dot_Ap ) override;

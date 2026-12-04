@@ -2135,6 +2135,10 @@ void VectorPatch::solveRelativisticPoisson( Params &params, SmileiMPI *smpi, dou
     double rnew_dot_rnew( 0. );
     for( unsigned int ipatch=0 ; ipatch<this->size() ; ipatch++ ) {
         ( *this )( ipatch )->EMfields->initPoisson( ( *this )( ipatch ) );
+        // Dirichlet condition phi = 0 on the transverse borders of the domain
+        ( *this )( ipatch )->EMfields->zero_relativistic_Poisson_border_nodes( ( *this )( ipatch ), ( *this )( ipatch )->EMfields->r_ );
+        ( *this )( ipatch )->EMfields->zero_relativistic_Poisson_border_nodes( ( *this )( ipatch ), ( *this )( ipatch )->EMfields->p_ );
+        ( *this )( ipatch )->EMfields->zero_relativistic_Poisson_border_nodes( ( *this )( ipatch ), ( *this )( ipatch )->EMfields->Ap_ );
         rnew_dot_rnew_local += ( *this )( ipatch )->EMfields->compute_r();
         ( *this )( ipatch )->EMfields->initRelativisticPoissonFields();
     }
