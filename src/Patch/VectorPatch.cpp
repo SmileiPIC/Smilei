@@ -1827,6 +1827,9 @@ void VectorPatch::solvePoissonAM( Params &params, SmileiMPI *smpi )
     for( unsigned int imode=0 ; imode<params.nmodes_classical_Poisson_field_init ; imode++ ) {
 
         // init Phi, r, p values
+        // (the residual norm must restart from zero for each mode, it still holds the last residual of the previous mode)
+        rnew_dot_rnew_localAM_ = 0.;
+        rnew_dot_rnewAM_       = 0.;
         for( unsigned int ipatch=0 ; ipatch<this->size() ; ipatch++ ) {
             ElectroMagnAM *emAM = static_cast<ElectroMagnAM *>( ( *this )( ipatch )->EMfields );
             emAM->initPoisson_init_phi_r_p_Ap( imode );
