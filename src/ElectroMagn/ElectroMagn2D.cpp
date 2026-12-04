@@ -495,6 +495,7 @@ void ElectroMagn2D::initE_relativistic_Poisson( Patch *patch, double gamma_mean 
     const unsigned int nx_p = dimPrim[0];
     const unsigned int ny_p = dimPrim[1];
     const unsigned int nx_d = dimDual[0];
+    const unsigned int ny_d = dimDual[1];
     // gamma_mean is the average Lorentz factor of the species whose fields will be computed
     // See for example https://doi.org/10.1016/j.nima.2016.02.043 for more details
     
@@ -510,7 +511,7 @@ void ElectroMagn2D::initE_relativistic_Poisson( Patch *patch, double gamma_mean 
     
     // Ex
     MESSAGE( 1, "Computing Ex from scalar potential, relativistic Poisson problem" );
-    for( unsigned int i=1; i<nx_p-1; i++ ) {
+    for( unsigned int i=1; i<nx_d-1; i++ ) {
         for( unsigned int j=0; j<ny_p; j++ ) {
             ( *Ex2D )( i, j ) = ( ( *phi_ )( i-1, j )-( *phi_ )( i, j ) )/dx/gamma_mean/gamma_mean;
         }
@@ -519,7 +520,7 @@ void ElectroMagn2D::initE_relativistic_Poisson( Patch *patch, double gamma_mean 
     // Ey
     MESSAGE( 1, "Computing Ey from scalar potential, relativistic Poisson problem" );
     for( unsigned int i=0; i<nx_p; i++ ) {
-        for( unsigned int j=1; j<ny_p-1; j++ ) {
+        for( unsigned int j=1; j<ny_d-1; j++ ) {
             ( *Ey2D )( i, j ) = ( ( *phi_ )( i, j-1 )-( *phi_ )( i, j ) )/dy;
         }
     }
