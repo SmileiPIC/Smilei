@@ -1565,86 +1565,9 @@ void ElectroMagnAM::binomialCurrentFilter(unsigned int ipass, std::vector<unsign
             }
         }
 
-        // applying a single pass of the binomial filter along R
-        // The filter is written in conservative form, as an exchange of charge between neighbouring rings,
-        // so that div(filtered J) = filtered div(J): charge conservation is kept, also on the axis.
-        // V_j = r_j dr is the volume (divided by dl dtheta) of the ring around the primal point j,
-        // the axis cell being the disk r < dr/2 (V = dr^2/8).
-        // A density-like quantity f (e.g. Jl) is filtered as
-        //   V_j f~_j = V_j f_j + K_{j+1/2} (f_{j+1}-f_j) - K_{j-1/2} (f_j-f_{j-1}),
-        // where K_{j+1/2} (interface_exchange_weight) is the weight of the exchange between the rings j and j+1
-        // through their interface at r_{j+1/2}.
-        // The term K_{j+1/2} (f_{j+1}-f_j) is added to V_j f_j and subtracted from V_{j+1} f_{j+1}:
-        // what ring j gains, ring j+1 loses, so the sum over j of V_j f_j does not change.
-        // The choice K_{j+1/2} = dr r_{j+1/2}/4 gives
-        //   f~_j = [ (r_{j-1/2}/r_j) f_{j-1} + 2 f_j + (r_{j+1/2}/r_j) f_{j+1} ] / 4,
-        // which is the binomial stencil (1,2,1)/4 far from the axis, where r_{j-1/2}/r_j and r_{j+1/2}/r_j tend to 1.
-        // To keep div(filtered J) = filtered div(J), the three components are filtered with the same exchanges:
-        // - Jl is filtered as f;
-        // - Jt enters r div(J) without the factor r, so Jt/V_j is filtered as f and then multiplied back by V_j;
-        // - Jr is filtered through the flux Phi = r Jr: Phi~_{j+1/2} = Phi_{j+1/2} + K_{j+1/2} (d_{j+1}-d_j),
-        //   where d_j = (Phi_{j+1/2}-Phi_{j-1/2})/V_j is the radial part of div(J) in the ring j.
-        // On the axis:
-        // - mode 0: K_{1/2} = dr^2/16, half the value given by the formula above, which would flip the sign
-        //   of the shortest-wavelength radial modulation next to the axis instead of damping it;
-        // - modes > 0: K_{1/2} = 0 (no exchange through r = dr/2), because the axis cell is not part of
-        //   the Gauss law of the solver for these modes.
+        // applying a single pass of the binomial filter along R, in conservative form (see radialBinomialCurrentFilterPass)
         if (ipass < passes[1]){
-
-            const unsigned int j_axis = 2; // primal index of the axis on the axis patch
-
-            double volume[nr_p], r_dual[nr_d], interface_exchange_weight[nr_d];
-            for( unsigned int j=0; j<nr_p; j++ ) {
-                volume[j] = std::abs( (double)( j_glob_+(int)j ) )*dr*dr;
-            }
-            for( unsigned int j=0; j<nr_d; j++ ) {
-                r_dual[j]                    = std::abs( ( (double)( j_glob_+(int)j ) - 0.5 )*dr );
-                interface_exchange_weight[j] = 0.25*dr*r_dual[j];
-            }
-            if( isYmin ) {
-                volume[j_axis]                      = 0.125*dr*dr;
-                interface_exchange_weight[j_axis+1] = ( imode==0 ) ? dr*dr/16. : 0.;
-            }
-
-            // first primal point updated and first primal point used to compute a flux
-            const unsigned int j_first_updated = isYmin ? ( imode==0 ? j_axis : j_axis+1 ) : 1;
-            const unsigned int j_first_flux    = isYmin ? j_axis : 0;
-            complex<double> flux[nr_d], divergence[nr_p];
-
-            //Jl
-            for( unsigned int i=1; i<nl_d-1; i++ ) {
-                for( unsigned int j=j_first_flux; j<nr_p-1; j++ ) {
-                    flux[j+1] = interface_exchange_weight[j+1]*( ( *Jl )( i, j+1 ) - ( *Jl )( i, j ) );
-                }
-                for( unsigned int j=j_first_updated; j<nr_p-1; j++ ) {
-                    complex<double> flux_below = ( j > j_first_flux ) ? flux[j] : 0.;
-                    ( *Jl )( i, j ) += ( flux[j+1] - flux_below )/volume[j];
-                }
-            }
-
-            //Jt (the axis value is not modified: zero for mode 0, not used by the solver for modes > 0)
-            const unsigned int j_first_flux_Jt = isYmin ? j_axis+1 : 0;
-            for( unsigned int i=1; i<nl_p-1; i++ ) {
-                for( unsigned int j=j_first_flux_Jt; j<nr_p-1; j++ ) {
-                    flux[j+1] = interface_exchange_weight[j+1]*( ( *Jt )( i, j+1 )/volume[j+1] - ( *Jt )( i, j )/volume[j] );
-                }
-                for( unsigned int j=( isYmin ? j_axis+1 : 1 ); j<nr_p-1; j++ ) {
-                    complex<double> flux_below = ( j > j_first_flux_Jt ) ? flux[j] : 0.;
-                    ( *Jt )( i, j ) += flux[j+1] - flux_below;
-                }
-            }
-
-            //Jr: d_j = (Phi_{j+1/2}-Phi_{j-1/2})/V_j, then Phi~_{j+1/2} = Phi_{j+1/2} + K_{j+1/2} (d_{j+1}-d_j)
-            const unsigned int j_first_updated_dual = isYmin ? ( imode==0 ? j_axis+1 : j_axis+2 ) : 1;
-            for( unsigned int i=1; i<nl_p-1; i++ ) {
-                for( unsigned int j=j_first_flux; j<nr_p; j++ ) {
-                    complex<double> flux_below = ( isYmin && j==j_axis ) ? 0. : r_dual[j]*( *Jr )( i, j );
-                    divergence[j] = ( r_dual[j+1]*( *Jr )( i, j+1 ) - flux_below )/volume[j];
-                }
-                for( unsigned int j=j_first_updated_dual; j<nr_d-1; j++ ) {
-                    ( *Jr )( i, j ) += interface_exchange_weight[j]*( divergence[j] - divergence[j-1] )/r_dual[j];
-                }
-            }
+            radialBinomialCurrentFilterPass( Jl, Jr, Jt, imode, 1. );
         }
 
         //cField2D *tmp   = new cField2D( dimPrim, 0, false );
@@ -1682,6 +1605,135 @@ void ElectroMagnAM::binomialCurrentFilter(unsigned int ipass, std::vector<unsign
         //    }
         //}
         //delete tmp;
+    }
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Apply a single pass of the binomial filter along R on the currents of the mode imode
+// The filter is written in conservative form, as an exchange of charge between neighbouring rings,
+// so that div(filtered J) = filtered div(J): charge conservation is kept, also on the axis.
+// V_j = r_j dr is the volume (divided by dl dtheta) of the ring around the primal point j,
+// the axis cell being the disk r < dr/2 (V = dr^2/8).
+// A density-like quantity f (e.g. Jl) is filtered as
+//   V_j f~_j = V_j f_j + K_{j+1/2} (f_{j+1}-f_j) - K_{j-1/2} (f_j-f_{j-1}),
+// where K_{j+1/2} (interface_exchange_weight) is the weight of the exchange between the rings j and j+1
+// through their interface at r_{j+1/2}.
+// The term K_{j+1/2} (f_{j+1}-f_j) is added to V_j f_j and subtracted from V_{j+1} f_{j+1}:
+// what ring j gains, ring j+1 loses, so the sum over j of V_j f_j does not change.
+// The choice K_{j+1/2} = dr r_{j+1/2}/4 gives
+//   f~_j = [ (r_{j-1/2}/r_j) f_{j-1} + 2 f_j + (r_{j+1/2}/r_j) f_{j+1} ] / 4,
+// which is the binomial stencil (1,2,1)/4 far from the axis, where r_{j-1/2}/r_j and r_{j+1/2}/r_j tend to 1.
+// To keep div(filtered J) = filtered div(J), the three components are filtered with the same exchanges:
+// - Jl is filtered as f;
+// - Jt enters r div(J) without the factor r, so Jt/V_j is filtered as f and then multiplied back by V_j;
+// - Jr is filtered through the flux Phi = r Jr: Phi~_{j+1/2} = Phi_{j+1/2} + K_{j+1/2} (d_{j+1}-d_j),
+//   where d_j = (Phi_{j+1/2}-Phi_{j-1/2})/V_j is the radial part of div(J) in the ring j.
+// On the axis:
+// - mode 0: K_{1/2} = dr^2/16, half the value given by the formula above, which would flip the sign
+//   of the shortest-wavelength radial modulation next to the axis instead of damping it;
+// - modes > 0: K_{1/2} = 0 (no exchange through r = dr/2), because the axis cell is not part of
+//   the Gauss law of the solver for these modes.
+// The exchange weights are multiplied by exchange_weight_factor: 1 for a binomial pass,
+// -N for the compensation pass following N binomial passes.
+// ---------------------------------------------------------------------------------------------------------------------
+void ElectroMagnAM::radialBinomialCurrentFilterPass( cField2D *Jl, cField2D *Jr, cField2D *Jt, unsigned int imode, double exchange_weight_factor )
+{
+    const unsigned int nl_p = dimPrim[0];
+    const unsigned int nr_p = dimPrim[1];
+    const unsigned int nl_d = dimDual[0];
+    const unsigned int nr_d = dimDual[1];
+
+    const unsigned int j_axis = 2; // primal index of the axis on the axis patch
+
+    double volume[nr_p], r_dual[nr_d], interface_exchange_weight[nr_d];
+    for( unsigned int j=0; j<nr_p; j++ ) {
+        volume[j] = std::abs( (double)( j_glob_+(int)j ) )*dr*dr;
+    }
+    for( unsigned int j=0; j<nr_d; j++ ) {
+        r_dual[j]                    = std::abs( ( (double)( j_glob_+(int)j ) - 0.5 )*dr );
+        interface_exchange_weight[j] = exchange_weight_factor*0.25*dr*r_dual[j];
+    }
+    if( isYmin ) {
+        volume[j_axis]                      = 0.125*dr*dr;
+        interface_exchange_weight[j_axis+1] = ( imode==0 ) ? exchange_weight_factor*dr*dr/16. : 0.;
+    }
+
+    // first primal point updated and first primal point used to compute a flux
+    const unsigned int j_first_updated = isYmin ? ( imode==0 ? j_axis : j_axis+1 ) : 1;
+    const unsigned int j_first_flux    = isYmin ? j_axis : 0;
+    complex<double> flux[nr_d], divergence[nr_p];
+
+    //Jl
+    for( unsigned int i=1; i<nl_d-1; i++ ) {
+        for( unsigned int j=j_first_flux; j<nr_p-1; j++ ) {
+            flux[j+1] = interface_exchange_weight[j+1]*( ( *Jl )( i, j+1 ) - ( *Jl )( i, j ) );
+        }
+        for( unsigned int j=j_first_updated; j<nr_p-1; j++ ) {
+            complex<double> flux_below = ( j > j_first_flux ) ? flux[j] : 0.;
+            ( *Jl )( i, j ) += ( flux[j+1] - flux_below )/volume[j];
+        }
+    }
+
+    //Jt (the axis value is not modified: zero for mode 0, not used by the solver for modes > 0)
+    const unsigned int j_first_flux_Jt = isYmin ? j_axis+1 : 0;
+    for( unsigned int i=1; i<nl_p-1; i++ ) {
+        for( unsigned int j=j_first_flux_Jt; j<nr_p-1; j++ ) {
+            flux[j+1] = interface_exchange_weight[j+1]*( ( *Jt )( i, j+1 )/volume[j+1] - ( *Jt )( i, j )/volume[j] );
+        }
+        for( unsigned int j=( isYmin ? j_axis+1 : 1 ); j<nr_p-1; j++ ) {
+            complex<double> flux_below = ( j > j_first_flux_Jt ) ? flux[j] : 0.;
+            ( *Jt )( i, j ) += flux[j+1] - flux_below;
+        }
+    }
+
+    //Jr: d_j = (Phi_{j+1/2}-Phi_{j-1/2})/V_j, then Phi~_{j+1/2} = Phi_{j+1/2} + K_{j+1/2} (d_{j+1}-d_j)
+    const unsigned int j_first_updated_dual = isYmin ? ( imode==0 ? j_axis+1 : j_axis+2 ) : 1;
+    for( unsigned int i=1; i<nl_p-1; i++ ) {
+        for( unsigned int j=j_first_flux; j<nr_p; j++ ) {
+            complex<double> flux_below = ( isYmin && j==j_axis ) ? 0. : r_dual[j]*( *Jr )( i, j );
+            divergence[j] = ( r_dual[j+1]*( *Jr )( i, j+1 ) - flux_below )/volume[j];
+        }
+        for( unsigned int j=j_first_updated_dual; j<nr_d-1; j++ ) {
+            ( *Jr )( i, j ) += interface_exchange_weight[j]*( divergence[j] - divergence[j-1] )/r_dual[j];
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Apply the compensation pass after the passes of the binomial filter on currents
+// ---------------------------------------------------------------------------------------------------------------------
+void ElectroMagnAM::binomialCurrentFilterCompensation( std::vector<unsigned int> passes, std::vector<bool> compensation )
+{
+    for( unsigned int imode=0 ; imode<nmodes ; imode++ ) {
+        cField2D *Jl = static_cast<cField2D *>( Jl_[imode] );
+        cField2D *Jr = static_cast<cField2D *>( Jr_[imode] );
+        cField2D *Jt = static_cast<cField2D *>( Jt_[imode] );
+
+        // along X: f_i <- f_i - (N/4) ( f_{i-1} - 2 f_i + f_{i+1} ) after N binomial passes,
+        // i.e. the weights (-N/4, 1+N/2, -N/4); external points are treated by exchange
+        if( compensation[0] ) {
+            const double compensation_weight = 0.25*passes[0];
+            cField2D *currents[3] = { Jl, Jr, Jt };
+            for( unsigned int icomponent=0; icomponent<3; icomponent++ ) {
+                cField2D *J = currents[icomponent];
+                const unsigned int nl = J->dims_[0];
+                const unsigned int nr = J->dims_[1];
+                // values before the compensation pass
+                cField2D *J_before = new cField2D( J->dims_ );
+                J_before->copyFrom( J );
+                for( unsigned int i=1; i<nl-1; i++ ) {
+                    for( unsigned int j=0; j<nr; j++ ) {
+                        ( *J )( i, j ) = ( *J_before )( i, j ) - compensation_weight*( ( *J_before )( i-1, j ) - 2.*( *J_before )( i, j ) + ( *J_before )( i+1, j ) );
+                    }
+                }
+                delete J_before;
+            }
+        }
+
+        // along R: radial pass in conservative form, with the exchange weights multiplied by -N
+        if( compensation[1] ) {
+            radialBinomialCurrentFilterPass( Jl, Jr, Jt, imode, -1.*passes[1] );
+        }
     }
 }
 

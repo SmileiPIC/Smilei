@@ -147,11 +147,15 @@ public:
     //! Method used to apply a single-pass binomial filter on currents
     void binomialCurrentFilter(unsigned int ipass, std::vector<unsigned int> passes) override;
 
+    // Method used to apply a single pass of the binomial filter along R (conservative form) on the currents of a mode,
+    // with the exchange weights multiplied by exchange_weight_factor (1 for a binomial pass, -N for the compensation)
+    void radialBinomialCurrentFilterPass( cField2D *Jl, cField2D *Jr, cField2D *Jt, unsigned int imode, double exchange_weight_factor );
+
     //! Method used to apply a single-pass custom FIR based filter on currents
     void customFIRCurrentFilter(unsigned int, std::vector<unsigned int>, std::vector<double> ) override {};
 
     // Method used to apply the compensation pass after the passes of the binomial filter on currents
-    void binomialCurrentFilterCompensation( std::vector<unsigned int>, std::vector<bool> ) override {};
+    void binomialCurrentFilterCompensation( std::vector<unsigned int> passes, std::vector<bool> compensation ) override;
  
     //! Creates a new field with the right characteristics, depending on the name
     Field *createField( std::string fieldname, Params& params ) override;
