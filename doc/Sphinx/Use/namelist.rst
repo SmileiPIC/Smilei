@@ -736,6 +736,7 @@ which parameters are controlled in the following block::
   CurrentFilter(
       model = "binomial",
       passes = [0],
+      compensation = [False],
       kernelFIR = [0.25,0.5,0.25]
   )
 
@@ -755,6 +756,21 @@ which parameters are controlled in the following block::
 
   The number of passes (at each timestep) given for each dimension.
   If the list is of length 1, the same number of passes is assumed for all dimensions.
+
+.. py:data:: compensation
+
+  :type: A python list of booleans.
+  :default: ``[False]``
+
+  Whether a :ref:`compensation pass <multipassBinomialFilter>` follows the passes
+  of the ``"binomial"`` model, for each dimension. It reduces the attenuation of the
+  long wavelengths by the filter.
+  The compensation is one additional pass, not included in the number of ``passes``:
+  with ``passes = [N]`` and ``compensation = [True]``, :math:`N` binomial passes are applied,
+  followed by one compensation pass, whose kernel depends on :math:`N`.
+  If the list is of length 1, the same value is assumed for all dimensions.
+  A compensation pass cannot be requested along a dimension with 0 binomial filter passes.
+  The compensation is not available with the ``"customFIR"`` model.
 
 .. py:data:: kernelFIR
 
