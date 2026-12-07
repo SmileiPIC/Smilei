@@ -968,15 +968,28 @@ void VectorPatch::solveMaxwell( Params &params, SimWindow *simWindow, int itime,
 
     // Current filter in intermediate space
     if (params.currentFilter_passes.size() > 0){
-        for( unsigned int ipassfilter=0 ; ipassfilter<*std::max_element(std::begin(params.currentFilter_passes), std::end(params.currentFilter_passes)) ; ipassfilter++ ) {
+        // the compensation pass, if any, is applied after all the binomial passes
+        const unsigned int max_number_of_passes = *std::max_element(std::begin(params.currentFilter_passes), std::end(params.currentFilter_passes));
+        bool apply_compensation = false;
+        for( unsigned int idim=0; idim<params.currentFilter_compensation.size(); idim++ ) {
+            if( params.currentFilter_compensation[idim] ) {
+                apply_compensation = true;
+            }
+        }
+        const unsigned int number_of_filter_steps = max_number_of_passes + ( apply_compensation ? 1 : 0 );
+        for( unsigned int ipassfilter=0 ; ipassfilter<number_of_filter_steps ; ipassfilter++ ) {
             #pragma omp for schedule(static)
             for( unsigned int ipatch=0 ; ipatch<this->size() ; ipatch++ ) {
                 // Current spatial filtering
-                if (params.currentFilter_model=="binomial"){
-                    ( *this )( ipatch )->EMfields->binomialCurrentFilter(ipassfilter, params.currentFilter_passes);
-                }
-                if (params.currentFilter_model=="customFIR"){
-                    ( *this )( ipatch )->EMfields->customFIRCurrentFilter(ipassfilter, params.currentFilter_passes, params.currentFilter_kernelFIR);
+                if( ipassfilter == max_number_of_passes ) {
+                    ( *this )( ipatch )->EMfields->binomialCurrentFilterCompensation(params.currentFilter_passes, params.currentFilter_compensation);
+                } else {
+                    if (params.currentFilter_model=="binomial"){
+                        ( *this )( ipatch )->EMfields->binomialCurrentFilter(ipassfilter, params.currentFilter_passes);
+                    }
+                    if (params.currentFilter_model=="customFIR"){
+                        ( *this )( ipatch )->EMfields->customFIRCurrentFilter(ipassfilter, params.currentFilter_passes, params.currentFilter_kernelFIR);
+                    }
                 }
             }
             if (params.geometry != "AMcylindrical"){

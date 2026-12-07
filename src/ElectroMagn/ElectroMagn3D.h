@@ -102,6 +102,9 @@ public:
     //! Method used to apply a single-pass custom FIR based filter on currents
     void customFIRCurrentFilter(unsigned int ipass, std::vector<unsigned int> passes, std::vector<double> filtering_coeff) override;
 
+    // Method used to apply the compensation pass after the passes of the binomial filter on currents
+    void binomialCurrentFilterCompensation( std::vector<unsigned int>, std::vector<bool> ) override {};
+
     //! Creates a new field with the right characteristics, depending on the name
     Field *createField( std::string fieldname, Params& params ) override;
 
