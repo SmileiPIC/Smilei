@@ -398,7 +398,35 @@ void ElectroMagn2D::compute_Ap_relativistic_Poisson( Patch *patch, double gamma_
                                      -                   two_ov_dxgam2dy2*( *p_ )( nx_p-1, ny_p-1 );
     }
     
+    // Dirichlet border nodes are not unknowns (see zero_relativistic_Poisson_border_nodes)
+    zero_relativistic_Poisson_border_nodes( patch, Ap_ );
+
 } // compute_Ap_relativistic_Poisson
+
+void ElectroMagn2D::zero_relativistic_Poisson_border_nodes( Patch *patch, Field *field_to_zero )
+{
+    // phi = 0 on the transverse borders of the domain: the border nodes and the ghost nodes beyond them are not
+    // unknowns, their r, p and Ap are kept null. Otherwise they evolve with the iterations without being included in
+    // the scalar products, the operator seen by conjugate gradient is not symmetric and the iterations depend on the
+    // patch decomposition.
+    Field2D *field = static_cast<Field2D *>( field_to_zero );
+    const unsigned int nx_p = dimPrim[0];
+    const unsigned int ny_p = dimPrim[1];
+    if( patch->isYmin() ) {
+        for( unsigned int i=0; i<nx_p; i++ ) {
+            for( unsigned int j=0; j<=oversize[1]; j++ ) {
+                ( *field )( i, j ) = 0.;
+            }
+        }
+    }
+    if( patch->isYmax() ) {
+        for( unsigned int i=0; i<nx_p; i++ ) {
+            for( unsigned int j=ny_p-1-oversize[1]; j<ny_p; j++ ) {
+                ( *field )( i, j ) = 0.;
+            }
+        }
+    }
+}
 
 double ElectroMagn2D::compute_pAp()
 {
@@ -495,6 +523,7 @@ void ElectroMagn2D::initE_relativistic_Poisson( Patch *patch, double gamma_mean 
     const unsigned int nx_p = dimPrim[0];
     const unsigned int ny_p = dimPrim[1];
     const unsigned int nx_d = dimDual[0];
+    const unsigned int ny_d = dimDual[1];
     // gamma_mean is the average Lorentz factor of the species whose fields will be computed
     // See for example https://doi.org/10.1016/j.nima.2016.02.043 for more details
     
@@ -510,7 +539,7 @@ void ElectroMagn2D::initE_relativistic_Poisson( Patch *patch, double gamma_mean 
     
     // Ex
     MESSAGE( 1, "Computing Ex from scalar potential, relativistic Poisson problem" );
-    for( unsigned int i=1; i<nx_p-1; i++ ) {
+    for( unsigned int i=1; i<nx_d-1; i++ ) {
         for( unsigned int j=0; j<ny_p; j++ ) {
             ( *Ex2D )( i, j ) = ( ( *phi_ )( i-1, j )-( *phi_ )( i, j ) )/dx/gamma_mean/gamma_mean;
         }
@@ -519,7 +548,7 @@ void ElectroMagn2D::initE_relativistic_Poisson( Patch *patch, double gamma_mean 
     // Ey
     MESSAGE( 1, "Computing Ey from scalar potential, relativistic Poisson problem" );
     for( unsigned int i=0; i<nx_p; i++ ) {
-        for( unsigned int j=1; j<ny_p-1; j++ ) {
+        for( unsigned int j=1; j<ny_d-1; j++ ) {
             ( *Ey2D )( i, j ) = ( ( *phi_ )( i, j-1 )-( *phi_ )( i, j ) )/dy;
         }
     }

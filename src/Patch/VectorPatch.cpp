@@ -1827,9 +1827,16 @@ void VectorPatch::solvePoissonAM( Params &params, SmileiMPI *smpi )
     for( unsigned int imode=0 ; imode<params.nmodes_classical_Poisson_field_init ; imode++ ) {
 
         // init Phi, r, p values
+        // (the residual norm must restart from zero for each mode, it still holds the last residual of the previous mode)
+        rnew_dot_rnew_localAM_ = 0.;
+        rnew_dot_rnewAM_       = 0.;
         for( unsigned int ipatch=0 ; ipatch<this->size() ; ipatch++ ) {
             ElectroMagnAM *emAM = static_cast<ElectroMagnAM *>( ( *this )( ipatch )->EMfields );
             emAM->initPoisson_init_phi_r_p_Ap( imode );
+            // rho mode 0 on axis was replaced by its value at r = dr by the axis boundary condition
+            // of the projector (for the diagnostics): it is used as the density of the axis cell
+            emAM->initPoisson_axis_r_p( imode );
+            emAM->initPoisson_border_r_p_Ap();
             rnew_dot_rnew_localAM_ += emAM->compute_r();
         }
 
@@ -2128,6 +2135,10 @@ void VectorPatch::solveRelativisticPoisson( Params &params, SmileiMPI *smpi, dou
     double rnew_dot_rnew( 0. );
     for( unsigned int ipatch=0 ; ipatch<this->size() ; ipatch++ ) {
         ( *this )( ipatch )->EMfields->initPoisson( ( *this )( ipatch ) );
+        // Dirichlet condition phi = 0 on the transverse borders of the domain
+        ( *this )( ipatch )->EMfields->zero_relativistic_Poisson_border_nodes( ( *this )( ipatch ), ( *this )( ipatch )->EMfields->r_ );
+        ( *this )( ipatch )->EMfields->zero_relativistic_Poisson_border_nodes( ( *this )( ipatch ), ( *this )( ipatch )->EMfields->p_ );
+        ( *this )( ipatch )->EMfields->zero_relativistic_Poisson_border_nodes( ( *this )( ipatch ), ( *this )( ipatch )->EMfields->Ap_ );
         rnew_dot_rnew_local += ( *this )( ipatch )->EMfields->compute_r();
         ( *this )( ipatch )->EMfields->initRelativisticPoissonFields();
     }
@@ -2582,8 +2593,8 @@ void VectorPatch::solveRelativisticPoissonAM( Params &params, SmileiMPI *smpi, d
         for( unsigned int ipatch=0 ; ipatch<this->size() ; ipatch++ ) {
             ElectroMagnAM *emAM = static_cast<ElectroMagnAM *>( ( *this )( ipatch )->EMfields );
             emAM->initPoisson_init_phi_r_p_Ap( imode );
-            emAM->initRelativisticPoisson_axis_r_p( imode );
-            emAM->initRelativisticPoisson_border_r_p_Ap();
+            emAM->initPoisson_axis_r_p( imode );
+            emAM->initPoisson_border_r_p_Ap();
             rnew_dot_rnew_localAM_ += emAM->compute_r();
         }
 
