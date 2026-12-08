@@ -780,7 +780,7 @@ void VectorPatch::computeCharge(bool old /*=false*/)
 
 void VectorPatch::computeChargeRelativisticSpecies( double time_primal, Params &params, unsigned int ispec )
 {
-    if( ( (int)(time_primal/params.timestep) == species( 0, ispec )->iter_relativistic_initialization_ ) ) { 
+    if( ( (int)std::round(time_primal/params.timestep) == species( 0, ispec )->iter_relativistic_initialization_ ) ) {
         #pragma omp for schedule(runtime)
         for( unsigned int ipatch=0 ; ipatch<this->size() ; ipatch++ ) {
             ( *this )( ipatch )->EMfields->restartRhoJ();
@@ -795,8 +795,22 @@ void VectorPatch::computeChargeRelativisticSpecies( double time_primal, Params &
                 //Fold Rho along axis for each mode as in Projector BC.
                 for(unsigned int imode=0; imode < emAM->Jl_.size() ; imode++){
                     std::complex<double> *rhoj = &( *emAM->rho_AM_[imode] )( 0 );
+                    // apply_axisBC replaces rho mode 0 on axis by its value at r=dr (for the diagnostics),
+                    // but the relativistic Poisson problem needs the charge deposited in the axis cell
+                    const unsigned int nl_p   = emAM->dimPrim[0];
+                    const unsigned int nr_p   = emAM->dimPrim[1];
+                    const unsigned int j_axis = emAM->oversize[1];
+                    std::vector<std::complex<double>> rho_on_axis( nl_p );
+                    for( unsigned int i=0; i<nl_p; i++ ) {
+                        rho_on_axis[i] = rhoj[i*nr_p+j_axis];
+                    }
                     //Warning 2nd order is forced here. Could be generalized.
                     static_cast<ProjectorAM2Order *>(species( ipatch, ispec)->Proj)->apply_axisBC(rhoj, NULL, NULL, NULL, imode, true);
+                    if( imode == 0 ) {
+                        for( unsigned int i=0; i<nl_p; i++ ) {
+                            rhoj[i*nr_p+j_axis] = rho_on_axis[i];
+                        }
+                    }
                 }
             }
         }
@@ -1813,9 +1827,16 @@ void VectorPatch::solvePoissonAM( Params &params, SmileiMPI *smpi )
     for( unsigned int imode=0 ; imode<params.nmodes_classical_Poisson_field_init ; imode++ ) {
 
         // init Phi, r, p values
+        // (the residual norm must restart from zero for each mode, it still holds the last residual of the previous mode)
+        rnew_dot_rnew_localAM_ = 0.;
+        rnew_dot_rnewAM_       = 0.;
         for( unsigned int ipatch=0 ; ipatch<this->size() ; ipatch++ ) {
             ElectroMagnAM *emAM = static_cast<ElectroMagnAM *>( ( *this )( ipatch )->EMfields );
             emAM->initPoisson_init_phi_r_p_Ap( imode );
+            // rho mode 0 on axis was replaced by its value at r = dr by the axis boundary condition
+            // of the projector (for the diagnostics): it is used as the density of the axis cell
+            emAM->initPoisson_axis_r_p( imode );
+            emAM->initPoisson_border_r_p_Ap();
             rnew_dot_rnew_localAM_ += emAM->compute_r();
         }
 
@@ -2016,15 +2037,23 @@ void VectorPatch::runRelativisticModule( double time_prim, Params &params, Smile
 {
     //Evaluate inital fields for each species separately and sum them
     for (unsigned int ispec=0; ispec < (*this)(0)->vecSpecies.size(); ispec ++ ){
-        if( species( 0, ispec )->relativistic_field_initialization_ ) {
+        // This function is called at every iteration: act only at the initialization iteration of this species.
+        // At the other iterations, no charge of this species is projected, but rho on the grid can still hold
+        // the charge of all the species projected for the diagnostics at the previous iteration: it would be
+        // summed again between patches and, not being null, would start a solve with gamma_mean = 0/0
+        // (no particle of this species at its initialization iteration).
+        if( species( 0, ispec )->relativistic_field_initialization_
+            && (int)std::round( time_prim/params.timestep ) == species( 0, ispec )->iter_relativistic_initialization_ ) {
             // Compute rho only for species needing relativistic field Initialization
             computeChargeRelativisticSpecies( time_prim, params, ispec );
 
             if (params.geometry != "AMcylindrical"){
                 SyncVectorPatch::sum<double,Field>( listrho_, (*this), smpi );
             } else {
+                // sumRhoJ sums rho_AM_ only when diag_flag (or spectral) is true: true at t=0, usually false
+                // during the PIC loop, which left the source term without the patch-border contributions
                 for( unsigned int imode=0 ; imode<params.nmodes ; imode++ ) {
-                    SyncVectorPatch::sumRhoJ( params, (*this), imode, smpi );
+                    SyncVectorPatch::sum<complex<double>,cField>( listrho_AM_[imode], (*this), smpi );
                 }
             }
 
@@ -2075,7 +2104,7 @@ void VectorPatch::solveRelativisticPoisson( Params &params, SmileiMPI *smpi, dou
     double s_gamma( 0. ), sign( 1. );
     uint64_t nparticles_mpi( 0 ), nparticles_patch;
     for( unsigned int ipatch=0 ; ipatch<this->size() ; ipatch++ ) {
-        if( (int)(time_primal/params.timestep)==species( ipatch, ispec )->iter_relativistic_initialization_ ) {
+        if( (int)std::round(time_primal/params.timestep)==species( ipatch, ispec )->iter_relativistic_initialization_ ) {
             s_gamma += species( ipatch, ispec )->sumGamma();
             nparticles_patch = species( ipatch, ispec )->getNbrOfParticles();
             nparticles_mpi += nparticles_patch;
@@ -2106,6 +2135,10 @@ void VectorPatch::solveRelativisticPoisson( Params &params, SmileiMPI *smpi, dou
     double rnew_dot_rnew( 0. );
     for( unsigned int ipatch=0 ; ipatch<this->size() ; ipatch++ ) {
         ( *this )( ipatch )->EMfields->initPoisson( ( *this )( ipatch ) );
+        // Dirichlet condition phi = 0 on the transverse borders of the domain
+        ( *this )( ipatch )->EMfields->zero_relativistic_Poisson_border_nodes( ( *this )( ipatch ), ( *this )( ipatch )->EMfields->r_ );
+        ( *this )( ipatch )->EMfields->zero_relativistic_Poisson_border_nodes( ( *this )( ipatch ), ( *this )( ipatch )->EMfields->p_ );
+        ( *this )( ipatch )->EMfields->zero_relativistic_Poisson_border_nodes( ( *this )( ipatch ), ( *this )( ipatch )->EMfields->Ap_ );
         rnew_dot_rnew_local += ( *this )( ipatch )->EMfields->compute_r();
         ( *this )( ipatch )->EMfields->initRelativisticPoissonFields();
     }
@@ -2494,7 +2527,7 @@ void VectorPatch::solveRelativisticPoissonAM( Params &params, SmileiMPI *smpi, d
     double s_gamma( 0. ), sign( 1. );
     uint64_t nparticles_mpi( 0 ), nparticles_patch;
     for( unsigned int ipatch=0 ; ipatch<this->size() ; ipatch++ ) {
-        if( (int)(time_primal/params.timestep)==species( ipatch, ispec )->iter_relativistic_initialization_ ) {
+        if( (int)std::round(time_primal/params.timestep)==species( ipatch, ispec )->iter_relativistic_initialization_ ) {
             s_gamma += species( ipatch, ispec )->sumGamma();
             nparticles_patch = species( ipatch, ispec )->getNbrOfParticles();
             nparticles_mpi += nparticles_patch;
@@ -2554,9 +2587,14 @@ void VectorPatch::solveRelativisticPoissonAM( Params &params, SmileiMPI *smpi, d
     for( unsigned int imode=0 ; imode<params.nmodes_rel_field_init ; imode++ ) {
 
         // init Phi, r, p values
+        // (the residual norm must restart from zero for each mode, it still holds the last residual of the previous mode)
+        rnew_dot_rnew_localAM_ = 0.;
+        rnew_dot_rnewAM_       = 0.;
         for( unsigned int ipatch=0 ; ipatch<this->size() ; ipatch++ ) {
             ElectroMagnAM *emAM = static_cast<ElectroMagnAM *>( ( *this )( ipatch )->EMfields );
             emAM->initPoisson_init_phi_r_p_Ap( imode );
+            emAM->initPoisson_axis_r_p( imode );
+            emAM->initPoisson_border_r_p_Ap();
             rnew_dot_rnew_localAM_ += emAM->compute_r();
         }
 
@@ -2564,9 +2602,6 @@ void VectorPatch::solveRelativisticPoissonAM( Params &params, SmileiMPI *smpi, d
 
         for( unsigned int ipatch=0 ; ipatch<this->size() ; ipatch++ ) {
             ElectroMagnAM *emAM = static_cast<ElectroMagnAM *>( ( *this )( ipatch )->EMfields );
-            listBl_m[ipatch] = emAM->Bl_m[imode] ;
-            listBr_m[ipatch] = emAM->Br_m[imode] ;
-            listBt_m[ipatch] = emAM->Bt_m[imode] ;
             listEl_rel[ipatch] = emAM->El_rel_ ;
             listEr_rel[ipatch] = emAM->Er_rel_ ;
             listEt_rel[ipatch] = emAM->Et_rel_ ;
@@ -2760,26 +2795,29 @@ void VectorPatch::solveRelativisticPoissonAM( Params &params, SmileiMPI *smpi, d
         emAM->delete_relativistic_fields();
     }
 
-    // // Exchange the fields after the addition of the relativistic species fields
+    // Exchange the fields of all the modes after the addition of the relativistic species fields.
+    // This function runs on the master thread only (omp master in runRelativisticModule), so the exchanges
+    // without OpenMP are used: exchangeE and exchangeB contain an omp for, which would wait for the other
+    // threads and hang when the solver is called during the PIC loop, inside the OpenMP parallel region.
+    std::vector<std::vector<Field *> *> lists_to_exchange;
     for( unsigned int imode = 0 ; imode < params.nmodes_rel_field_init ; imode++ ) {
-        SyncVectorPatch::exchangeE( params, ( *this ), imode, smpi );
-    }
-    for( unsigned int imode = 0 ; imode < params.nmodes_rel_field_init ; imode++ ) {
-        SyncVectorPatch::exchangeB( params, ( *this ), imode, smpi );
-        // SyncVectorPatch::finalizeexchangeB( params, ( *this ), imode ); // disable async, because of tags which is the same for all modes
-    }
-    // Exchange B_m
-    SyncVectorPatch::exchangeAlongAllDirectionsNoOMP<complex<double>,cField>( listBl_m, *this, smpi );
-    SyncVectorPatch::finalizeExchangeAlongAllDirectionsNoOMP( listBl_m, *this );
-    SyncVectorPatch::exchangeAlongAllDirectionsNoOMP<complex<double>,cField>( listBr_m, *this, smpi );
-    SyncVectorPatch::finalizeExchangeAlongAllDirectionsNoOMP( listBr_m, *this );
-    SyncVectorPatch::exchangeAlongAllDirectionsNoOMP<complex<double>,cField>( listBt_m, *this, smpi );
-    SyncVectorPatch::finalizeExchangeAlongAllDirectionsNoOMP( listBt_m, *this );
-
-    // Exchange the B-TIS3 fields, which received the contribution of the relativistic species fields
-    if( params.use_BTIS3 ) {
-        for( unsigned int imode = 0 ; imode < params.nmodes_rel_field_init ; imode++ ) {
-            SyncVectorPatch::exchangeBmBTIS3( params, ( *this ), imode, smpi );
+        for( unsigned int ipatch=0 ; ipatch<this->size() ; ipatch++ ) {
+            ElectroMagnAM *emAM = static_cast<ElectroMagnAM *>( ( *this )( ipatch )->EMfields );
+            listBl_m[ipatch] = emAM->Bl_m[imode] ;
+            listBr_m[ipatch] = emAM->Br_m[imode] ;
+            listBt_m[ipatch] = emAM->Bt_m[imode] ;
+        }
+        lists_to_exchange = { &listEl_[imode], &listEr_[imode], &listEt_[imode],
+                              &listBl_[imode], &listBr_[imode], &listBt_[imode],
+                              &listBl_m, &listBr_m, &listBt_m };
+        // the B-TIS3 fields received the contribution of the relativistic species fields
+        if( params.use_BTIS3 ) {
+            lists_to_exchange.push_back( &listBr_mBTIS3[imode] );
+            lists_to_exchange.push_back( &listBt_mBTIS3[imode] );
+        }
+        for( std::vector<Field *> *field_list : lists_to_exchange ) {
+            SyncVectorPatch::exchangeAlongAllDirectionsNoOMP<complex<double>,cField>( *field_list, *this, smpi );
+            SyncVectorPatch::finalizeExchangeAlongAllDirectionsNoOMP( *field_list, *this );
         }
     }
 

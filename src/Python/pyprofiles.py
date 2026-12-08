@@ -3315,6 +3315,7 @@ def LaserCircularFlattenedGaussianAM( box_side="xmin", a0=1., omega=1., focus=No
         order_N=10,flattened_intensity_position="far_from_focus"):
     import numpy as np
     import scipy.special as sp
+    import cmath
     assert focus is not None and len(focus)==1, "LaserCircularFlattenedGaussianAM: focus must be a list of length 1."
     assert box_side == "xmin", "LaserCircularFlattenedGaussianAM: currently only box_side=`xmin` is supported."
     assert isinstance(order_N, int), "LaserCircularFlattenedGaussianAM: order_N must be an integer."
@@ -3373,10 +3374,7 @@ def LaserCircularFlattenedGaussianAM( box_side="xmin", a0=1., omega=1., focus=No
 
     # Circular flattened Gaussian definition in AM Cartesian geometry
     def circular_flattened_Gaussian_beamAM(r):
-        # r can be a number or an array: it is treated as an array (at least 1 element)
-        # so that the mask below always works, and the result is given back with the shape of r
-        input_shape      = np.shape(r)
-        r                = np.atleast_1d(np.abs(np.asarray(r, dtype=float)))
+        r                = np.asarray(np.abs(r))
         curved_phase_r   = np.exp(1j * omega * r**2 * one_ov_R / 2 )
         # LG mode exponential decay
         exp_along_r      = np.exp(-r**2 / w**2)
@@ -3396,38 +3394,47 @@ def LaserCircularFlattenedGaussianAM( box_side="xmin", a0=1., omega=1., focus=No
         # Multiply by the part in common for all modes
         LG_field_along_r = LG_field_along_r * exp_along_r * curved_phase_r * (waist_corrected/w)
 
-        return (LG_field_along_r/normalization_constant).reshape(input_shape)[()]
+        return LG_field_along_r/normalization_constant
 
-    # At xmin, the transverse part is multiplied by the time profile and by the carrier.
-    # To avoid recalculating the transverse part at each timestep,
-    # a dictionary is created to store previously computed values of the transverse profile.
-    # If a new r coordinate is encountered, it is added to the dictionary with the
-    # corresponding value of the transverse profile.
-    # Br and Bt are computed on different radial grids (primal and dual):
-    # their r coordinates are simply different entries of the dictionary.
-    # This makes the laser injection quicker, especially for high order_N.
-    spatial_field_at_xmin = {}
-    def spatial_field(r):
-        if np.ndim(r) > 0:
-            # call with arrays: no caching
-            return circular_flattened_Gaussian_beamAM(r)
-        if r not in spatial_field_at_xmin:
-            # first time this r is met: compute it and store it
-            spatial_field_at_xmin[r] = circular_flattened_Gaussian_beamAM(r)
-        return spatial_field_at_xmin[r]
+    # The laser is injected from xmin, so the radial profile is needed only at x=0,
+    # on the radial points where Br (primal grid along r) and Bt (dual grid along r) are computed.
+    # These points are all on the grid with step dr/2: r = index_r*dr/2,
+    # from r = -2.5*dr to r = (nr+2.5)*dr, since along r there are always 2 ghost cells.
+    # The radial profile is computed once here, so that during the simulation
+    # the profile only reads a list. This avoids numpy issues with multiple OpenMP threads.
+    dr                     = Main.cell_length[1]
+    nr                     = Main.number_of_cells[1]
+    half_dr                = 0.5*dr
+    min_index_r            = -5
+    max_index_r            = 2*nr + 5
+    r_on_half_step_grid    = half_dr * np.arange(min_index_r, max_index_r+1)
+    radial_profile_at_xmin = circular_flattened_Gaussian_beamAM(r_on_half_step_grid).tolist()
+    max_list_index         = len(radial_profile_at_xmin) - 1
+
+    def radial_profile_at_xmin_at(r):
+        list_index = int(round(r/half_dr)) - min_index_r
+        # Safety clip, the radial points requested should always be inside the list
+        list_index = min(max(list_index, 0), max_list_index)
+        return radial_profile_at_xmin[list_index]
+
+    # Phase factors, as Python complex numbers
+    exp_i_delay_phase_0      = cmath.exp(1j*delay_phase[0])
+    exp_i_delay_phase_1      = cmath.exp(1j*delay_phase[1])
+    exp_minus_i_phase_offset = cmath.exp(-1j*phase_offset)
 
     # Define the Laser block through space_time_profile_AM of Br and Bt
-    def complex_envelope(r,t):
-        return spatial_field(r)*time_envelope(t)*np.exp(-1j*phase_offset)
-    def By_profile(r,t):
-        return amplitudeZ*np.real(complex_envelope(r,t)*np.exp(1j*delay_phase[1])*np.exp(-1j*omega*t))
-    def Bz_profile(r,t):
-        return amplitudeY*np.real(complex_envelope(r,t)*np.exp(1j*delay_phase[0])*np.exp(-1j*omega*t))
+    def By_and_Bz_profiles(r,t):
+        complex_envelope = radial_profile_at_xmin_at(r) * time_envelope(t) * exp_minus_i_phase_offset * cmath.exp(-1j*omega*t)
+        By_profile       = amplitudeZ * (complex_envelope*exp_i_delay_phase_1).real
+        Bz_profile       = amplitudeY * (complex_envelope*exp_i_delay_phase_0).real
+        return By_profile, Bz_profile
 
     def Br_mode1(r,t):
-        return By_profile(r,t)       + Bz_profile(r,t)*(1j)
+        By_profile, Bz_profile = By_and_Bz_profiles(r,t)
+        return By_profile       + Bz_profile*(1j)
     def Bt_mode1(r,t):
-        return By_profile(r,t)*(-1j) + Bz_profile(r,t)
+        By_profile, Bz_profile = By_and_Bz_profiles(r,t)
+        return By_profile*(-1j) + Bz_profile
 
     space_time_profile_AM = []
     for m in range(Main.number_of_AM):

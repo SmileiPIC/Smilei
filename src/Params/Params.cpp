@@ -1177,6 +1177,9 @@ void Params::compute()
     n_cell_per_patch = 1;
 
     multiple_decomposition = PyTools::nComponents( "MultipleDecomposition" )>0;
+    if( use_BTIS3 && multiple_decomposition ) {
+        ERROR_NAMELIST( "B-TIS3 interpolation is not yet implemented with MultipleDecomposition", LINK_NAMELIST + std::string("#main-variables") );
+    }
 
     // compute number of cells & normalized lengths
     for( unsigned int i=0; i<nDim_field; i++ ) {

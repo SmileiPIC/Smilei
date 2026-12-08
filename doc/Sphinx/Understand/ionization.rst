@@ -216,7 +216,7 @@ Finally, to ensure energy conservation, an ionization current
 .. math::
   :label: EnergyConservation
 
-  {\bf J}_{\rm ion} \cdot {\bf E} = \Delta t^{-1}\,\sum_{j=1}^k I_p(Z^{\star}-1+k)\,.
+  {\bf J}_{\rm ion} \cdot {\bf E} = \Delta t^{-1}\,\sum_{j=1}^k I_p(Z^{\star}-2+j)\,.
 
 
 Benchmarks

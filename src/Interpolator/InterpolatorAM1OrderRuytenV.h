@@ -31,6 +31,10 @@ public:
 
 private:
     
+    //! 1/(4*x_n + 2), x_n radius of the lower dual node of the particle cell (in units of dr), 0 in the axis cell;
+    //! indexed with the patch-local dual radial index (see InterpolatorAM1OrderRuyten)
+    std::vector<double> one_ov_4x_n_plus_2_;
+
     //! Number of modes;
     unsigned int nmodes_;
     
