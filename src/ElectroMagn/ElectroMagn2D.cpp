@@ -1176,6 +1176,46 @@ void ElectroMagn2D::customFIRCurrentFilter(unsigned int ipass, std::vector<unsig
 
 }//END customFIRCurrentFilter
 
+// ---------------------------------------------------------------------------------------------------------------------
+// Apply the compensation pass after the passes of the binomial filter on currents
+// ---------------------------------------------------------------------------------------------------------------------
+void ElectroMagn2D::binomialCurrentFilterCompensation( std::vector<unsigned int> passes, std::vector<bool> compensation )
+{
+    // after N binomial passes along a direction: f_i <- f_i - (N/4) ( f_{i-1} - 2 f_i + f_{i+1} ),
+    // i.e. the weights (-N/4, 1+N/2, -N/4); external points are treated by exchange
+    Field2D *currents[3] = { static_cast<Field2D *>( Jx_ ), static_cast<Field2D *>( Jy_ ), static_cast<Field2D *>( Jz_ ) };
+    for( unsigned int icomponent=0; icomponent<3; icomponent++ ) {
+        Field2D *J = currents[icomponent];
+        const unsigned int nx = J->dims_[0];
+        const unsigned int ny = J->dims_[1];
+        // values before the compensation pass
+        Field2D *J_before = new Field2D( J->dims_ );
+
+        // along X
+        if( compensation[0] ) {
+            const double compensation_weight = 0.25*passes[0];
+            J_before->copyFrom( J );
+            for( unsigned int i=1; i<nx-1; i++ ) {
+                for( unsigned int j=0; j<ny; j++ ) {
+                    ( *J )( i, j ) = ( *J_before )( i, j ) - compensation_weight*( ( *J_before )( i-1, j ) - 2.*( *J_before )( i, j ) + ( *J_before )( i+1, j ) );
+                }
+            }
+        }
+
+        // along Y
+        if( compensation[1] ) {
+            const double compensation_weight = 0.25*passes[1];
+            J_before->copyFrom( J );
+            for( unsigned int i=0; i<nx; i++ ) {
+                for( unsigned int j=1; j<ny-1; j++ ) {
+                    ( *J )( i, j ) = ( *J_before )( i, j ) - compensation_weight*( ( *J_before )( i, j-1 ) - 2.*( *J_before )( i, j ) + ( *J_before )( i, j+1 ) );
+                }
+            }
+        }
+        delete J_before;
+    }
+}
+
 
 
 //// ---------------------------------------------------------------------------------------------------------------------
