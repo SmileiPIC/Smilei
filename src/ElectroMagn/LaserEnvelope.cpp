@@ -124,6 +124,7 @@ LaserEnvelope::LaserEnvelope( Params &params, Patch *patch ) :
 
 // Cloning constructor
 LaserEnvelope::LaserEnvelope( LaserEnvelope *envelope, Patch *patch, Params &params, unsigned int n_moved ) :
+    profile_( NULL ),
     cell_length( envelope->cell_length ),
     timestep( envelope->timestep ),
     omega(envelope->omega),
