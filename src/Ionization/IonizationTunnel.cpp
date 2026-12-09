@@ -43,7 +43,7 @@ IonizationTunnel::IonizationTunnel(Params &params, Species *species) : Ionizatio
                    ( pow( 2, abs_m )*tgamma(abs_m+1)*tgamma(azimuthal_quantum_number_[Z]-abs_m+1) );
 
         double cst = ((double)Z + 1.0) * sqrt(2.0 / potential_[Z]);
-        if(tunneling_model == "tunnel") {
+        if((tunneling_model == "tunnel") || (tunneling_model == "tunnel_envelope_averaged")) {
             Anl = pow( 2, cst+1.0 ) / \
                 ( cst*tgamma( cst ) );
         } else if ( Z>0 ) {

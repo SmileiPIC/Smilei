@@ -76,6 +76,11 @@ public:
         vecPatches.resize( npatches );
         
         vecPatches.patches_[0] = create( params, smpi, vecPatches.domain_decomposition_, firstpatch, n_moved );
+        // At a restart after the moving window has started to move, the envelope must not be injected from xmin anymore:
+        // this information is not stored in the checkpoint, and the clones below have no envelope profile
+        if( n_moved > 0 && vecPatches( 0 )->EMfields->envelope ) {
+            vecPatches( 0 )->EMfields->envelope->keep_injecting_laser_envelope = false;
+        }
         
         TITLE( "Initializing Patches" );
         MESSAGE( 1, "First patch created" );

@@ -377,7 +377,7 @@ void ElectroMagn1D::initE_relativistic_Poisson( Patch *patch, double gamma_mean 
 
 
 
-    for( unsigned int i=1; i<nx_p-1; i++ ) {
+    for( unsigned int i=1; i<nx_d-1; i++ ) {
         ( *Ex1D )( i ) = ( ( *phi_ )( i-1 )-( *phi_ )( i ) )/dx/gamma_mean/gamma_mean;
     }
 

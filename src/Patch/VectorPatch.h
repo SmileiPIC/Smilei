@@ -226,6 +226,7 @@ public :
     
     //! For all patch, inject the envelope from the xmin border if this envelope initialization method is chosen
     void injectEnvelopeFromXminIfNeeded( Params &params, double time_dual );
+    void computeEnvelopeAuxiliaryFieldsAtRestart( Params &params, SmileiMPI *smpi );
     
     //! For all patch, Compute and Write all diags (Scalars, Probes, Phases, TrackParticles, Fields, Average fields)
     //! param[in] params object containing all constant simulation parameters

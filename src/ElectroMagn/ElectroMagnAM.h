@@ -77,6 +77,10 @@ public:
     void initRelativisticPoissonFields() override;
     void initPoissonFields();
     void initPoisson_init_phi_r_p_Ap( unsigned int imode );
+    void initPoisson_axis_r_p( unsigned int imode );
+    void initPoisson_border_r_p_Ap();
+    void zero_Poisson_border_nodes( cField *field_to_zero );
+    void apply_axis_parity_to_phi( unsigned int imode );
     void sum_rel_fields_to_em_fields() override {};
     void sum_rel_fields_to_em_fields_AM( Params &params, unsigned int imode );
     void sum_Poisson_fields_to_em_fields_AM( unsigned int imode );

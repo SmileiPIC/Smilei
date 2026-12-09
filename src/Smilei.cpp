@@ -252,6 +252,10 @@ int main( int argc, char *argv[] )
 
         checkpoint.restartAll( vecPatches, region, &smpi, params );
 
+        if( params.Laser_Envelope_model ) {
+            vecPatches.computeEnvelopeAuxiliaryFieldsAtRestart( params, &smpi );
+        }
+
 #if !defined( SMILEI_ACCELERATOR_GPU )
         // CPU only, its too early to sort on GPU
         vecPatches.initialParticleSorting( params );

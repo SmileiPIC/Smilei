@@ -338,6 +338,8 @@ public:
     virtual double compute_r() = 0;
     virtual void compute_Ap( Patch *patch ) = 0;
     virtual void compute_Ap_relativistic_Poisson( Patch *patch, double gamma_mean ) = 0;
+    //! Dirichlet nodes on the transverse borders of the domain (Cartesian geometries), relativistic Poisson problem
+    virtual void zero_relativistic_Poisson_border_nodes( Patch *, Field * ) {}
     //Access to Ap
     virtual double compute_pAp() = 0;
     virtual void update_pand_r( double r_dot_r, double p_dot_Ap ) = 0;
