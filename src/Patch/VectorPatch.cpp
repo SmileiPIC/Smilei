@@ -1169,6 +1169,27 @@ void VectorPatch::injectEnvelopeFromXminIfNeeded( Params &params, double time_du
 
 } // END injectEnvelopeFromXminIfNeeded
 
+// ---------------------------------------------------------------------------------------------------------------------
+// At a restart, recompute from the envelope A the fields that are not stored in the checkpoint:
+// ponderomotive potential Phi, its gradient, |A|, |E| and |Ex|.
+// The first momentum advance after the restart uses them.
+// ---------------------------------------------------------------------------------------------------------------------
+void VectorPatch::computeEnvelopeAuxiliaryFieldsAtRestart( Params &params, SmileiMPI *smpi )
+{
+    if( ( *this )( 0 )->EMfields->envelope!=NULL ) {
+        for( unsigned int ipatch=0 ; ipatch<this->size() ; ipatch++ ) {
+            // Compute ponderomotive potential Phi=|A|^2/2, |A| and |E| from the envelope
+            ( *this )( ipatch )->EMfields->envelope->computePhiEnvAEnvE( ( *this )( ipatch )->EMfields );
+            // Compute gradients of Phi
+            ( *this )( ipatch )->EMfields->envelope->computeGradientPhi( ( *this )( ipatch )->EMfields );
+        }
+        // Exchange |Ex|, because it cannot be computed in all ghost cells like |E|
+        SyncVectorPatch::exchangeEnvEx( params, ( *this ), smpi );
+        // Exchange GradPhi
+        SyncVectorPatch::exchangeGradPhi( params, ( *this ), smpi );
+    }
+} // END computeEnvelopeAuxiliaryFieldsAtRestart
+
 void VectorPatch::finalizeSyncAndBCFields( Params &params, SmileiMPI *smpi, SimWindow *simWindow,
         double time_dual, Timers &timers, int itime )
 {
