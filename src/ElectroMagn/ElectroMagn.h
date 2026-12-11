@@ -389,6 +389,8 @@ public:
     virtual void centerMagneticFields() = 0;
     virtual void binomialCurrentFilter(unsigned int ipass, std::vector<unsigned int> passes ) = 0;
     virtual void customFIRCurrentFilter(unsigned int ipass, std::vector<unsigned int> passes, std::vector<double> filtering_coeff) = 0;
+    // Method used to apply the compensation pass after the passes of the binomial filter on currents
+    virtual void binomialCurrentFilterCompensation( std::vector<unsigned int> passes, std::vector<bool> compensation ) = 0;
 
     void boundaryConditions( double time_dual, Patch *patch, SimWindow *simWindow );
 

@@ -370,6 +370,7 @@ class CurrentFilter(SmileiSingleton):
     """Current filtering parameters"""
     model = "binomial"
     passes = [0]
+    compensation = [False]
     kernelFIR = [0.25,0.5,0.25]
 
 class FieldFilter(SmileiSingleton):
