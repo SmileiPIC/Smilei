@@ -68,7 +68,7 @@ void MA_Solver3D_Friedman::operator()( ElectroMagn *fields )
                                                + ftheta*Ex_m2[ index_i_j_k ] );
               // update Ex_m2 and Ex_m1
               Ex_m2[ index_i_j_k ]    = Ex_m1[ index_i_j_k ]
-                                      - ftheta* (Ex_m2[ index_i_j_k ]);
+                                      + ftheta*Ex_m2[ index_i_j_k ];
               Ex_m1[ index_i_j_k ]    = Ex3D [ index_i_j_k ]  - adv;
 
             }
@@ -94,7 +94,7 @@ void MA_Solver3D_Friedman::operator()( ElectroMagn *fields )
                                                  + ftheta*Ey_m2[ index_i_j_k ] );
                 // update Ex_m2 and Ex_m1
                 Ey_m2[ index_i_j_k ]    = Ey_m1[ index_i_j_k ]
-                                        - ftheta* (Ey_m2[ index_i_j_k ]);
+                                        + ftheta*Ey_m2[ index_i_j_k ];
                 Ey_m1[ index_i_j_k ]    = Ey3D [ index_i_j_k ]  - adv;
 
             }
@@ -120,7 +120,7 @@ void MA_Solver3D_Friedman::operator()( ElectroMagn *fields )
                                                  + ftheta*Ez_m2[ index_i_j_k ] );
                 // update Ex_m2 and Ex_m1
                 Ez_m2[ index_i_j_k ]    = Ez_m1[ index_i_j_k ]
-                                        - ftheta* (Ez_m2[ index_i_j_k ]);
+                                        + ftheta*Ez_m2[ index_i_j_k ];
                 Ez_m1[ index_i_j_k ]    = Ez3D [ index_i_j_k ]  - adv;
 
             }

@@ -64,7 +64,7 @@ void MA_SolverAM_Friedman::operator()( ElectroMagn *fields )
                 // compute the time-filtered field
                 ( *El_f )( i, j )  = alpha*( *El )( i, j ) + beta*adv + delta*( ( *El_m1 )( i, j )+ftheta*( *El_m2 )( i, j ) );
                 // update Ex_m2 and Ex_m1
-                ( *El_m2 )( i, j ) = ( *El_m1 )( i, j ) - ftheta*( *El_m2 )( i, j );
+                ( *El_m2 )( i, j ) = ( *El_m1 )( i, j ) + ftheta*( *El_m2 )( i, j );
                 ( *El_m1 )( i, j ) = ( *El )( i, j )  - adv;
 
             }
@@ -80,7 +80,7 @@ void MA_SolverAM_Friedman::operator()( ElectroMagn *fields )
                 // compute the time-filtered field
                 ( *Er_f )( i, j )  = alpha*( *Er )( i, j ) + beta*adv + delta*( ( *Er_m1 )( i, j )+ftheta*( *Er_m2 )( i, j ) );
                 // update Ex_m2 and Ex_m1
-                ( *Er_m2 )( i, j ) = ( *Er_m1 )( i, j ) - ftheta*( *Er_m2 )( i, j );
+                ( *Er_m2 )( i, j ) = ( *Er_m1 )( i, j ) + ftheta*( *Er_m2 )( i, j );
                 ( *Er_m1 )( i, j ) = ( *Er )( i, j )  - adv;
 
             }
@@ -95,7 +95,7 @@ void MA_SolverAM_Friedman::operator()( ElectroMagn *fields )
                 // compute the time-filtered field
                 ( *Et_f )( i, j )    = alpha*( *Et )( i, j ) + beta*adv + delta*( ( *Et_m1 )( i, j )+ftheta*( *Et_m2 )( i, j ) );
                 // update Ex_m2 and Ex_m1
-                ( *Et_m2 )( i, j )   = ( *Et_m1 )( i, j ) - ftheta*( *Et_m2 )( i, j );
+                ( *Et_m2 )( i, j )   = ( *Et_m1 )( i, j ) + ftheta*( *Et_m2 )( i, j );
                 ( *Et_m1 )( i, j )   = ( *Et )( i, j )  - adv;
             }
         }
@@ -132,7 +132,7 @@ void MA_SolverAM_Friedman::operator()( ElectroMagn *fields )
                     // compute the time-filtered field
                     ( *El_f )( i, oversize_r )   = alpha*( *El )( i, oversize_r ) + beta*adv + delta*( ( *El_m1 )( i, oversize_r )+ftheta*( *El_m2 )( i, oversize_r ) );
                     // update Ex_m2 and Ex_m1
-                    ( *El_m2 )( i, oversize_r )  = ( *El_m1 )( i, oversize_r ) - ftheta*( *El_m2 )( i, oversize_r );
+                    ( *El_m2 )( i, oversize_r )  = ( *El_m1 )( i, oversize_r ) + ftheta*( *El_m2 )( i, oversize_r );
                     ( *El_m1 )( i, oversize_r )  = ( *El )( i, oversize_r )  - adv;
 
                     ( *El    )( i, oversize_r-1 )=( *El    )( i, oversize_r+1 );
