@@ -64,8 +64,8 @@ void MA_Solver3D_Friedman::operator()( ElectroMagn *fields )
               // compute the time-filtered field
               Ex_f [ index_i_j_k ]    = alpha*(Ex3D[ index_i_j_k ])
                                       + beta*adv
-                                      + delta*( Ex_m1[ index_i_j_k ])
-                                      + ftheta*( Ex_m2 [ index_i_j_k ] );
+                                      + delta*( Ex_m1[ index_i_j_k ]
+                                               + ftheta*Ex_m2[ index_i_j_k ] );
               // update Ex_m2 and Ex_m1
               Ex_m2[ index_i_j_k ]    = Ex_m1[ index_i_j_k ]
                                       - ftheta* (Ex_m2[ index_i_j_k ]);
@@ -90,8 +90,8 @@ void MA_Solver3D_Friedman::operator()( ElectroMagn *fields )
                 // compute the time-filtered field
                 Ey_f [ index_i_j_k ]    = alpha*(Ey3D[ index_i_j_k ])
                                         + beta*adv
-                                        + delta*( Ey_m1[ index_i_j_k ])
-                                        + ftheta*( Ey_m2 [ index_i_j_k ] );
+                                        + delta*( Ey_m1[ index_i_j_k ]
+                                                 + ftheta*Ey_m2[ index_i_j_k ] );
                 // update Ex_m2 and Ex_m1
                 Ey_m2[ index_i_j_k ]    = Ey_m1[ index_i_j_k ]
                                         - ftheta* (Ey_m2[ index_i_j_k ]);
@@ -116,8 +116,8 @@ void MA_Solver3D_Friedman::operator()( ElectroMagn *fields )
                 // compute the time-filtered field
                 Ez_f [ index_i_j_k ]    = alpha*(Ez3D[ index_i_j_k ])
                                         + beta*adv
-                                        + delta*( Ez_m1[ index_i_j_k ])
-                                        + ftheta*( Ez_m2 [ index_i_j_k ] );
+                                        + delta*( Ez_m1[ index_i_j_k ]
+                                                 + ftheta*Ez_m2[ index_i_j_k ] );
                 // update Ex_m2 and Ex_m1
                 Ez_m2[ index_i_j_k ]    = Ez_m1[ index_i_j_k ]
                                         - ftheta* (Ez_m2[ index_i_j_k ]);
