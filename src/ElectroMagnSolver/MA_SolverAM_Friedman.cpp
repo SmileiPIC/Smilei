@@ -211,7 +211,7 @@ void MA_SolverAM_Friedman::operator()( ElectroMagn *fields )
                     ( *Et_f  )( i, oversize_r-1 )=-( *Et_f )( i, oversize_r+1 );
 
                     ( *Et_m1 )( i, oversize_r   )= 0;
-                    ( *Et_m1 )( i, oversize_r-1 )=-( *Et_m2 )( i, oversize_r+1 );
+                    ( *Et_m1 )( i, oversize_r-1 )=-( *Et_m1 )( i, oversize_r+1 );
 
                     ( *Et_m2 )( i, oversize_r   )= 0;
                     ( *Et_m2 )( i, oversize_r-1 )=-( *Et_m2 )( i, oversize_r+1 );
