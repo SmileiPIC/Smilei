@@ -633,8 +633,10 @@ public:
             MESSAGE( 2, "> Species frozen until time: " << this_species->time_frozen_ );
         }
 
-        // iteration when the relativistic field initialization is applied, if enabled
-        this_species->iter_relativistic_initialization_ = ( int )( this_species->time_frozen_/params.timestep );
+        // iteration when the relativistic field initialization is applied, if enabled:
+        // the first iteration where the species is pushed, i.e. the first itime with (itime+0.5)*dt > time_frozen
+        // (a truncation of time_frozen/dt can be one iteration off because of round-off, e.g. 6.9999999 -> 6)
+        this_species->iter_relativistic_initialization_ = ( int )std::floor( this_species->time_frozen_/params.timestep - 0.5 ) + 1;
 
         if( !PyTools::extractVV( "boundary_conditions", this_species->boundary_conditions_, "Species", ispec ) ) {
             ERROR_NAMELIST(
@@ -715,9 +717,9 @@ public:
                 LINK_NAMELIST + std::string("#species")
             );
         }
-        if( (params.hasWindow) && (( this_species->boundary_conditions_[0][1] != "remove" ) || ( this_species->boundary_conditions_[0][0] != "remove" ) )) {
+        if( (params.hasWindow) && (!((this_species->boundary_conditions_[0][1] == "reflective") || ( this_species->boundary_conditions_[0][1] == "remove" )) || ( this_species->boundary_conditions_[0][0] != "remove" ) )) {
             ERROR_NAMELIST(
-                " When MovingWindow is activated 'remove' boundary conditions along x is mandatory for all species. ",
+                " When MovingWindow is activated 'remove' boundary conditions along x is mandatory for all species, with the only exception that 'reflective' boundary condition can be used at the x-max boundary. ",
                 LINK_NAMELIST + std::string("#species")
             );
         }

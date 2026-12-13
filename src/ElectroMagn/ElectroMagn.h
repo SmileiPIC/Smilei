@@ -338,6 +338,8 @@ public:
     virtual double compute_r() = 0;
     virtual void compute_Ap( Patch *patch ) = 0;
     virtual void compute_Ap_relativistic_Poisson( Patch *patch, double gamma_mean ) = 0;
+    //! Dirichlet nodes on the transverse borders of the domain (Cartesian geometries), relativistic Poisson problem
+    virtual void zero_relativistic_Poisson_border_nodes( Patch *, Field * ) {}
     //Access to Ap
     virtual double compute_pAp() = 0;
     virtual void update_pand_r( double r_dot_r, double p_dot_Ap ) = 0;
@@ -387,6 +389,8 @@ public:
     virtual void centerMagneticFields() = 0;
     virtual void binomialCurrentFilter(unsigned int ipass, std::vector<unsigned int> passes ) = 0;
     virtual void customFIRCurrentFilter(unsigned int ipass, std::vector<unsigned int> passes, std::vector<double> filtering_coeff) = 0;
+    // Method used to apply the compensation pass after the passes of the binomial filter on currents
+    virtual void binomialCurrentFilterCompensation( std::vector<unsigned int> passes, std::vector<bool> compensation ) = 0;
 
     void boundaryConditions( double time_dual, Patch *patch, SimWindow *simWindow );
 

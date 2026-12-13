@@ -77,6 +77,10 @@ public:
     void initRelativisticPoissonFields() override;
     void initPoissonFields();
     void initPoisson_init_phi_r_p_Ap( unsigned int imode );
+    void initPoisson_axis_r_p( unsigned int imode );
+    void initPoisson_border_r_p_Ap();
+    void zero_Poisson_border_nodes( cField *field_to_zero );
+    void apply_axis_parity_to_phi( unsigned int imode );
     void sum_rel_fields_to_em_fields() override {};
     void sum_rel_fields_to_em_fields_AM( Params &params, unsigned int imode );
     void sum_Poisson_fields_to_em_fields_AM( unsigned int imode );
@@ -147,8 +151,15 @@ public:
     //! Method used to apply a single-pass binomial filter on currents
     void binomialCurrentFilter(unsigned int ipass, std::vector<unsigned int> passes) override;
 
+    // Method used to apply a single pass of the binomial filter along R (conservative form) on the currents of a mode,
+    // with the exchange weights multiplied by exchange_weight_factor (1 for a binomial pass, -N for the compensation)
+    void radialBinomialCurrentFilterPass( cField2D *Jl, cField2D *Jr, cField2D *Jt, unsigned int imode, double exchange_weight_factor );
+
     //! Method used to apply a single-pass custom FIR based filter on currents
     void customFIRCurrentFilter(unsigned int, std::vector<unsigned int>, std::vector<double> ) override {};
+
+    // Method used to apply the compensation pass after the passes of the binomial filter on currents
+    void binomialCurrentFilterCompensation( std::vector<unsigned int> passes, std::vector<bool> compensation ) override;
  
     //! Creates a new field with the right characteristics, depending on the name
     Field *createField( std::string fieldname, Params& params ) override;

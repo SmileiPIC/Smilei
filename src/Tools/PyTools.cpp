@@ -302,7 +302,7 @@ bool PyTools::extract2Profiles( std::string varname, int ilaser, std::vector<PyO
     return true;
 };
 // extract 2N profiles from namelist (used for laser profile)
-bool PyTools::extract2NProfiles( std::string varname, int ilaser, std::vector<PyObject *> &profiles )
+bool PyTools::extract2NProfiles( std::string varname, int ilaser, std::vector<PyObject *> &profiles, const int nmodes )
 {
     PyObject *py_obj = extract_py( varname, "Laser", ilaser );
     // Return false if None
@@ -317,8 +317,8 @@ bool PyTools::extract2NProfiles( std::string varname, int ilaser, std::vector<Py
    
 
     // Error if wrong size
-    if( profiles.size()%2!=0 ) {
-        ERROR( "For Laser #" << ilaser << ": "<<varname<<" needs a pair number of profiles." );
+    if( profiles.size() != nmodes*2 ) {
+        ERROR( "For Laser #" << ilaser << ": "<<varname<<" needs exactly one pair of profiles per azimuthal mode." );
     }
     
     int profile_number_of_modes = profiles.size()/2;

@@ -85,8 +85,13 @@ LaserEnvelope::LaserEnvelope( Params &params, Patch *patch ) :
         ellipticity_factor = 2.;
     }
 
-    // Read laser polarization angle (relevant only for the momentum initialization of electrons born from ionization)
+    // Laser polarization angle, used for the longitudinal laser field envelope
+    // and for the momentum initialization of electrons born from ionization
     params.envelope_polarization_phi = polarization_phi;
+
+    // Coefficients of dA/dy and dA/dz in the longitudinal laser field envelope Ex
+    Ex_coefficient_of_dA_dy = std::complex<double>( cos( polarization_phi ), -ellipticity*sin( polarization_phi ) );
+    Ex_coefficient_of_dA_dz = std::complex<double>( sin( polarization_phi ),  ellipticity*cos( polarization_phi ) );
   
     // auxiliary quantities used in the envelope solver
     std::complex<double>     i1 = std::complex<double>( 0., 1 ); // imaginary unit
@@ -119,12 +124,15 @@ LaserEnvelope::LaserEnvelope( Params &params, Patch *patch ) :
 
 // Cloning constructor
 LaserEnvelope::LaserEnvelope( LaserEnvelope *envelope, Patch *patch, Params &params, unsigned int n_moved ) :
+    profile_( NULL ),
     cell_length( envelope->cell_length ),
     timestep( envelope->timestep ),
     omega(envelope->omega),
     polarization_phi(envelope->polarization_phi),
     ellipticity(envelope->ellipticity),
     ellipticity_factor(envelope->ellipticity_factor),
+    Ex_coefficient_of_dA_dy(envelope->Ex_coefficient_of_dA_dy),
+    Ex_coefficient_of_dA_dz(envelope->Ex_coefficient_of_dA_dz),
     envelope_solver(envelope->envelope_solver),
     box_side(envelope->box_side),
     one_ov_2dt(envelope->one_ov_2dt),

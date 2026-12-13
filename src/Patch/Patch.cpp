@@ -125,11 +125,12 @@ void Patch::initStep1( Params &params )
         tmp_MPI_neighbor_[iDim].resize( 2, MPI_PROC_NULL );
     }
     
-    // Initialize the random number generator
-    rand_ = new Random( params.random_seed + hindex );
 
     // Obtain the cell_volume
     cell_volume = params.cell_volume;
+
+    // Initialize rand_ to null to handle regions which do not need a RNG.
+    rand_ = nullptr;
 }
 
 
@@ -168,6 +169,8 @@ void Patch::initStep3( Params &params, SmileiMPI *smpi, unsigned int n_moved )
     //    max_local_[1] += params.cell_length[1]/2.;
     //    center_   [1] += params.cell_length[1]/2.;
     //}
+    // Initialize the random number generator
+    rand_ = new Random( params.random_seed + hindex + n_moved*params.tot_number_of_patches );
 
 }
 
@@ -229,6 +232,8 @@ void Patch::finalizeMPIenvironment( Params &params )
         if (params.use_BTIS3){ // add BrBTIS3 and BtBTIS3 for each mode
             nb_comms += 2*params.nmodes;
         }
+    } else if( params.use_BTIS3 ) { // add ByBTIS3 and BzBTIS3 for Cartesian geometries
+        nb_comms += 2;
     }
     // if envelope is present,
     // add to comms A, A0, Phi, Phi_old, GradPhi (x,y,z components), GradPhi_old (x,y,z components)
@@ -238,6 +243,13 @@ void Patch::finalizeMPIenvironment( Params &params )
 
     // add comms for species
     nb_comms += 2*vecSpecies.size();
+    
+    // add comms for the birth records of each species (DiagNewParticles)
+    for( unsigned int ispec=0; ispec < vecSpecies.size(); ispec++){
+        if( vecSpecies[ispec]->birth_records_ ){
+            nb_comms += 2;
+        }
+    }
 
     // Adaptive vectorization:
     if( params.has_adaptive_vectorization ) {
@@ -473,7 +485,9 @@ Patch::~Patch()
     }
     vecSpecies.clear();
 
-    delete rand_;
+    if (rand_) {
+        delete rand_;
+    }
 
 } // END Patch::~Patch
 

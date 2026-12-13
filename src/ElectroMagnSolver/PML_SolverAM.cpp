@@ -260,7 +260,7 @@ void PML_SolverAM::setDomainSizeAndCoefficients( int iDim, int min_or_max, std::
         for( int j = startpml+1 ; j< (int) nr_d ; j++) {
             kappa_r_d[j] = pml_kappa_[1]->valueAt((j-startpml-0.5)*dr/length_r_pml);
             sigma_r_d[j] = pml_sigma_[1]->valueAt((j-startpml-0.5)*dr/length_r_pml);
-            integrate_kappa_r_d[j] = length_r_pml * pml_sigma_[2]->valueAt((j-startpml-0.5)*dr/length_r_pml);
+            integrate_kappa_r_d[j] = length_r_pml * pml_kappa_[2]->valueAt((j-startpml-0.5)*dr/length_r_pml);
             integrate_sigma_r_d[j] = length_r_pml * pml_sigma_[2]->valueAt((j-startpml-0.5)*dr/length_r_pml);
         }
     }

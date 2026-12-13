@@ -285,12 +285,51 @@ The laser transverse electric field's complex envelope :math:`\tilde{E}` can thu
 
   \tilde{E} = -\left(\partial_t-ik_0c\right)\tilde{A}(\mathbf{x},t).
 
-In the same theoretical framework, it can be shown that the laser longitudinal electric field's envelope can be computed through 
-a partial derivative along the direction perpendicular to the laser propagation direction:
+In the same theoretical framework, the laser longitudinal electric field's envelope can be derived from the Coulomb gauge condition
+:math:`\nabla\cdot\mathbf{\hat{A}}=0`. The longitudinal and transverse components of the laser vector potential are written as
+:math:`\hat{A}_x=\textrm{Re}\left[\tilde{A}_x(\mathbf{x},t)e^{ik_0(x-ct)}\right]` and
+:math:`\mathbf{\hat{A}}_{\perp}=\textrm{Re}\left[\mathbf{\tilde{A}}_{\perp}(\mathbf{x},t)e^{ik_0(x-ct)}\right]`,
+where :math:`\mathbf{\tilde{A}}_{\perp}` is the transverse vector envelope. The gauge condition then becomes
 
 .. math::
 
-  \tilde{E_x} = -\partial_{\perp}\tilde{A}(\mathbf{x},t).
+  \nabla\cdot\mathbf{\hat{A}} = \textrm{Re}\left[\left(\partial_x\tilde{A}_x+ik_0\tilde{A}_x+\nabla_{\perp}\cdot\mathbf{\tilde{A}}_{\perp}\right)e^{ik_0(x-ct)}\right] = 0.
+
+Since the quantities multiplied by :math:`e^{ik_0(x-ct)}` contain only positive wavenumbers, their real part vanishes only if they vanish, which gives
+
+.. math::
+
+  \left(ik_0+\partial_x\right)\tilde{A}_x = -\nabla_{\perp}\cdot\mathbf{\tilde{A}}_{\perp}.
+
+Neglecting the laser scalar potential as for the transverse field, :math:`\hat{E}_x=-\partial_t\hat{A}_x` and, as for :math:`\tilde{E}` above,
+
+.. math::
+
+  \tilde{E_x} = -\left(\partial_t-ik_0c\right)\tilde{A}_x.
+
+At the lowest order in the envelope approximation, the derivatives of :math:`\tilde{A}_x` are neglected in these two relations,
+i.e. :math:`\vert\partial_x\tilde{A}_x\vert\ll k_0\vert\tilde{A}_x\vert` in the first and :math:`\vert\partial_t\tilde{A}_x\vert\ll k_0c\vert\tilde{A}_x\vert` in the second.
+This gives :math:`\tilde{A}_x\simeq (i/k_0)\,\nabla_{\perp}\cdot\mathbf{\tilde{A}}_{\perp}` and :math:`\tilde{E_x}\simeq ik_0c\,\tilde{A}_x`, thus:
+
+.. math::
+
+  \tilde{E_x} = -c\,\nabla_{\perp}\cdot\mathbf{\tilde{A}}_{\perp}(\mathbf{x},t).
+
+The longitudinal field thus depends on the polarization. Defining the polarization angle :math:`\phi` (``polarization_phi`` in the input namelist)
+and the ellipticity :math:`\epsilon` (``ellipticity`` in the input namelist), the transverse vector envelope can be written as
+:math:`\mathbf{\tilde{A}}_{\perp}=\tilde{A}\left(\hat{e}_1+i\epsilon\,\hat{e}_2\right)`, with :math:`\hat{e}_1=\cos\phi\,\hat{y}+\sin\phi\,\hat{z}`,
+:math:`\hat{e}_2=-\sin\phi\,\hat{y}+\cos\phi\,\hat{z}` and :math:`\tilde{A}` the scalar envelope solved in Eq. :eq:`envelope_equation_scalar`
+(with :math:`\phi=0`, this is the vector envelope defined above for linear polarization along :math:`y` and for circular polarization). This yields:
+
+.. math::
+
+  \tilde{E_x} = -c\left[\left(\cos\phi-i\epsilon\sin\phi\right)\partial_y+\left(\sin\phi+i\epsilon\cos\phi\right)\partial_z\right]\tilde{A}(\mathbf{x},t).
+
+For linear polarization (:math:`\epsilon=0`), only the derivative along the polarization direction contributes;
+for circular polarization (:math:`\epsilon=1`), :math:`\vert\tilde{E_x}\vert=c\,\vert\partial_y\tilde{A}+i\partial_z\tilde{A}\vert` does not depend on :math:`\phi`.
+In 2D, the derivatives along :math:`z` vanish. In cylindrical geometry, where the envelope has only the azimuthal mode :math:`m=0`,
+:math:`\vert\tilde{E_x}\vert=c\,\vert\partial_r\tilde{A}\vert` is used: this is exact for circular polarization, while for linear polarization
+it corresponds to the maximum over the azimuthal angle of :math:`c\,\vert\cos(\theta-\phi)\,\partial_r\tilde{A}\vert`, which cannot be represented by the mode :math:`m=0`.
 
 In the diagnostics, the absolute value of the fields :math:`\tilde{E}`, :math:`\tilde{E_x}` are available, under the names ``Env_E_abs`` and ``Env_Ex_abs``.
 

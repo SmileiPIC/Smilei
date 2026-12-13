@@ -26,6 +26,18 @@ InterpolatorAM1OrderRuytenV::InterpolatorAM1OrderRuytenV( Params &params, Patch 
     nscellr_ = params.patch_size_[1] + 1;
     oversize_[0] = params.oversize[0];
     oversize_[1] = params.oversize[1];
+
+    // Inverse 1/(4*x_n + 2) = 1/(2*(x_{n+1}^2 - x_n^2)) of the denominator of the Ruyten radial weights on the dual grid
+    // (Ruyten 1993, Eq. (4.2), derivation in InterpolatorAM1OrderRuyten::coeffs), for each patch-local dual index;
+    // x_n = global_index - 0.5 is the radius of the lower dual node of the cell (in units of dr).
+    // 0 in the axis cell (global_index = 0, lower node = ghost at -dr/2): linear weights there.
+    unsigned int number_of_local_dual_indices = params.patch_size_[1] + 2*params.oversize[1] + 2;
+    one_ov_4x_n_plus_2_.resize( number_of_local_dual_indices );
+    for( unsigned int local_index = 0; local_index < number_of_local_dual_indices; local_index++ ) {
+        int global_index = ( int )local_index + j_domain_begin_;
+        double x_n       = ( double )global_index - 0.5;
+        one_ov_4x_n_plus_2_[local_index] = ( global_index > 0 ) ? 1./( 4.*x_n + 2. ) : 0.;
+    }
 }
 
 void InterpolatorAM1OrderRuytenV::fieldsWrapper( ElectroMagn *EMfields, Particles &particles, SmileiMPI *smpi, int *istart, int *iend, int ithread, unsigned int scell, int ipart_ref )
@@ -53,6 +65,9 @@ void InterpolatorAM1OrderRuytenV::fieldsWrapper( ElectroMagn *EMfields, Particle
     idxO[0] = idx[0] - i_domain_begin_ -1 ;
     idx[1] = ( scell%nscellr_ )+oversize_[1]+j_domain_begin_;
     idxO[1] = idx[1] - j_domain_begin_ -1 ;
+    // The lower dual radial node of the cell is the same for all the particles of the cell (cell sorting):
+    // its patch-local dual index is idx[1] - j_domain_begin_
+    const double one_ov_4x_n_plus_2 = one_ov_4x_n_plus_2_[idxO[1]+1];
 
     double coeff[2][2][3][32];
     double dual[1][32]; // Size ndim. Boolean converted into double indicating if the part has a dual indice equal to the primal one (dual=0) or if it is +1 (dual=1).
@@ -118,11 +133,13 @@ void InterpolatorAM1OrderRuytenV::fieldsWrapper( ElectroMagn *EMfields, Particle
             deltaO[1][ipart] = delta;
 
             //              j=1 dual
-            double x_np1 = ( double )idx[1] + 0.5 ; // This is known thanks to the cell sorting
-            x_n = ( (( double )idx[1] - 0.5 > 0.) ? ( double )idx[1] - 0.5 : 0. ); 
+            // Ruyten weight of the lower dual node (radius x_n = idx[1] - 0.5, known thanks to the cell sorting),
+            // written as in InterpolatorAM1OrderRuyten::coeffs, with delta_dual = ypn - x_n:
+            // (1 - delta_dual)*(1 - delta_dual/(4*x_n + 2)), linear weights in the axis cell
+            double delta_dual = delta + 0.5;
 
-            coeff[1][1][0][ipart] = (x_np1-ypn)*(5*x_n + 2 - ypn)/(4.*x_n + 2.);
-            coeff[1][1][1][ipart] = 1. - coeff[1][0][0][ipart];
+            coeff[1][1][0][ipart] = (1. - delta_dual)*(1. - delta_dual*one_ov_4x_n_plus_2);
+            coeff[1][1][1][ipart] = 1. - coeff[1][1][0][ipart]; //conservation of charge
             //coeff[1][0][2][ipart] = 0.; // This coefficient is not supposed to be used
         }
 
@@ -199,7 +216,7 @@ void InterpolatorAM1OrderRuytenV::fieldsWrapper( ElectroMagn *EMfields, Particle
                        interp_res +=  std::real (*( coefflp+ipart+iloc*32 ) * *( coeffrd+ipart+jloc*32 ) *
                                      ( 
                                        //( 1-dual[1][ipart] )*
-                                       field_buffer[1+iloc][1+jloc] 
+                                       field_buffer[1+iloc][2+jloc]
                                        //  + dual[1][ipart]  *field_buffer[1+iloc][2+jloc]
                                         )
                                            * exp_mm_theta[ipart]);
@@ -247,7 +264,7 @@ void InterpolatorAM1OrderRuytenV::fieldsWrapper( ElectroMagn *EMfields, Particle
                         interp_res +=  std::real(  *( coefflp+ipart+iloc*32 ) * *( coeffrd+ipart+jloc*32 ) *
                                       ( ( 
                                           //( 1-dual[1][ipart] ) * 
-                                          field_buffer[1+iloc][1+jloc] 
+                                          field_buffer[1+iloc][2+jloc]
                                           //  + dual[1][ipart]   * field_buffer[1+iloc][2+jloc]
                                            )
                                                 )  * exp_mm_theta[ipart] );
@@ -294,9 +311,9 @@ void InterpolatorAM1OrderRuytenV::fieldsWrapper( ElectroMagn *EMfields, Particle
                         interp_res +=  std::real(  *( coeffld+ipart+iloc*32 ) * *( coeffrd+ipart+jloc*32 ) *
                                       ( 
                                          //( 1-dual[1][ipart] ) * 
-                                         ( ( 1-dual[0][ipart] )*field_buffer[1+iloc][1+jloc] 
-                                                                     + dual[0][ipart]*field_buffer[2+iloc][1+jloc] )
-                                        //+    dual[1][ipart]  * ( ( 1-dual[0][ipart] )*field_buffer[1+iloc][2+jloc] 
+                                         ( ( 1-dual[0][ipart] )*field_buffer[1+iloc][2+jloc]
+                                                                     + dual[0][ipart]*field_buffer[2+iloc][2+jloc] )
+                                        //+    dual[1][ipart]  * ( ( 1-dual[0][ipart] )*field_buffer[1+iloc][2+jloc]
                                         //                             + dual[0][ipart]*field_buffer[2+iloc][2+jloc] )
                                                 ) * exp_mm_theta[ipart] );
                     }
