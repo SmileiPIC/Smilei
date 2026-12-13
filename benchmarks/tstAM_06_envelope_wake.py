@@ -64,7 +64,7 @@ LaserEnvelopeGaussianAM(
 
 FieldFilter(
     model = "Friedman",
-    theta = 0.3, # warning: the CFL stability condition changes with this parameter
+    theta = 0.2, # warning: the CFL stability condition changes with this parameter
 )
 
 n0 = 0.0017
