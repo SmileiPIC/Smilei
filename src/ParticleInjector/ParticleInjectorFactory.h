@@ -140,10 +140,18 @@ public:
         if( species_vector[this_particle_injector->species_number_]->mass_ > 0 ) {
             if( ( this_particle_injector->momentum_initialization_!="cold" )
                     && ( this_particle_injector->momentum_initialization_!="maxwell-juettner" )
-                    && ( this_particle_injector->momentum_initialization_!="rectangular" ) ) {
+                    && ( this_particle_injector->momentum_initialization_!="rectangular" ) 
+                    && ( this_particle_injector->momentum_initialization_!="kappa-nr" ) ) {
                 ERROR_NAMELIST( "For particle injector '" << injector_name
                        << "' unknown momentum_initialization: "
                        <<this_particle_injector->momentum_initialization_,
+                    LINK_NAMELIST + std::string("#particle-injector") );
+            }
+            if( this_particle_injector->momentum_initialization_=="kappa-nr"
+                && species_vector[this_particle_injector->species_number_]->momentum_initialization_!="kappa-nr" ) {
+                ERROR_NAMELIST( "For particle injector '" << injector_name
+                       << "' momentum_initialization='kappa-nr' requires the species itself to be kappa-nr "
+                       << "(the injector reuses the species `kappa` and `kappa_gamma_max`).",
                     LINK_NAMELIST + std::string("#particle-injector") );
             }
         }
