@@ -766,18 +766,19 @@ void DiagnosticScalar::compute( Patch *patch, int )
 
             double minval = minloc.val;
             double maxval = maxloc.val;
-
-            const double *const __restrict__ field_data = field->data();
+            
+            const bool is_on_device = field->data_device_ != nullptr;
+            const double *const __restrict__ field_data = is_on_device ? field->data_device_ : field->data();
 
 	    //std::atomic<double> minval_a = {minval};
 #if defined( SMILEI_ACCELERATOR_GPU_OMP )
-    #pragma omp target \
+    #pragma omp target if (is_on_device) is_device_ptr(field_data)\
                 teams distribute parallel for collpase(3) \
 		        map(tofrom: minval, maxval, i_min, i_max, j_min, j_max, k_min, k_max)  \
                 map(to: ny, nz, ixstart, ixend, iystart, iyend, izstart, izend) 
 	        //reduction(min:minval)
 #elif defined( SMILEI_ACCELERATOR_GPU_OACC )
-    #pragma acc parallel present(field_data) //deviceptr( data_ )
+    #pragma acc parallel deviceptr( field_data ) if (is_on_device) //present(field_data) //deviceptr( data_ )
     #pragma acc loop gang worker vector collapse(3)
 #endif
 	    for( unsigned int i=ixstart; i<ixend; i++ ) {

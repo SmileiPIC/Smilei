@@ -20,26 +20,31 @@ public:
     cField() : Field()
     {
         cdata_ = NULL;
+        cdata_device_ = nullptr;
     };
     //! Constructor for cField: with the vector dimension as input argument
     cField( std::vector<unsigned int> dims ) : Field( dims )
     {
         cdata_ = NULL;
+        cdata_device_ = nullptr;
     };
     //! Constructor, isPrimal define if mainDim is Primal or Dual
     cField( std::vector<unsigned int> dims, unsigned int mainDim, bool isPrimal ) : Field( dims, mainDim, isPrimal )
     {
         cdata_ = NULL;
+        cdata_device_ = nullptr;
     };
     //! Constructor for cField: with the vector dimension and filename for the dump as input argument
     cField( std::vector<unsigned int> dims, std::string name_in ) : Field( dims, name_in )
     {
         cdata_ = NULL;
+        cdata_device_ = nullptr;
     };
     //! Constructor, isPrimal define if mainDim is Primal or Dual and a name
     cField( std::vector<unsigned int> dims, unsigned int mainDim, bool isPrimal, std::string name_in ) : Field( dims, mainDim, isPrimal, name_in )
     {
         cdata_ = NULL;
+        cdata_device_ = nullptr;
     };
     
     //! Destructor for cField
@@ -66,6 +71,11 @@ public:
 #if defined(SMILEI_ACCELERATOR_GPU)
     virtual double norm2OnDevice( unsigned int istart[3][2], unsigned int bufsize[3][2] ) = 0;
 #endif
+
+    std::complex<double> * __attribute__((always_inline)) data_device()
+    {
+        return cdata_device_;
+    }
 
 
     inline std::complex<double> &operator()( unsigned int i )
@@ -97,6 +107,7 @@ public:
     void get( Field  *inField, Params &params, Patch   *inPatch, Patch *thisPatch ) override = 0;
     
     std::complex<double> *cdata_;
+    std::complex<double> *cdata_device_;
 
     void copyFrom( Field *from_field ) override
     {

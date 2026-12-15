@@ -28,6 +28,7 @@ public:
     
     //! Save external fields for silver muller EM Boundary condition
     std::vector<std::vector<double> > B_val;
+    double* B_val_device[3];
     
 private:
 

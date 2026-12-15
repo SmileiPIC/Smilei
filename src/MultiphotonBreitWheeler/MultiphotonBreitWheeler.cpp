@@ -236,6 +236,8 @@ void MultiphotonBreitWheeler::operator()( Particles &particles,
     double *const __restrict__ pair1_chi = new_pair[1]->has_quantum_parameter ? new_pair[1]->getPtrChi() : nullptr;
     double *const __restrict__ pair1_tau = new_pair[1]->has_Monte_Carlo_process ? new_pair[1]->getPtrTau() : nullptr;
 
+    // No openmp implementation ? 
+
 #ifdef SMILEI_ACCELERATOR_GPU_OACC
     // Parameters for random generator
     unsigned long long seed;
@@ -264,7 +266,7 @@ void MultiphotonBreitWheeler::operator()( Particles &particles,
 
     // _______________________________________________________________
     // Computation
-
+    // To be updated with the explicit data_device_ pointers 
     #pragma acc parallel \
     present(photon_gamma[0:nparts], \
     Ex[0:nparts],Ey[0:nparts],Ez[0:nparts],\

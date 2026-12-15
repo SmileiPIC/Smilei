@@ -33,27 +33,31 @@ ElectroMagnBC1D_refl::ElectroMagnBC1D_refl( Params &params, Patch *patch, unsign
 // ---------------------------------------------------------------------------------------------------------------------
 void ElectroMagnBC1D_refl::apply( ElectroMagn *EMfields, double, Patch *patch )
 {
+
+    const Field  *B[3]{ EMfields->Bx_, EMfields->By_, EMfields->Bz_ };
+    //double *const __restrict__ By1D = B[1]->data_;
+    //double *const __restrict__ Bz1D = B[2]->data_;
+    
+    double *const __restrict__ By1D = EMfields->By_->data_device_ != nullptr  ? EMfields->By_->data_device_ : B[1]->data_;
+    double *const __restrict__ Bz1D = EMfields->Bz_->data_device_ != nullptr  ? EMfields->Bz_->data_device_ : B[2]->data_;
     if( i_boundary_ == 0 ) {
         if( patch->isXmin() ) {
-            const Field  *B[3]{ EMfields->Bx_, EMfields->By_, EMfields->Bz_ };
-            double *const __restrict__ By1D = B[1]->data_;
-            double *const __restrict__ Bz1D = B[2]->data_;
-        
             // Application over the full-ghost cell
             //Field1D *By1D   = static_cast<Field1D *>( EMfields->By_ );
             //Field1D *Bz1D   = static_cast<Field1D *>( EMfields->Bz_ );
             
-#ifdef SMILEI_ACCELERATOR_GPU_OACC
+/*#ifdef SMILEI_ACCELERATOR_GPU_OACC
         const int sizeofB1 = B[1]->number_of_points_;
         const int sizeofB2 = B[2]->number_of_points_;
-#endif
+#endif*/
             // force constant magnetic fields in the ghost cells
 #ifdef SMILEI_ACCELERATOR_GPU_OACC
-            #pragma acc parallel present(By1D[0:sizeofB1],Bz1D[0:sizeofB2])
+            //#pragma acc parallel present(By1D[0:sizeofB1],Bz1D[0:sizeofB2])
+            #pragma acc parallel deviceptr(By1D,Bz1D)
             #pragma acc loop gang worker vector
 #elif defined( SMILEI_ACCELERATOR_GPU_OMP )
-            #pragma omp target
-            #pragma omp teams distribute parallel for
+            #pragma omp target is_device_ptr(By1D,Bz1D)
+            #pragma omp teams distribute parallel for 
 #endif
             for( unsigned int i=oversize_; i>0; i-- ) {
                 //( *By1D )( i-1 ) = ( *By1D )( i );
@@ -86,14 +90,16 @@ void ElectroMagnBC1D_refl::apply( ElectroMagn *EMfields, double, Patch *patch )
         }//if Xmin
     } else {
         if( patch->isXmax() ) {
-            const Field  *B[3]{ EMfields->Bx_, EMfields->By_, EMfields->Bz_ };
-            double *const __restrict__ By1D = B[1]->data_;
-            double *const __restrict__ Bz1D = B[2]->data_;
+            //const Field  *B[3]{ EMfields->Bx_, EMfields->By_, EMfields->Bz_ };
+            /*double *const __restrict__ By1D = B[1]->data_;
+            double *const __restrict__ Bz1D = B[2]->data_;*/
+            //double *const __restrict__ By1D = device_computing ? EMfields->By_device : B[1]->data_;
+            //double *const __restrict__ Bz1D = device_computing ? EMfields->Bz_device : B[2]->data_;
         
-#ifdef SMILEI_ACCELERATOR_GPU_OACC
+/*#ifdef SMILEI_ACCELERATOR_GPU_OACC
             const int sizeofB1 = B[1]->number_of_points_;
             const int sizeofB2 = B[2]->number_of_points_;
-#endif
+#endif*/
             const unsigned int nxd   = n_d[0]; 
             // application of Bcs over the full ghost cells
             //Field1D *By1D   = static_cast<Field1D *>( EMfields->By_ );
@@ -103,11 +109,12 @@ void ElectroMagnBC1D_refl::apply( ElectroMagn *EMfields, double, Patch *patch )
             //        for (unsigned int i=n_p[0]-oversize_; i<n_p[0]; i++)
             //            (*Bx1D)(i) = (*Bx1D)(i-1);
 #ifdef SMILEI_ACCELERATOR_GPU_OACC
-            #pragma acc parallel present(By1D[0:sizeofB1],Bz1D[0:sizeofB2])
+            //#pragma acc parallel present(By1D[0:sizeofB1],Bz1D[0:sizeofB2])
+            #pragma acc parallel deviceptr(By1D,Bz1D)
             #pragma acc loop gang worker vector
 #elif defined( SMILEI_ACCELERATOR_GPU_OMP )
-            #pragma omp target
-            #pragma omp teams distribute parallel for
+            #pragma omp target is_device_ptr(By1D,Bz1D)
+            #pragma omp teams distribute parallel for 
 #endif
             for( unsigned int i=nxd-oversize_; i<nxd; i++ ) {
                 //( *By1D )( i ) = ( *By1D )( i-1 );

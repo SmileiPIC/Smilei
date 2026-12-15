@@ -24,10 +24,12 @@ PusherPonderomotivePositionBoris::~PusherPonderomotivePositionBoris()
 void PusherPonderomotivePositionBoris::operator()( Particles &particles, SmileiMPI *smpi, int istart, int iend, int ithread, int ipart_buffer_offset )
 {
 
+    const bool is_on_device = smpi->dynamics_Epart_device[ithread] != nullptr;
     std::vector<double> *Phi_mpart     = &( smpi->dynamics_PHI_mpart[ithread] );
     std::vector<double> *GradPhi_mpart = &( smpi->dynamics_GradPHI_mpart[ithread] );
-    double *invgf = &( smpi->dynamics_invgf[ithread][0] );
-    
+    //double *invgf = &( smpi->dynamics_invgf[ithread][0] );
+
+    double *const __restrict__ invgf    = is_on_device ? smpi->dynamics_invgf_device[ithread] : &( smpi->dynamics_invgf[ithread][0] );
     
     double charge_sq_over_mass_dts4, charge_sq_over_mass_sq;
     double gamma0, gamma0_sq, gamma_ponderomotive;
@@ -52,11 +54,12 @@ void PusherPonderomotivePositionBoris::operator()( Particles &particles, SmileiM
     const double *const __restrict__ GradPhi_my = &( ( *GradPhi_mpart )[1*nparts] );
     const double *const __restrict__ GradPhi_mz = &( ( *GradPhi_mpart )[2*nparts] );
     
+    // no openmp implementation ?
     #ifndef SMILEI_ACCELERATOR_GPU_OACC
         #pragma omp simd
     #else
         int np = iend-istart;
-        #pragma acc parallel present(Phi_m[istart:np], GradPhi_mx[istart:np],GradPhi_my[istart:np],GradPhi_mz[istart:np],invgf[0:nparts]) deviceptr(position_x,position_y,position_z,momentum_x,momentum_y,momentum_z,charge)
+        #pragma acc parallel present(Phi_m[istart:np], GradPhi_mx[istart:np],GradPhi_my[istart:np],GradPhi_mz[istart:np]) deviceptr(invgf, position_x,position_y,position_z,momentum_x,momentum_y,momentum_z,charge)
         #pragma acc loop gang worker vector
     #endif
     for( int ipart=istart ; ipart<iend; ipart++ ) { // begin loop on particles

@@ -29,15 +29,20 @@ ElectroMagnBC2D_refl::ElectroMagnBC2D_refl( Params &params, Patch *patch, unsign
 // ---------------------------------------------------------------------------------------------------------------------
 void ElectroMagnBC2D_refl::apply( ElectroMagn *EMfields, double, Patch *patch )
 {
+    const Field  *B[3]{ EMfields->Bx_, EMfields->By_, EMfields->Bz_ };
+    
+    double *const __restrict__ Bx2D = EMfields->Bx_->data_device_ != nullptr  ? EMfields->Bx_->data_device_ : B[0]->data_;
+    double *const __restrict__ By2D = EMfields->By_->data_device_ != nullptr  ? EMfields->By_->data_device_ : B[1]->data_;
+    double *const __restrict__ Bz2D = EMfields->Bz_->data_device_ != nullptr  ? EMfields->Bz_->data_device_ : B[2]->data_;
     if( i_boundary_ == 0 && patch->isXmin() ) {
     
-        const Field  *B[3]{ EMfields->Bx_, EMfields->By_, EMfields->Bz_ };
+        /*const Field  *B[3]{ EMfields->Bx_, EMfields->By_, EMfields->Bz_ };
         double *const __restrict__ By2D = B[1]->data_;
         double *const __restrict__ Bz2D = B[2]->data_;
 #ifdef SMILEI_ACCELERATOR_GPU_OACC
         const int sizeofB1 = B[1]->number_of_points_;
         const int sizeofB2 = B[2]->number_of_points_;
-#endif
+#endif*/
         const unsigned int nyp   = n_p[1];
         const unsigned int nyd   = n_d[1]; 
         // APPLICATION OF BCs OVER THE FULL GHOST CELL REGION
@@ -50,10 +55,11 @@ void ElectroMagnBC2D_refl::apply( ElectroMagn *EMfields, double, Patch *patch )
         
         // for By^(d,p)
 #ifdef SMILEI_ACCELERATOR_GPU_OACC
-        #pragma acc parallel present(By2D[0:sizeofB1])
+        //#pragma acc parallel present(By2D[0:sizeofB1])
+        #pragma acc parallel deviceptr(By2D)
         #pragma acc loop gang
 #elif defined( SMILEI_ACCELERATOR_GPU_OMP )
-        #pragma omp target
+        #pragma omp target is_device_ptr(By2D)
         #pragma omp teams distribute parallel for 
 #endif
         for( unsigned int i=oversize_; i>0; i-- ) {
@@ -68,10 +74,11 @@ void ElectroMagnBC2D_refl::apply( ElectroMagn *EMfields, double, Patch *patch )
         
         // for Bz^(d,d)
 #ifdef SMILEI_ACCELERATOR_GPU_OACC
-        #pragma acc parallel present(Bz2D[0:sizeofB2],)
+        //#pragma acc parallel present(Bz2D[0:sizeofB2],)
+        #pragma acc parallel deviceptr(Bz2D)
         #pragma acc loop gang
 #elif defined( SMILEI_ACCELERATOR_GPU_OMP )
-        #pragma omp target
+        #pragma omp target is_device_ptr(Bz2D)
         #pragma omp teams distribute parallel for 
 #endif
         for( unsigned int i=oversize_; i>0; i-- ) {
@@ -131,13 +138,13 @@ void ElectroMagnBC2D_refl::apply( ElectroMagn *EMfields, double, Patch *patch )
         
     } else if( i_boundary_ == 1 && patch->isXmax() ) {
     
-        const Field  *B[3]{ EMfields->Bx_, EMfields->By_, EMfields->Bz_ };
+        /*const Field  *B[3]{ EMfields->Bx_, EMfields->By_, EMfields->Bz_ };
         double *const __restrict__ By2D = B[1]->data_;
         double *const __restrict__ Bz2D = B[2]->data_;
 #ifdef SMILEI_ACCELERATOR_GPU_OACC
         const int sizeofB1 = B[1]->number_of_points_;
         const int sizeofB2 = B[2]->number_of_points_;
-#endif
+#endif*/
         const unsigned int nxp   = n_p[0];
         const unsigned int nxd   = n_d[0]; 
         const unsigned int nyp   = n_p[1];
@@ -150,10 +157,11 @@ void ElectroMagnBC2D_refl::apply( ElectroMagn *EMfields, double, Patch *patch )
         
         // for By^(d,p)
 #ifdef SMILEI_ACCELERATOR_GPU_OACC
-        #pragma acc parallel present(By2D[0:sizeofB1],)
+        //#pragma acc parallel present(By2D[0:sizeofB1],)
+        #pragma acc parallel deviceptr(By2D)
         #pragma acc loop gang
 #elif defined( SMILEI_ACCELERATOR_GPU_OMP )
-        #pragma omp target
+        #pragma omp target is_device_ptr(By2D)
         #pragma omp teams distribute parallel for
 #endif
         for( unsigned int i = nxd - oversize_; i < nxd; i++ ) {
@@ -168,11 +176,12 @@ void ElectroMagnBC2D_refl::apply( ElectroMagn *EMfields, double, Patch *patch )
         
         // for Bz^(d,d)
 #ifdef SMILEI_ACCELERATOR_GPU_OACC
-        #pragma acc parallel present(Bz2D[0:sizeofB2],)
+        //#pragma acc parallel present(Bz2D[0:sizeofB2],)
+        #pragma acc parallel deviceptr(Bz2D)
         #pragma acc loop gang
 #elif defined( SMILEI_ACCELERATOR_GPU_OMP )
-        #pragma omp target
-        #pragma omp teams distribute parallel for 
+        #pragma omp target is_device_ptr(Bz2D)
+        #pragma omp teams distribute parallel for
 #endif
         for( unsigned int i = nxd - oversize_; i < nxd; i++ ) {
 #ifdef SMILEI_ACCELERATOR_GPU_OACC
@@ -233,13 +242,13 @@ void ElectroMagnBC2D_refl::apply( ElectroMagn *EMfields, double, Patch *patch )
         
     } else if( i_boundary_ == 2 && patch->isYmin() ) {
     
-        const Field  *B[3]{ EMfields->Bx_, EMfields->By_, EMfields->Bz_ };
+        /*const Field  *B[3]{ EMfields->Bx_, EMfields->By_, EMfields->Bz_ };
         double *const __restrict__ Bx2D = B[0]->data_;
-        double *const __restrict__ Bz2D = B[2]->data_;
-#ifdef SMILEI_ACCELERATOR_GPU_OACC
+        double *const __restrict__ Bz2D = B[2]->data_;*/
+/*#ifdef SMILEI_ACCELERATOR_GPU_OACC
         const int sizeofB0 = B[0]->number_of_points_;
         const int sizeofB2 = B[2]->number_of_points_;
-#endif
+#endif*/
         const unsigned int nxp   = n_p[0];
         const unsigned int nxd   = n_d[0]; 
         const unsigned int nyp   = n_p[1];
@@ -253,11 +262,12 @@ void ElectroMagnBC2D_refl::apply( ElectroMagn *EMfields, double, Patch *patch )
         
         // for Bx^(p,d)
 #ifdef SMILEI_ACCELERATOR_GPU_OACC
-        #pragma acc parallel present(Bx2D[0:sizeofB0],)
+        //#pragma acc parallel present(Bx2D[0:sizeofB0],)
+        #pragma acc parallel deviceptr(Bx2D)
         #pragma acc loop gang
 #elif defined( SMILEI_ACCELERATOR_GPU_OMP )
-        #pragma omp target
-        #pragma omp teams distribute parallel for 
+        #pragma omp target is_device_ptr(Bx2D)
+        #pragma omp teams distribute parallel for
 #endif
         for( unsigned int i=0; i<nxp; i++ ) {
 #ifdef SMILEI_ACCELERATOR_GPU_OACC
@@ -271,11 +281,12 @@ void ElectroMagnBC2D_refl::apply( ElectroMagn *EMfields, double, Patch *patch )
         
         // for Bz^(d,d)
 #ifdef SMILEI_ACCELERATOR_GPU_OACC
-        #pragma acc parallel present(Bz2D[0:sizeofB2],)
+        //#pragma acc parallel present(Bz2D[0:sizeofB2],)
+        #pragma acc parallel deviceptr(Bz2D)
         #pragma acc loop gang
 #elif defined( SMILEI_ACCELERATOR_GPU_OMP )
-        #pragma omp target
-        #pragma omp teams distribute parallel for 
+        #pragma omp target is_device_ptr(Bz2D)
+        #pragma omp teams distribute parallel for
 #endif
         for( unsigned int i=0; i<nxd; i++ ) {
 #ifdef SMILEI_ACCELERATOR_GPU_OACC
@@ -333,13 +344,13 @@ void ElectroMagnBC2D_refl::apply( ElectroMagn *EMfields, double, Patch *patch )
         
     } else if( i_boundary_ == 3 && patch->isYmax() ) {
     
-        const Field  *B[3]{ EMfields->Bx_, EMfields->By_, EMfields->Bz_ };
+        /*const Field  *B[3]{ EMfields->Bx_, EMfields->By_, EMfields->Bz_ };
         double *const __restrict__ Bx2D = B[0]->data_;
         double *const __restrict__ Bz2D = B[2]->data_;
 #ifdef SMILEI_ACCELERATOR_GPU_OACC
         const int sizeofB0 = B[0]->number_of_points_;
         const int sizeofB2 = B[2]->number_of_points_;
-#endif
+#endif*/
         const unsigned int nxp   = n_p[0];
         const unsigned int nxd   = n_d[0]; 
         const unsigned int nyp   = n_p[1];
@@ -352,10 +363,11 @@ void ElectroMagnBC2D_refl::apply( ElectroMagn *EMfields, double, Patch *patch )
         
         // for Bx^(p,d)
 #ifdef SMILEI_ACCELERATOR_GPU_OACC
-        #pragma acc parallel present(Bx2D[0:sizeofB0],)
+        //#pragma acc parallel present(Bx2D[0:sizeofB0],)
+        #pragma acc parallel deviceptr(Bx2D)
         #pragma acc loop gang
 #elif defined( SMILEI_ACCELERATOR_GPU_OMP )
-        #pragma omp target
+        #pragma omp target is_device_ptr(Bx2D)
         #pragma omp teams distribute parallel for
 #endif
         for( unsigned int i=0; i<nxp; i++ ) {
@@ -370,11 +382,12 @@ void ElectroMagnBC2D_refl::apply( ElectroMagn *EMfields, double, Patch *patch )
         
         // for Bz^(d,d)
 #ifdef SMILEI_ACCELERATOR_GPU_OACC
-            #pragma acc parallel present(Bz2D[0:sizeofB2],)
-            #pragma acc loop gang
+        //#pragma acc parallel present(Bz2D[0:sizeofB2],)
+        #pragma acc parallel deviceptr(Bz2D)
+        #pragma acc loop gang
 #elif defined( SMILEI_ACCELERATOR_GPU_OMP )
-            #pragma omp target
-            #pragma omp teams distribute parallel for 
+        #pragma omp target is_device_ptr(Bz2D)
+        #pragma omp teams distribute parallel for
 #endif
         for( unsigned int i=0; i<nxd; i++ ) {
 #ifdef SMILEI_ACCELERATOR_GPU_OACC

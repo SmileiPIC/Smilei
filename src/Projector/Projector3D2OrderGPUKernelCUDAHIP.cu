@@ -366,8 +366,8 @@ namespace cudahip {
                         atomic::LDS::AddNoReturn( &Jx_scratch_space[buffer_copy_id][loc], static_cast<ReductionFloat>( tmp_reduction ) );
                     }
                 }
-                // j=0, k=1..3
-                for( unsigned int k = 1; k < 4; ++k ) {
+                // j=0, k=1..4
+                for( unsigned int k = 1; k < 5; ++k ) {
                     ComputeFloat tmp = crx_p * Sy1[0] * ( static_cast<ComputeFloat>( 0.5 ) * Sz0[k-1]
                                                     + one_third * ( Sz1[k] - Sz0[k-1] ) );
                     ComputeFloat tmp_reduction{};
@@ -382,8 +382,8 @@ namespace cudahip {
                         atomic::LDS::AddNoReturn( &Jx_scratch_space[buffer_copy_id][loc], static_cast<ReductionFloat>( tmp_reduction ) );
                     }
                 }
-                // j=1..3
-                for( unsigned int j = 1; j < 4; ++j ) {
+                // j=1..4
+                for( unsigned int j = 1; j <5; ++j ) {
                     // k=0
                     {
                         ComputeFloat tmp = crx_p * ( static_cast<ComputeFloat>( 0.5 ) * Sz1[0]*Sy0[j-1] 
@@ -399,8 +399,8 @@ namespace cudahip {
                             atomic::LDS::AddNoReturn( &Jx_scratch_space[buffer_copy_id][loc], static_cast<ReductionFloat>( tmp_reduction ) );
                         }
                     }
-                    // k=1..3
-                    for( unsigned int k = 1; k < 4; ++k ) {
+                    // k=1..4
+                    for( unsigned int k = 1; k < 5; ++k ) {
                         ComputeFloat tmp = crx_p * (   Sy0[j-1]*Sz0[k-1]
                                                      + static_cast<ComputeFloat>( 0.5 ) * ( ( Sy1[j] - Sy0[j-1] )*Sz0[k-1] + ( Sz1[k] - Sz0[k-1] )*Sy0[j-1] )
                                                      + one_third * ( Sy1[j] - Sy0[j-1] ) * ( Sz1[k] - Sz0[k-1] ) );
@@ -435,8 +435,8 @@ namespace cudahip {
                         atomic::LDS::AddNoReturn( &Jy_scratch_space[buffer_copy_id][loc], static_cast<ReductionFloat>( tmp_reduction ) );
                     }
                 }
-                // i=0, k=1..3
-                for( unsigned int k = 1; k < 4; ++k ) {
+                // i=0, k=1..4
+                for( unsigned int k = 1; k < 5; ++k ) {
                     ComputeFloat tmp = cry_p * Sx1[0] * ( static_cast<ComputeFloat>( 0.5 ) * Sz0[k-1]
                                                     + one_third * ( Sz1[k] - Sz0[k-1] ) );
                     ComputeFloat tmp_reduction{};
@@ -450,8 +450,8 @@ namespace cudahip {
                         atomic::LDS::AddNoReturn( &Jy_scratch_space[buffer_copy_id][loc], static_cast<ReductionFloat>( tmp_reduction ) );
                     }
                 }
-                // i=1..3
-                for( unsigned int i = 1; i < 4; ++i ) {
+                // i=1..4
+                for( unsigned int i = 1; i < 5; ++i ) {
                     // k=0
                     {
                         ComputeFloat tmp = cry_p * ( static_cast<ComputeFloat>( 0.5 ) * Sz1[0] * Sx0[i-1] 
@@ -467,8 +467,8 @@ namespace cudahip {
                             atomic::LDS::AddNoReturn( &Jy_scratch_space[buffer_copy_id][loc], static_cast<ReductionFloat>( tmp_reduction ) );
                         }
                     }
-                    // k=1..3
-                    for( unsigned int k = 1; k < 4; ++k ) {
+                    // k=1..4
+                    for( unsigned int k = 1; k < 5; ++k ) {
                         ComputeFloat tmp = cry_p * (   Sx0[i-1]*Sz0[k-1]
                                                      + static_cast<ComputeFloat>( 0.5 ) * ( ( Sx1[i] - Sx0[i-1] )*Sz0[k-1] + ( Sz1[k] - Sz0[k-1] )*Sx0[i-1] )
                                                      + one_third * ( Sx1[i] - Sx0[i-1] ) * ( Sz1[k] - Sz0[k-1] ) );
@@ -504,7 +504,7 @@ namespace cudahip {
                     }
                 }
                 // i=0, j=1..3
-                for( unsigned int j = 1; j < 4; ++j ) {
+                for( unsigned int j = 1; j < 5; ++j ) {
                     ComputeFloat tmp = crz_p * Sx1[0] * ( static_cast<ComputeFloat>( 0.5 ) * Sy0[j-1]
                                                     + one_third * ( Sy1[j] - Sy0[j-1] ) );
                     ComputeFloat tmp_reduction{};
@@ -519,7 +519,7 @@ namespace cudahip {
                     }
                 }
                 // i=1..3
-                for( unsigned int i = 1; i < 4; ++i ) {
+                for( unsigned int i = 1; i < 5 ;++i ) {
                     // j=0
                     {
                         ComputeFloat tmp = crz_p * Sy1[0] * ( static_cast<ComputeFloat>( 0.5 ) * Sx0[i-1]
@@ -536,7 +536,7 @@ namespace cudahip {
                         }
                     }
                     // j=1..3
-                    for( unsigned int j = 1; j < 4; ++j ) {
+                    for( unsigned int j = 1; j < 5; ++j ) {
                         ComputeFloat tmp = crz_p * (   Sx0[i-1]*Sy0[j-1]
                                                      + static_cast<ComputeFloat>( 0.5 ) * ( ( Sx1[i] - Sx0[i-1] )*Sy0[j-1] + ( Sy1[j] - Sy0[j-1] )*Sx0[i-1] )
                                                      + one_third * ( Sx1[i] - Sx0[i-1] ) * ( Sy1[j] - Sy0[j-1] ) );
@@ -553,7 +553,6 @@ namespace cudahip {
                     }
                 }
             } // end particle loop
-
             __syncthreads();
 
             // Reduction (no-op when kNBufferCopies=1)
@@ -802,9 +801,9 @@ namespace cudahip {
     // ====================================================================
 
     void
-    currentDepositionKernel3D( double *__restrict__ host_Jx,
-                               double *__restrict__ host_Jy,
-                               double *__restrict__ host_Jz,
+    currentDepositionKernel3D( double *__restrict__ device_Jx,
+                               double *__restrict__ device_Jy,
+                               double *__restrict__ device_Jz,
                                int Jx_size,
                                int Jy_size,
                                int Jz_size,
@@ -813,13 +812,13 @@ namespace cudahip {
                                const double *__restrict__ device_particle_position_z,
                                const short *__restrict__ device_particle_charge,
                                const double *__restrict__ device_particle_weight,
-                               const int *__restrict__ host_bin_index,
+                               const int *__restrict__ device_bin_index,
                                unsigned int x_dimension_bin_count,
                                unsigned int y_dimension_bin_count,
                                unsigned int z_dimension_bin_count,
-                               const double *__restrict__ host_invgf_,
-                               int *__restrict__ host_iold,
-                               const double *__restrict__ host_deltaold_,
+                               const double *__restrict__ device_invgf_,
+                               int *__restrict__ device_iold,
+                               const double *__restrict__ device_deltaold_,
                                const unsigned int number_of_particles,
                                double inv_cell_volume,
                                double dx_inv,
@@ -874,27 +873,25 @@ namespace cudahip {
                         (   KernelFunction,
                             kGridDimension,
                             kBlockDimension,
-                            0, 0,
-                            smilei::tools::gpu::HostDeviceMemoryManagement::GetDevicePointer( host_Jx ),
-                            smilei::tools::gpu::HostDeviceMemoryManagement::GetDevicePointer( host_Jy ),
-                            smilei::tools::gpu::HostDeviceMemoryManagement::GetDevicePointer( host_Jz ),
+                            0, // Shared memory
+                            0, // Stream
+                            // Kernel arguments
+                            device_Jx ,
+                            device_Jy ,
+                            device_Jz ,
                             Jx_size, Jy_size, Jz_size,
                             device_particle_position_x,
                             device_particle_position_y,
                             device_particle_position_z,
                             device_particle_charge,
                             device_particle_weight,
-                            smilei::tools::gpu::HostDeviceMemoryManagement::GetDevicePointer( host_bin_index ),
-                            smilei::tools::gpu::HostDeviceMemoryManagement::GetDevicePointer( host_invgf_ ),
-                            smilei::tools::gpu::HostDeviceMemoryManagement::GetDevicePointer( host_iold ),
-                            smilei::tools::gpu::HostDeviceMemoryManagement::GetDevicePointer( host_deltaold_ ),
-                            static_cast<ComputeFloat>( inv_cell_volume ),
-                            static_cast<ComputePositionFloat>( dx_inv ),
-                            static_cast<ComputePositionFloat>( dy_inv ),
-                            static_cast<ComputePositionFloat>( dz_inv ),
-                            static_cast<ComputeFloat>( dx_ov_dt ),
-                            static_cast<ComputeFloat>( dy_ov_dt ),
-                            static_cast<ComputeFloat>( dz_ov_dt ),
+                            device_bin_index ,
+                            device_invgf_ ,
+                            device_iold ,
+                            device_deltaold_ ,
+                            inv_cell_volume,
+                            dx_inv, dy_inv, dz_inv,
+                            dx_ov_dt, dy_ov_dt, dz_ov_dt,
                             i_domain_begin, j_domain_begin, k_domain_begin,
                             nprimy, nprimz,
                             not_spectral,
@@ -911,26 +908,22 @@ namespace cudahip {
                             0, 0
                        >>>
                        (
-                            smilei::tools::gpu::HostDeviceMemoryManagement::GetDevicePointer( host_Jx ),
-                            smilei::tools::gpu::HostDeviceMemoryManagement::GetDevicePointer( host_Jy ),
-                            smilei::tools::gpu::HostDeviceMemoryManagement::GetDevicePointer( host_Jz ),
+                            device_Jx ,//actually device_jx
+                            device_Jy ,
+                            device_Jz ,
                             Jx_size, Jy_size, Jz_size,
                             device_particle_position_x,
                             device_particle_position_y,
                             device_particle_position_z,
                             device_particle_charge,
                             device_particle_weight,
-                            smilei::tools::gpu::HostDeviceMemoryManagement::GetDevicePointer( host_bin_index ),
-                            smilei::tools::gpu::HostDeviceMemoryManagement::GetDevicePointer( host_invgf_ ),
-                            smilei::tools::gpu::HostDeviceMemoryManagement::GetDevicePointer( host_iold ),
-                            smilei::tools::gpu::HostDeviceMemoryManagement::GetDevicePointer( host_deltaold_ ),
-                            static_cast<ComputeFloat>( inv_cell_volume ),
-                            static_cast<ComputePositionFloat>( dx_inv ),
-                            static_cast<ComputePositionFloat>( dy_inv ),
-                            static_cast<ComputePositionFloat>( dz_inv ),
-                            static_cast<ComputeFloat>( dx_ov_dt ),
-                            static_cast<ComputeFloat>( dy_ov_dt ),
-                            static_cast<ComputeFloat>( dz_ov_dt ),
+                            device_bin_index ,
+                            device_invgf_ ,
+                            device_iold ,
+                            device_deltaold_ ,
+                            inv_cell_volume,
+                            dx_inv, dy_inv, dz_inv,
+                            dx_ov_dt, dy_ov_dt, dz_ov_dt,
                             i_domain_begin, j_domain_begin, k_domain_begin,
                             nprimy, nprimz,
                             not_spectral,
@@ -948,20 +941,20 @@ namespace cudahip {
 
     void
     densityDepositionKernel3D( 
-                                double *__restrict__ host_rho,
+                                double *__restrict__ device_rho,
                                 int rho_size,
                                 const double *__restrict__ device_particle_position_x,
                                 const double *__restrict__ device_particle_position_y,
                                 const double *__restrict__ device_particle_position_z,
                                 const short *__restrict__ device_particle_charge,
                                 const double *__restrict__ device_particle_weight,
-                                const int *__restrict__ host_bin_index,
+                                const int *__restrict__ device_bin_index,
                                 unsigned int x_dimension_bin_count,
                                 unsigned int y_dimension_bin_count,
                                 unsigned int z_dimension_bin_count,
-                                const double *__restrict__ host_invgf_,
-                                int *__restrict__ host_iold,
-                                const double *__restrict__ host_deltaold_,
+                                const double *__restrict__ device_invgf_,
+                                int *__restrict__ device_iold,
+                                const double *__restrict__ device_deltaold_,
                                 const unsigned int number_of_particles,
                                 double inv_cell_volume,
                                 double dx_inv,
@@ -1016,25 +1009,23 @@ namespace cudahip {
         hipLaunchKernelGGL( KernelFunction,
                             kGridDimension,
                             kBlockDimension,
-                            0, 0,
-                            smilei::tools::gpu::HostDeviceMemoryManagement::GetDevicePointer( host_rho ),
+                            0, // Shared memory
+                            0, // Stream
+                            // Kernel arguments
+                            device_rho ,
                             rho_size,
                             device_particle_position_x,
                             device_particle_position_y,
                             device_particle_position_z,
                             device_particle_charge,
                             device_particle_weight,
-                            smilei::tools::gpu::HostDeviceMemoryManagement::GetDevicePointer( host_bin_index ),
-                            smilei::tools::gpu::HostDeviceMemoryManagement::GetDevicePointer( host_invgf_ ),
-                            smilei::tools::gpu::HostDeviceMemoryManagement::GetDevicePointer( host_iold ),
-                            smilei::tools::gpu::HostDeviceMemoryManagement::GetDevicePointer( host_deltaold_ ),
-                            static_cast<ComputeFloat>( inv_cell_volume ),
-                            static_cast<ComputePositionFloat>( dx_inv ),
-                            static_cast<ComputePositionFloat>( dy_inv ),
-                            static_cast<ComputePositionFloat>( dz_inv ),
-                            static_cast<ComputeFloat>( dx_ov_dt ),
-                            static_cast<ComputeFloat>( dy_ov_dt ),
-                            static_cast<ComputeFloat>( dz_ov_dt ),
+                            device_bin_index ,
+                            device_invgf_ ,
+                            device_iold ,
+                            device_deltaold_ ,
+                            inv_cell_volume,
+                            dx_inv, dy_inv, dz_inv,
+                            dx_ov_dt, dy_ov_dt, dz_ov_dt,
                             i_domain_begin, j_domain_begin, k_domain_begin,
                             nprimy, nprimz,
                             not_spectral,
@@ -1050,24 +1041,20 @@ namespace cudahip {
                             0, 0
                        >>>
                        (
-                            smilei::tools::gpu::HostDeviceMemoryManagement::GetDevicePointer( host_rho ),
+                            device_rho , // actually device_rho
                             rho_size,
                             device_particle_position_x,
                             device_particle_position_y,
                             device_particle_position_z,
                             device_particle_charge,
                             device_particle_weight,
-                            smilei::tools::gpu::HostDeviceMemoryManagement::GetDevicePointer( host_bin_index ),
-                            smilei::tools::gpu::HostDeviceMemoryManagement::GetDevicePointer( host_invgf_ ),
-                            smilei::tools::gpu::HostDeviceMemoryManagement::GetDevicePointer( host_iold ),
-                            smilei::tools::gpu::HostDeviceMemoryManagement::GetDevicePointer( host_deltaold_ ),
-                            static_cast<ComputeFloat>( inv_cell_volume ),
-                            static_cast<ComputePositionFloat>( dx_inv ),
-                            static_cast<ComputePositionFloat>( dy_inv ),
-                            static_cast<ComputePositionFloat>( dz_inv ),
-                            static_cast<ComputeFloat>( dx_ov_dt ),
-                            static_cast<ComputeFloat>( dy_ov_dt ),
-                            static_cast<ComputeFloat>( dz_ov_dt ),
+                            device_bin_index ,
+                            device_invgf_ ,
+                            device_iold ,
+                            device_deltaold_ ,
+                            inv_cell_volume,
+                            dx_inv, dy_inv, dz_inv,
+                            dx_ov_dt, dy_ov_dt, dz_ov_dt,
                             i_domain_begin, j_domain_begin, k_domain_begin,
                             nprimy, nprimz,
                             not_spectral,

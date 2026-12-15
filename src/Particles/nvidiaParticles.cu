@@ -370,8 +370,10 @@ namespace detail {
     inline void
     Cluster::computeBinIndex( nvidiaParticles& particle_container, bool cell_sorting )
     {
-        SMILEI_GPU_ASSERT_MEMORY_IS_ON_DEVICE( particle_container.last_index.data() );
-        
+        //SMILEI_GPU_ASSERT_MEMORY_IS_ON_DEVICE( particle_container.last_index.data() );
+        if (particle_container.last_index_device_==nullptr) {
+            ERROR("last_index not allocated on Device")
+        }
         // kClusterwidth should not be hard coded here
         const int kClusterwidth = 4;
         
@@ -775,8 +777,11 @@ nvidiaParticles::nvidiaParticles( const Params& parameters,
 
 nvidiaParticles::~nvidiaParticles() {
     // Manage last_index if allocated on GPU
-    if (smilei::tools::gpu::HostDeviceMemoryManagement::IsHostPointerMappedOnDevice( last_index.data() )) {
-        smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( last_index );
+    //if (smilei::tools::gpu::HostDeviceMemoryManagement::IsHostPointerMappedOnDevice( last_index.data() )) {
+        //smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( last_index );
+    //}
+    if ( last_index_device_ != nullptr ) {
+        smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( last_index_device_ );
     }
 }
 
@@ -1348,12 +1353,14 @@ int nvidiaParticles::prepareBinIndex()
 
     // By definition it should be zero, so this is a redundant assignment
     first_index.back() = 0;
-
+    //printf("last_index_device_ = %p \n ",last_index_device_ );
     // Dont try to allocate 2 times, even if it's harmless, that would be a bug!
-    SMILEI_ASSERT( !smilei::tools::gpu::HostDeviceMemoryManagement::IsHostPointerMappedOnDevice( last_index.data() ) );
+    //SMILEI_ASSERT( last_index_device_ != nullptr );// !smilei::tools::gpu::HostDeviceMemoryManagement::IsHostPointerMappedOnDevice( last_index.data() ) );
 
+    //last index size should be the number of cluster in the patch ie for a domain of 32x32x32 there are 512 clusters of size 4x4x4
+    if (last_index_device_ != nullptr ) { printf ("Error: trying to allocate a second time last_index on the device ( last_index_device_ != nullptr ) \n");}
     // We'll need last_index to be on the GPU.
-    smilei::tools::gpu::HostDeviceMemoryManagement::DeviceAllocate( last_index );
+    smilei::tools::gpu::HostDeviceMemoryManagement::DeviceAllocate( last_index, last_index_device_ );
 
     return 0;
 }
