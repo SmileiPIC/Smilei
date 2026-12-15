@@ -593,6 +593,31 @@ Params::Params( SmileiMPI *smpi, std::vector<std::string> namelistsFiles ) :
         } else if( currentFilter_passes.size() != nDim_field ) {
             ERROR_NAMELIST( "passes in block 'CurrentFilter' must be the same size as the number of field dimensions",  LINK_NAMELIST + std::string("#current-filtering") );
         }
+
+        // Read the booleans requesting a compensation pass after the binomial filter passes.
+        // If a single boolean is provided, it applies to all dimensions, otherwise one boolean per dimension is required.
+        // In any case, an error is thrown if a compensation pass is requested along a dimension with 0 binomial filter passes,
+        // or with the customFIR model.
+        std::vector<unsigned int> compensation_flags;
+        PyTools::extractV( "compensation", compensation_flags, "CurrentFilter", ifilt );
+        if( compensation_flags.size() == 1 ) {
+            compensation_flags.resize( nDim_field, compensation_flags[0] );
+        } else if( compensation_flags.size() != nDim_field ) {
+            ERROR_NAMELIST( "compensation in block 'CurrentFilter' must be of size 1 or the same size as the number of field dimensions",
+                            LINK_NAMELIST + std::string("#current-filtering") );
+        }
+        currentFilter_compensation.assign( nDim_field, false );
+        for( unsigned int idim=0; idim<nDim_field; idim++ ) {
+            currentFilter_compensation[idim] = ( compensation_flags[idim] > 0 );
+            if( currentFilter_compensation[idim] && currentFilter_passes[idim] == 0 ) {
+                ERROR_NAMELIST( "compensation in block 'CurrentFilter' is requested along dimension " << idim << " where passes is 0",
+                                LINK_NAMELIST + std::string("#current-filtering") );
+            }
+            if( currentFilter_compensation[idim] && currentFilter_model == "customFIR" ) {
+                ERROR_NAMELIST( "compensation in block 'CurrentFilter' is only available with the `binomial` model",
+                                LINK_NAMELIST + std::string("#current-filtering") );
+            }
+        }
     }
 
     // Field filter properties
@@ -1177,6 +1202,9 @@ void Params::compute()
     n_cell_per_patch = 1;
 
     multiple_decomposition = PyTools::nComponents( "MultipleDecomposition" )>0;
+    if( use_BTIS3 && multiple_decomposition ) {
+        ERROR_NAMELIST( "B-TIS3 interpolation is not yet implemented with MultipleDecomposition", LINK_NAMELIST + std::string("#main-variables") );
+    }
 
     // compute number of cells & normalized lengths
     for( unsigned int i=0; i<nDim_field; i++ ) {
@@ -1436,7 +1464,8 @@ void Params::print_init()
         if( *std::max_element(std::begin(currentFilter_passes), std::end(currentFilter_passes)) > 0 ) {
             for( unsigned int idim=0 ; idim < nDim_field ; idim++ ){
                 std::string strpass = (currentFilter_passes[idim] > 1 ? "passes" : "pass");
-                MESSAGE( 1, currentFilter_model << " current filtering: " << currentFilter_passes[idim] << " " << strpass << " along dimension " << idim );
+                std::string strcompensation = ( currentFilter_compensation[idim] ? ", with compensation" : "" );
+                MESSAGE( 1, currentFilter_model << " current filtering: " << currentFilter_passes[idim] << " " << strpass << " along dimension " << idim << strcompensation );
             }
         }
     }

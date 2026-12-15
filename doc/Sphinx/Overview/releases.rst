@@ -44,8 +44,12 @@ Changes made in the repository (not released)
   * New 2D and 3D laser block and profile to help using spatial and temporal smoothed-beam.
   * LaserEnvelope model: added PML for solver ``"explicit_reduced_dispersion"`` in 2D and 3D geometry.
   * New ``Laser`` creator: ``LaserCircularFlattenedGaussianAM`` and ``LaserEnvelopeCircularFlattenedGaussianAM`` for ``AMcylindrical`` geometry.
-  * New ``Laser`` creators: ``LaserSquareFlattenedGaussian2D`` and ``LaserEnvelopeSquareFlattenedGaussian2D`` for ``2Dcartesian`` geometry.
+  * New ``Laser`` creators: ``LaserRectangularFlattenedGaussian2D`` and ``LaserEnvelopeRectangularFlattenedGaussian2D`` for ``2Dcartesian`` geometry.
   * New ``Laser`` creators: ``LaserCircularFlattenedGaussian3D`` and ``LaserEnvelopeCircularFlattenedGaussian3D`` for ``3Dcartesian`` geometry.
+  * New ``Laser`` creators: ``LaserRectangularFlattenedGaussian3D`` and ``LaserEnvelopeRectangularFlattenedGaussian3D`` for ``3Dcartesian`` geometry.
+  * New ``Laser`` creator: ``LaserFromLasyAM`` and ``LaserEnvelopeFromLasyAM`` for ``AMcylindrical`` geometry.
+  * New ``Laser`` creator ``LaserLaguerreGaussianAM`` for ``AMcylindrical`` geometry.
+  * Binomial current filter: optional compensation pass (``compensation`` in ``CurrentFilter``).
 
 * **Bug fixes**:
 
@@ -71,6 +75,7 @@ Changes made in the repository (not released)
   * Fix PML envelope size definition in 3D geometry.
   * Fix bug of repeated RNG seed  when the moving window is active.
   * Fixed bug when ``custom_oversize`` is used in ``AMcylindrical`` geometry: now that parameter acts only on the longitudinal direction.
+  * Improvement of the Gauss' law residual for the ``CurrentFilter`` in ``AMcylindrical`` geometry.
 
 * **Experimental**
 

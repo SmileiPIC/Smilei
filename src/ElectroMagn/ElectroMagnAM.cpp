@@ -510,6 +510,87 @@ void ElectroMagnAM::initPoisson_init_phi_r_p_Ap( unsigned int imode ){
 
 }
 
+void ElectroMagnAM::initPoisson_axis_r_p( unsigned int imode )
+{
+    if( !isYmin ) {
+        return;
+    }
+    const unsigned int nl_p   = dimPrim[0];
+    const unsigned int j_axis = oversize[1];
+    cField2D *rho             = rho_AM_[imode];
+    double dr_sq_dl           = dr*dr*dl;
+    // Axis row: the axis cell has an effective radius dr/8 (as invR on axis in PatchAM and in the projectors,
+    // i.e. a cell volume pi*(dr/2)^2*dl). This keeps the operator symmetric (needed by conjugate gradient)
+    // and consistent with the Yee divergence on axis, div_perp E = 4 Er(r=dr/2)/dr.
+    // Modes > 0 vanish on axis (Dirichlet condition), so their residual is kept null there.
+    double axis_weight = ( imode == 0 ) ? 0.125 : 0.;
+    for( unsigned int i=0; i<nl_p; i++ ) {
+        ( *r_AM_ )( i, j_axis ) = -(( *rho )( i, j_axis ))*axis_weight*dr_sq_dl;
+        ( *p_AM_ )( i, j_axis ) = ( *r_AM_ )( i, j_axis );
+        // nodes below axis are not unknowns of the problem
+        for( unsigned int j=0; j<j_axis; j++ ) {
+            ( *r_AM_ )( i, j ) = 0.;
+            ( *p_AM_ )( i, j ) = 0.;
+        }
+    }
+}
+
+void ElectroMagnAM::initPoisson_border_r_p_Ap()
+{
+    // Dirichlet condition phi = 0 on the borders of the domain: the nodes from the border (r = r_max, or the
+    // first/last ghost node along x) outward are not unknowns, their r, p and Ap are kept null.
+    // Otherwise they evolve with the iterations without being included in the scalar products, the operator seen by
+    // conjugate gradient is not symmetric and the iterations depend on the patch decomposition.
+    zero_Poisson_border_nodes( r_AM_ );
+    zero_Poisson_border_nodes( p_AM_ );
+    zero_Poisson_border_nodes( Ap_AM_ );
+}
+
+void ElectroMagnAM::zero_Poisson_border_nodes( cField *field_to_zero )
+{
+    cField2D *field = static_cast<cField2D *>( field_to_zero );
+    const unsigned int nl_p = dimPrim[0];
+    const unsigned int nr_p = dimPrim[1];
+    if( isYmax ) {
+        for( unsigned int i=0; i<nl_p; i++ ) {
+            for( unsigned int j=index_max_p_[1]+1; j<nr_p; j++ ) {
+                ( *field )( i, j ) = 0.;
+            }
+        }
+    }
+    if( isXmin ) {
+        for( unsigned int j=0; j<nr_p; j++ ) {
+            ( *field )( 0, j ) = 0.;
+        }
+    }
+    if( isXmax ) {
+        for( unsigned int j=0; j<nr_p; j++ ) {
+            ( *field )( nl_p-1, j ) = 0.;
+        }
+    }
+}
+
+void ElectroMagnAM::apply_axis_parity_to_phi( unsigned int imode )
+{
+    // phi_m(-r) = (-1)^m phi_m(r), with phi_m = 0 on axis for m > 0: fill the nodes below axis,
+    // so that the fields computed below axis satisfy the boundary conditions on axis
+    // El_m(-r) = (-1)^m El_m(r), Er_m(-r) = -(-1)^m Er_m(r), Et_m(-r) = -(-1)^m Et_m(r)
+    if( !isYmin ) {
+        return;
+    }
+    const unsigned int nl_p   = dimPrim[0];
+    const unsigned int j_axis = oversize[1];
+    double parity_sign        = ( imode % 2 == 0 ) ? 1. : -1.;
+    for( unsigned int i=0; i<nl_p; i++ ) {
+        if( imode > 0 ) {
+            ( *phi_AM_ )( i, j_axis ) = 0.;
+        }
+        for( unsigned int j=1; j<=j_axis; j++ ) {
+            ( *phi_AM_ )( i, j_axis-j ) = parity_sign * ( *phi_AM_ )( i, j_axis+j );
+        }
+    }
+}
+
 
 double ElectroMagnAM::compute_r()
 {
@@ -560,10 +641,15 @@ void ElectroMagnAM::compute_Ap_relativistic_Poisson_AM( Patch *patch, double gam
     // Axis BC
     if( patch->isYmin() ) {
         unsigned int j=2;
-        j_ = (double)( j_glob_+j+0.5);
-        for( unsigned int i=i_min; i<i_max; i++ ) { // radial and azimuthal derivative are zero on axis r=0 (p = phi is all on primal grid)
-            ( *Ap_AM_ )( i, j )= j_ * dr_sq_ov_dl_ov_gamma_sq * (          ( *p_AM_ )( i-1, j   )-2.*   ( *p_AM_ )( i, j   )+         ( *p_AM_ )( i+1, j ) )
-                               + j_ * dl * 2.                 * (                                       ( *p_AM_ )( i, j+1 )-         ( *p_AM_ )( i  , j)  );
+        // Finite volume on the axis cell (radius dr/2): effective radius dr/8, flux through r = dr/2.
+        // Multiplied by r_eff*dr*dl like the other rows, so the operator stays symmetric
+        // (coupling 0.5*dl with row j+1, as row j+1 has with the axis) as required by conjugate gradient.
+        // Modes > 0 are zero on axis (Dirichlet): p = r = 0 there, A*p is kept 0 on the axis row.
+        const double axis_weight = ( imode == 0 ) ? 0.125 : 0.;
+        const double axis_flux   = ( imode == 0 ) ? 0.5*dl : 0.;
+        for( unsigned int i=i_min; i<i_max; i++ ) {
+            ( *Ap_AM_ )( i, j )= axis_weight * dr_sq_ov_dl_ov_gamma_sq * ( ( *p_AM_ )( i-1, j )-2.*( *p_AM_ )( i, j )+( *p_AM_ )( i+1, j ) )
+                               + axis_flux                             * ( ( *p_AM_ )( i, j+1 )-( *p_AM_ )( i, j ) );
         }
     }
 
@@ -588,6 +674,8 @@ void ElectroMagnAM::compute_Ap_relativistic_Poisson_AM( Patch *patch, double gam
         ( *Ap_AM_ )( nl_p-1, nr_p-1 )= 0.;
     }
 
+    // Dirichlet border nodes are not unknowns (see initPoisson_border_r_p_Ap)
+    zero_Poisson_border_nodes( Ap_AM_ );
 
 } // compute_pAp
 
@@ -620,10 +708,12 @@ void ElectroMagnAM::compute_Ap_Poisson_AM( Patch *patch, unsigned int imode )
     // Axis BC
     if( patch->isYmin() ) {
         unsigned int j=2;
-        j_ = (double)( j_glob_+j+0.5);
-        for( unsigned int i=i_min; i<i_max; i++ ) { // radial and azimuthal derivative are zero on axis r=0 (p = phi is all on primal grid)
-            ( *Ap_AM_ )( i, j )= j_ * dr_sq_ov_dl             * (          ( *p_AM_ )( i-1, j   )-2.*   ( *p_AM_ )( i, j   )+         ( *p_AM_ )( i+1, j ) )
-                               + j_ * dl * 2.                 * (                                       ( *p_AM_ )( i, j+1 )-         ( *p_AM_ )( i  , j)  );
+        // same axis treatment as in compute_Ap_relativistic_Poisson_AM
+        const double axis_weight = ( imode == 0 ) ? 0.125 : 0.;
+        const double axis_flux   = ( imode == 0 ) ? 0.5*dl : 0.;
+        for( unsigned int i=i_min; i<i_max; i++ ) {
+            ( *Ap_AM_ )( i, j )= axis_weight * dr_sq_ov_dl * ( ( *p_AM_ )( i-1, j )-2.*( *p_AM_ )( i, j )+( *p_AM_ )( i+1, j ) )
+                               + axis_flux                 * ( ( *p_AM_ )( i, j+1 )-( *p_AM_ )( i, j ) );
         }
     }
 
@@ -648,6 +738,8 @@ void ElectroMagnAM::compute_Ap_Poisson_AM( Patch *patch, unsigned int imode )
         ( *Ap_AM_ )( nl_p-1, nr_p-1 )= 0.;
     }
 
+    // Dirichlet border nodes are not unknowns (see initPoisson_border_r_p_Ap)
+    zero_Poisson_border_nodes( Ap_AM_ );
 
 } // compute_pAp
 
@@ -749,6 +841,9 @@ void ElectroMagnAM::initE_relativistic_Poisson_AM( double gamma_mean, unsigned i
     // Compute the fields El, Er and Et
     // ------------------------------------------
 
+    // phi below axis from its parity, phi_m = 0 on axis for m > 0
+    apply_axis_parity_to_phi( imode );
+
     // El
     MESSAGE( 1, "Computing El from scalar potential, relativistic Poisson problem" );
     for( unsigned int i=1; i<nl_d-1; i++ ) {
@@ -784,9 +879,7 @@ void ElectroMagnAM::initE_relativistic_Poisson_AM( double gamma_mean, unsigned i
             for( unsigned int i=0 ; i<nl_p  ; i++ ) {
                 ( *ErAM )( i, j )= -( *ErAM )( i, j+1 );
             }
-            for( unsigned int i=0 ; i<nl_d ; i++ ) {
-                ( *ElAM )( i, j ) = ( *ElAM )( i, j+1 ) ; //( *ElAM )( i, j ) = ( *ElAM )( i, j+1 ) ;  // not sure about this one
-            }
+            // El on axis is computed from phi on axis, which is an unknown of the relativistic Poisson problem
         } else if( imode==1 ) {
             for( unsigned int i=0 ; i<nl_d  ; i++ ) {
                 ( *ElAM )( i, j )= 0;
@@ -830,6 +923,9 @@ void ElectroMagnAM::initE_Poisson_AM( unsigned int imode )
     // Compute the fields El, Er and Et
     // ------------------------------------------
 
+    // phi below axis from its parity, phi_m = 0 on axis for m > 0
+    apply_axis_parity_to_phi( imode );
+
     // El
     MESSAGE( 1, "Computing El from scalar potential, Poisson problem" );
     for( unsigned int i=1; i<nl_d-1; i++ ) {
@@ -865,9 +961,7 @@ void ElectroMagnAM::initE_Poisson_AM( unsigned int imode )
             for( unsigned int i=0 ; i<nl_p  ; i++ ) {
                 ( *ErAM )( i, j )= -( *ErAM )( i, j+1 );
             }
-            for( unsigned int i=0 ; i<nl_d ; i++ ) {
-                ( *ElAM )( i, j ) = ( *ElAM )( i, j+1 ) ; //( *ElAM )( i, j ) = ( *ElAM )( i, j+1 ) ;  // not sure about this one
-            }
+            // El on axis is computed from phi on axis, which is an unknown of the Poisson problem
         } else if( imode==1 ) {
             for( unsigned int i=0 ; i<nl_d  ; i++ ) {
                 ( *ElAM )( i, j )= 0;
@@ -1190,6 +1284,25 @@ void ElectroMagnAM::sum_rel_fields_to_em_fields_AM( Params &params, unsigned int
         }
     }
 
+    // B-TIS3 fields: add the contribution of the relativistic fields, combining
+    // B at t+dt/2 (already added to B) and B at t-dt/2 (already added to B_m) as in centerMagneticFields
+    if( use_BTIS3 ) {
+        cField2D *Br_BTIS3 = Br_mBTIS3[imode];
+        cField2D *Bt_BTIS3 = Bt_mBTIS3[imode];
+        // Br^(p,p) for B-TIS3 interpolation
+        for( unsigned int i=1 ; i<nl_p-1 ; i++ ) {
+            for( unsigned int j=0 ; j<nr_p ; j++ ) {
+                ( *Br_BTIS3 )( i, j ) += 0.5 * ( ( *Br_rel_t_plus_halfdt )( i+1, j ) + ( *Br_rel_t_minus_halfdt )( i, j ) );
+            }
+        }
+        // Bt^(p,d) for B-TIS3 interpolation
+        for( unsigned int i=1 ; i<nl_p-1 ; i++ ) {
+            for( unsigned int j=0 ; j<nr_d-1 ; j++ ) {
+                ( *Bt_BTIS3 )( i, j ) += 0.5 * ( ( *Bt_rel_t_plus_halfdt )( i+1, j ) + ( *Bt_rel_t_minus_halfdt )( i, j ) );
+            }
+        }
+    }
+
 } // sum_rel_fields_to_em_fields
 
 void ElectroMagnAM::sum_Poisson_fields_to_em_fields_AM( unsigned int imode )
@@ -1479,6 +1592,25 @@ void ElectroMagnAM::centerMagneticFields()
 // ---------------------------------------------------------------------------------------------------------------------
 void ElectroMagnAM::binomialCurrentFilter(unsigned int ipass, std::vector<unsigned int> passes)
 {
+    // Compared to the binomial filtering in Cartesian geometry, in AMcylindrical geometry
+    // a special treatment is needed to ensure that the filter commutes with the discretized divergence.
+    // Maxwell-Ampère: d/dt[E = rot B - filter(J)]
+    // -> d/dt [div E] = - div [filtered (J)]. 
+    // Without filtering d/dt(div E) = - div [J] = d/dt(rho)
+    // -> d/dt(div E-rho)=0. 
+    // With a linear filter, independent of time, commuting with the discretized divergence
+    // (discretized as in the Maxwell-Ampère solver) we have
+    // d/dt[div E-filtered(rho)].
+    // If this condition is not satisfied, the field E obtained from filtered(J)
+    // will behave as if there was an additional rho, that is not compatible with filtered (J).
+    // The derivatives along x (and the Cartesian derivatives in the Cartesian solvers)
+    // already commute with the discretized divergence, so no modification is needed.
+    // In AMcylindrical geometry, a special treatment (implemented below) is needed in the filtering along R.
+    // This filtering is compatible with Maxwell-solvers 
+    // that change the stencils only in the Maxwell-Faraday equation
+    // This filter is time-independent, so it is compatible 
+    // with solvers using a time-filtering like the Friedman filter 
+
     const unsigned int nl_p = dimPrim[0];
     const unsigned int nr_p = dimPrim[1];
     const unsigned int nl_d = dimDual[0];
@@ -1527,91 +1659,9 @@ void ElectroMagnAM::binomialCurrentFilter(unsigned int ipass, std::vector<unsign
             }
         }
 
-        // applying a single pass of the binomial filter along Y
+        // applying a single pass of the binomial filter along R, in conservative form (see radialBinomialCurrentFilterPass)
         if (ipass < passes[1]){
-
-            double qp[nr_p], qm[nr_p]; // Coefficient to retrieve proper binomial stencil along r in cylindrical geometry.
-            complex<double> temp[nl_d];
-            for( unsigned int j=isYmin*2+1; j<nr_p-1; j++ ) {
-                qp[j] = 1.+dr*invR[j];
-                qm[j] = 1.-dr*invR[j];
-            }
-
-            double qdp[nr_d], qdm[nr_d];
-            for( unsigned int j=isYmin*3; j<nr_d-1; j++ ) {
-                qdp[j] = 1.+dr*invRd[j];
-                qdm[j] = 1.-dr*invRd[j];
-            }
-
-            //Jl
-            if(isYmin){
-                int j0 = 3;
-                for( unsigned int i=1; i<nl_d-1; i++ ) {
-                    temp[i] = ( qm[j0]*( *Jl )( i, j0-1) + qp[j0]*( *Jl )( i, j0) )*0.25;
-                }
-            }
-            for( unsigned int i=1; i<nl_d-1; i++ ) {
-                for( unsigned int j=isYmin*2+1; j<nr_p-1; j++ ) {
-                        ( *Jl )( i, j) = ( qm[j]*( *Jl )( i, j) + qp[j]*( *Jl )( i, j+1) )*0.5;
-                }
-            }
-            for( unsigned int i=1; i<nl_d-1; i++ ) {
-                for(  int j=nr_p-2; j>isYmin*2+1; j-- ) {
-                        ( *Jl )( i, j) = ( ( *Jl )( i, j) + ( *Jl )( i, j-1)  )*0.5;
-                }
-            }
-            if(isYmin){
-                int j0 = 3;
-                for( unsigned int i=1; i<nl_d-1; i++ ) {
-                        ( *Jl )( i, j0) = 0.5*( *Jl )( i, j0) + temp[i];
-                }
-            }
-            //Jr
-            if(isYmin){
-                int j0 = 4;
-                for( unsigned int i=1; i<nl_p-1; i++ ) {
-                    temp[i] = ( qdm[j0]*( *Jr )( i, j0-1) + qdp[j0]*( *Jr )( i, j0) )*0.25;
-                }
-            }
-            for( unsigned int i=1; i<nl_p-1; i++ ) {
-                for( unsigned int j=isYmin*3+1; j<nr_d-1; j++ ) {
-                        ( *Jr )( i, j) = ( qdp[j]*( *Jr )( i, j) + qdm[j]*( *Jr )( i, j+1) )*0.5;
-                }
-            }
-            for( unsigned int i=1; i<nl_p-1; i++ ) {
-                for(  int j=nr_d-2; j>isYmin*3+1; j-- ) {
-                        ( *Jr )( i, j) = ( ( *Jr )( i, j) + ( *Jr )( i, j-1) )*0.5;
-                }
-            }
-            if(isYmin){
-                int j0 = 4;
-                for( unsigned int i=1; i<nl_p-1; i++ ) {
-                        ( *Jr )( i, j0) = 0.5*( *Jr )( i, j0) + temp[i];
-                }
-            }
-            //Jt
-            if(isYmin){
-                int j0 = 3;
-                for( unsigned int i=1; i<nl_p-1; i++ ) {
-                    temp[i] = ( qm[j0]*( *Jt )( i, j0-1) + qp[j0]*( *Jt )( i, j0) )*0.25;
-                }
-            }
-            for( unsigned int i=1; i<nl_p-1; i++ ) {
-                for( unsigned int j=isYmin*2+1; j<nr_p-1; j++ ) {
-                        ( *Jt )( i, j) = ( qp[j]*( *Jt )( i, j) + qm[j]*( *Jt )( i, j+1) )*0.5;
-                }
-            }
-            for( unsigned int i=1; i<nl_p-1; i++ ) {
-                for(  int j=nr_p-2; j>isYmin*2+1; j-- ) {
-                        ( *Jt )( i, j) = ( ( *Jt )( i, j) + ( *Jt )( i, j-1) )*0.5;
-                }
-            }
-            if(isYmin){
-                int j0 = 3;
-                for( unsigned int i=1; i<nl_p-1; i++ ) {
-                        ( *Jt )( i, j0) = 0.5*( *Jt )( i, j0) + temp[i];
-                }
-            }
+            radialBinomialCurrentFilterPass( Jl, Jr, Jt, imode, 1. );
         }
 
         //cField2D *tmp   = new cField2D( dimPrim, 0, false );
@@ -1649,6 +1699,135 @@ void ElectroMagnAM::binomialCurrentFilter(unsigned int ipass, std::vector<unsign
         //    }
         //}
         //delete tmp;
+    }
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Apply a single pass of the binomial filter along R on the currents of the mode imode
+// The filter is written in conservative form, as an exchange of charge between neighbouring rings,
+// so that div(filtered J) = filtered div(J): charge conservation is kept, also on the axis.
+// V_j = r_j dr is the volume (divided by dl dtheta) of the ring around the primal point j,
+// the axis cell being the disk r < dr/2 (V = dr^2/8).
+// A density-like quantity f (e.g. Jl) is filtered as
+//   V_j f~_j = V_j f_j + K_{j+1/2} (f_{j+1}-f_j) - K_{j-1/2} (f_j-f_{j-1}),
+// where K_{j+1/2} (interface_exchange_weight) is the weight of the exchange between the rings j and j+1
+// through their interface at r_{j+1/2}.
+// The term K_{j+1/2} (f_{j+1}-f_j) is added to V_j f_j and subtracted from V_{j+1} f_{j+1}:
+// what ring j gains, ring j+1 loses, so the sum over j of V_j f_j does not change.
+// The choice K_{j+1/2} = dr r_{j+1/2}/4 gives
+//   f~_j = [ (r_{j-1/2}/r_j) f_{j-1} + 2 f_j + (r_{j+1/2}/r_j) f_{j+1} ] / 4,
+// which is the binomial stencil (1,2,1)/4 far from the axis, where r_{j-1/2}/r_j and r_{j+1/2}/r_j tend to 1.
+// To keep div(filtered J) = filtered div(J), the three components are filtered with the same exchanges:
+// - Jl is filtered as f;
+// - Jt enters r div(J) without the factor r, so Jt/V_j is filtered as f and then multiplied back by V_j;
+// - Jr is filtered through the flux Phi = r Jr: Phi~_{j+1/2} = Phi_{j+1/2} + K_{j+1/2} (d_{j+1}-d_j),
+//   where d_j = (Phi_{j+1/2}-Phi_{j-1/2})/V_j is the radial part of div(J) in the ring j.
+// On the axis:
+// - mode 0: K_{1/2} = dr^2/16, half the value given by the formula above, which would flip the sign
+//   of the shortest-wavelength radial modulation next to the axis instead of damping it;
+// - modes > 0: K_{1/2} = 0 (no exchange through r = dr/2), because the axis cell is not part of
+//   the Gauss law of the solver for these modes.
+// The exchange weights are multiplied by exchange_weight_factor: 1 for a binomial pass,
+// -N for the compensation pass following N binomial passes.
+// ---------------------------------------------------------------------------------------------------------------------
+void ElectroMagnAM::radialBinomialCurrentFilterPass( cField2D *Jl, cField2D *Jr, cField2D *Jt, unsigned int imode, double exchange_weight_factor )
+{
+    const unsigned int nl_p = dimPrim[0];
+    const unsigned int nr_p = dimPrim[1];
+    const unsigned int nl_d = dimDual[0];
+    const unsigned int nr_d = dimDual[1];
+
+    const unsigned int j_axis = 2; // primal index of the axis on the axis patch
+
+    double volume[nr_p], r_dual[nr_d], interface_exchange_weight[nr_d];
+    for( unsigned int j=0; j<nr_p; j++ ) {
+        volume[j] = std::abs( (double)( j_glob_+(int)j ) )*dr*dr;
+    }
+    for( unsigned int j=0; j<nr_d; j++ ) {
+        r_dual[j]                    = std::abs( ( (double)( j_glob_+(int)j ) - 0.5 )*dr );
+        interface_exchange_weight[j] = exchange_weight_factor*0.25*dr*r_dual[j];
+    }
+    if( isYmin ) {
+        volume[j_axis]                      = 0.125*dr*dr;
+        interface_exchange_weight[j_axis+1] = ( imode==0 ) ? exchange_weight_factor*dr*dr/16. : 0.;
+    }
+
+    // first primal point updated and first primal point used to compute a flux
+    const unsigned int j_first_updated = isYmin ? ( imode==0 ? j_axis : j_axis+1 ) : 1;
+    const unsigned int j_first_flux    = isYmin ? j_axis : 0;
+    complex<double> flux[nr_d], divergence[nr_p];
+
+    //Jl
+    for( unsigned int i=1; i<nl_d-1; i++ ) {
+        for( unsigned int j=j_first_flux; j<nr_p-1; j++ ) {
+            flux[j+1] = interface_exchange_weight[j+1]*( ( *Jl )( i, j+1 ) - ( *Jl )( i, j ) );
+        }
+        for( unsigned int j=j_first_updated; j<nr_p-1; j++ ) {
+            complex<double> flux_below = ( j > j_first_flux ) ? flux[j] : 0.;
+            ( *Jl )( i, j ) += ( flux[j+1] - flux_below )/volume[j];
+        }
+    }
+
+    //Jt (the axis value is not modified: zero for mode 0, not used by the solver for modes > 0)
+    const unsigned int j_first_flux_Jt = isYmin ? j_axis+1 : 0;
+    for( unsigned int i=1; i<nl_p-1; i++ ) {
+        for( unsigned int j=j_first_flux_Jt; j<nr_p-1; j++ ) {
+            flux[j+1] = interface_exchange_weight[j+1]*( ( *Jt )( i, j+1 )/volume[j+1] - ( *Jt )( i, j )/volume[j] );
+        }
+        for( unsigned int j=( isYmin ? j_axis+1 : 1 ); j<nr_p-1; j++ ) {
+            complex<double> flux_below = ( j > j_first_flux_Jt ) ? flux[j] : 0.;
+            ( *Jt )( i, j ) += flux[j+1] - flux_below;
+        }
+    }
+
+    //Jr: d_j = (Phi_{j+1/2}-Phi_{j-1/2})/V_j, then Phi~_{j+1/2} = Phi_{j+1/2} + K_{j+1/2} (d_{j+1}-d_j)
+    const unsigned int j_first_updated_dual = isYmin ? ( imode==0 ? j_axis+1 : j_axis+2 ) : 1;
+    for( unsigned int i=1; i<nl_p-1; i++ ) {
+        for( unsigned int j=j_first_flux; j<nr_p; j++ ) {
+            complex<double> flux_below = ( isYmin && j==j_axis ) ? 0. : r_dual[j]*( *Jr )( i, j );
+            divergence[j] = ( r_dual[j+1]*( *Jr )( i, j+1 ) - flux_below )/volume[j];
+        }
+        for( unsigned int j=j_first_updated_dual; j<nr_d-1; j++ ) {
+            ( *Jr )( i, j ) += interface_exchange_weight[j]*( divergence[j] - divergence[j-1] )/r_dual[j];
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Apply the compensation pass after the passes of the binomial filter on currents
+// ---------------------------------------------------------------------------------------------------------------------
+void ElectroMagnAM::binomialCurrentFilterCompensation( std::vector<unsigned int> passes, std::vector<bool> compensation )
+{
+    for( unsigned int imode=0 ; imode<nmodes ; imode++ ) {
+        cField2D *Jl = static_cast<cField2D *>( Jl_[imode] );
+        cField2D *Jr = static_cast<cField2D *>( Jr_[imode] );
+        cField2D *Jt = static_cast<cField2D *>( Jt_[imode] );
+
+        // along X: f_i <- f_i - (N/4) ( f_{i-1} - 2 f_i + f_{i+1} ) after N binomial passes,
+        // i.e. the weights (-N/4, 1+N/2, -N/4); external points are treated by exchange
+        if( compensation[0] ) {
+            const double compensation_weight = 0.25*passes[0];
+            cField2D *currents[3] = { Jl, Jr, Jt };
+            for( unsigned int icomponent=0; icomponent<3; icomponent++ ) {
+                cField2D *J = currents[icomponent];
+                const unsigned int nl = J->dims_[0];
+                const unsigned int nr = J->dims_[1];
+                // values before the compensation pass
+                cField2D *J_before = new cField2D( J->dims_ );
+                J_before->copyFrom( J );
+                for( unsigned int i=1; i<nl-1; i++ ) {
+                    for( unsigned int j=0; j<nr; j++ ) {
+                        ( *J )( i, j ) = ( *J_before )( i, j ) - compensation_weight*( ( *J_before )( i-1, j ) - 2.*( *J_before )( i, j ) + ( *J_before )( i+1, j ) );
+                    }
+                }
+                delete J_before;
+            }
+        }
+
+        // along R: radial pass in conservative form, with the exchange weights multiplied by -N
+        if( compensation[1] ) {
+            radialBinomialCurrentFilterPass( Jl, Jr, Jt, imode, -1.*passes[1] );
+        }
     }
 }
 

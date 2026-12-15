@@ -180,6 +180,8 @@ public:
 
     //! Current spatial filter: number of binomial passes
     std::vector<unsigned int> currentFilter_passes;
+    // Whether a compensation pass follows the binomial passes, for each dimension
+    std::vector<bool> currentFilter_compensation;
     std::string currentFilter_model;
     std::vector<double> currentFilter_kernelFIR;
 

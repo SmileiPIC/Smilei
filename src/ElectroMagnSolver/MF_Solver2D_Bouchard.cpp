@@ -87,7 +87,8 @@ void MF_Solver2D_Bouchard::operator() ( ElectroMagn* fields )
                                                                fields->Ex_->data(); // [x * ny_p + y] : dual in x   primal in y,z
     const double *const __restrict__ Ey2D = isEFilterApplied ? fields->filter_->Ey_[0]->data() :
                                                                fields->Ey_->data(); // [x * ny_d + y] : dual in y   primal in x,z
-    const double *const __restrict__ Ez2D = fields->Ez_->data();                    // [x * ny_p + y] : dual in z   primal in x,y
+    const double *const __restrict__ Ez2D = isEFilterApplied ? fields->filter_->Ez_[0]->data() :
+                                                               fields->Ez_->data(); // [x * ny_p + y] : dual in z   primal in x,y
     double *const __restrict__ Bx2D       = fields->Bx_->data();                    // [x * ny_d + y] : dual in y,z primal in x
     double *const __restrict__ By2D       = fields->By_->data();                    // [x * ny_p + y] : dual in x,z primal in y
     double *const __restrict__ Bz2D       = fields->Bz_->data();                    // [x * ny_d + y] : dual in x,y primal in z
