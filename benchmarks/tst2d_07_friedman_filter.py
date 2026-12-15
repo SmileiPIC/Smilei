@@ -99,7 +99,7 @@ CurrentFilter(
 
 FieldFilter(
     model = "Friedman",
-    theta = 0.3,
+    theta = 0.3, # warning: the CFL stability condition changes with this parameter
 )
 
 Species(

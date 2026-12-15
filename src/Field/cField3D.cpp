@@ -190,8 +190,8 @@ void cField3D::allocateDims( unsigned int mainDim, bool isPrimal )
 // ---------------------------------------------------------------------------------------------------------------------
 void cField3D::shift_x( unsigned int delta )
 {
-    memmove( &( data_3D[0][0] ), &( data_3D[delta][0] ), ( dims_[1]*dims_[0]-delta*dims_[1] )*sizeof( complex<double> ) );
-    memset( &( data_3D[dims_[0]-delta][0] ), 0, delta*dims_[1]*sizeof( complex<double> ) );
+    memmove( &( data_3D[0][0][0] ), &( data_3D[delta][0][0] ), ( dims_[2]*dims_[1]*dims_[0]-delta*dims_[2]*dims_[1] )*sizeof( complex<double> ) );
+    memset( &( data_3D[dims_[0]-delta][0][0] ), 0, delta*dims_[1]*dims_[2]*sizeof( complex<double> ) );
     
 }
 
