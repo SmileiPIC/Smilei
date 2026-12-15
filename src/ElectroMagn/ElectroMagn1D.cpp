@@ -377,7 +377,7 @@ void ElectroMagn1D::initE_relativistic_Poisson( Patch *patch, double gamma_mean 
 
 
 
-    for( unsigned int i=1; i<nx_p-1; i++ ) {
+    for( unsigned int i=1; i<nx_d-1; i++ ) {
         ( *Ex1D )( i ) = ( ( *phi_ )( i-1 )-( *phi_ )( i ) )/dx/gamma_mean/gamma_mean;
     }
 
@@ -754,6 +754,32 @@ void ElectroMagn1D::customFIRCurrentFilter(unsigned int ipass, std::vector<unsig
             ( *Jz1D )( i ) *= m ;
         }
         delete tmp;
+    }
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Apply the compensation pass after the passes of the binomial filter on currents
+// ---------------------------------------------------------------------------------------------------------------------
+void ElectroMagn1D::binomialCurrentFilterCompensation( std::vector<unsigned int> passes, std::vector<bool> compensation )
+{
+    // after N binomial passes along a direction: f_i <- f_i - (N/4) ( f_{i-1} - 2 f_i + f_{i+1} ),
+    // i.e. the weights (-N/4, 1+N/2, -N/4); external points are treated by exchange
+    Field1D *currents[3] = { static_cast<Field1D *>( Jx_ ), static_cast<Field1D *>( Jy_ ), static_cast<Field1D *>( Jz_ ) };
+    for( unsigned int icomponent=0; icomponent<3; icomponent++ ) {
+        Field1D *J = currents[icomponent];
+        const unsigned int nx = J->dims_[0];
+        // values before the compensation pass
+        Field1D *J_before = new Field1D( J->dims_ );
+
+        // along X
+        if( compensation[0] ) {
+            const double compensation_weight = 0.25*passes[0];
+            J_before->copyFrom( J );
+            for( unsigned int i=1; i<nx-1; i++ ) {
+                ( *J )( i ) = ( *J_before )( i ) - compensation_weight*( ( *J_before )( i-1 ) - 2.*( *J_before )( i ) + ( *J_before )( i+1 ) );
+            }
+        }
+        delete J_before;
     }
 }
 

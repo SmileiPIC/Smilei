@@ -736,6 +736,7 @@ which parameters are controlled in the following block::
   CurrentFilter(
       model = "binomial",
       passes = [0],
+      compensation = [False],
       kernelFIR = [0.25,0.5,0.25]
   )
 
@@ -755,6 +756,21 @@ which parameters are controlled in the following block::
 
   The number of passes (at each timestep) given for each dimension.
   If the list is of length 1, the same number of passes is assumed for all dimensions.
+
+.. py:data:: compensation
+
+  :type: A python list of booleans.
+  :default: ``[False]``
+
+  Whether a :ref:`compensation pass <multipassBinomialFilter>` follows the passes
+  of the ``"binomial"`` model, for each dimension. It reduces the attenuation of the
+  long wavelengths by the filter.
+  The compensation is one additional pass, not included in the number of ``passes``:
+  with ``passes = [N]`` and ``compensation = [True]``, :math:`N` binomial passes are applied,
+  followed by one compensation pass, whose kernel depends on :math:`N`.
+  If the list is of length 1, the same value is assumed for all dimensions.
+  A compensation pass cannot be requested along a dimension with 0 binomial filter passes.
+  The compensation is not available with the ``"customFIR"`` model.
 
 .. py:data:: kernelFIR
 
@@ -792,6 +808,8 @@ which parameters are controlled in the following block::
   :default: ``0.``
 
   The :math:`\theta` parameter (between 0 and 1) of Friedman's method.
+  Note that, as underlined in `Greenwood et al. (2004) <https://www.sciencedirect.com/science/article/pii/S0021999104002608?via%3Dihub>`_,
+  using this particular filter the CFL condition of the Maxwell solver becomes more restrictive.
 
 
 ----
@@ -2583,7 +2601,6 @@ modulations in the instantaneous angular frequency and phase, for example to def
     can help reduce the computation time by re-using the ``LaserOffset`` computation
     from a previous simulation.
 
-
 .. rubric:: 13. Defining a laser from a LASY file
 
 ..
@@ -2675,6 +2692,62 @@ modulations in the instantaneous angular frequency and phase, for example to def
     :default: ``"xmin"``
 
     The side of the box from which the laser is injected. Only ``"xmin"`` is currently supported.
+
+.. rubric:: 14. Defining a laser from Laguerre-Gauss modes
+
+..
+
+    In ``"AMcylindrical"`` geometry, a laser can be defined as a sum of Laguerre-Gauss (LG) modes,
+    given by their complex coefficients: one or a few modes, or many modes like for a laser field
+    reconstructed from fluence images through a mode-based phase retrieval algorithm,
+    e.g. the `GSA-MD <https://github.com/GSA-MD/GSA-MD>`_.
+    The LG mode decomposition refers to the transverse field components in Cartesian coordinates,
+    not cylindrical coordinates. For example, for a laser polarized in the ``y`` direction,
+    the ``Ey`` field will correspond to the chosen LG mode sum.
+    The integration of the LG modes in a simulation in this geometry is based on `F. Massimo et al., Phys. Rev. E. (2026) <https://doi.org/10.1103/m1lt-wz5h>`_.
+    The laser is injected from the ``xmin`` boundary using::
+
+      LaserLaguerreGaussianAM(
+          box_side         = "xmin",
+          omega            = 1.,
+          focus            = [50.],
+          waist            = 3.,
+          coefficients     = {(0, 1): 5.},
+          polarization_phi = 0.,
+          ellipticity      = 0.,
+          time_envelope    = tconstant(),
+          phase_offset     = 0.
+      )
+
+    The arguments ``omega``, ``polarization_phi``, ``ellipticity``, ``time_envelope`` and ``phase_offset``
+    have the same meaning as for ``LaserGaussianAM``. The time envelope may be complex.
+    The other arguments are:
+
+    * ``focus``: a list of one float ``[x]``, the position of the focal plane of the LG modes on the axis ``r=0``.
+      Note that a superposition of interfering modes with the same focal plane may not have the maximum intensity and minimum
+      transverse size at that plane.
+    * ``waist``: the waist of the LG modes at their focal plane. Note that this corresponds to the real waist
+      of the laser only when defining the fundamental mode (equivalent to a Gaussian beam) alone.
+
+    .. py:data:: coefficients
+
+      :type: a dictionary ``{(p, l): C_pl}``
+
+      The complex coefficients :math:`C_{pl}` of the LG modes, where :math:`p \geq 0` is the radial index
+      and :math:`l` the azimuthal index of each mode (which can take negative and positive values, or be equal to zero).
+      The modes with a zero coefficient, or without a coefficient in this dictionary are ignored.
+      The coefficients are in normalized units: with the LG modes having an integral over a plane normalized to 1,
+      where the lengths are in normalized units, the sum of the modes multiplied by their coefficients
+      gives the transverse electric field in units of a reference electric field :math:`m_e\omega_r c/e`.
+      The coefficients given by the user are not rescaled: to obtain a given laser energy or maximum field,
+      the user must be scale them appropriately before giving them to the laser profile.
+
+    A sum of LG modes with :math:`|l| \leq l_{max}` contributes to the azimuthal modes up to :math:`l_{max}+1`,
+    so that :py:data:`number_of_AM` must be at least :math:`l_{max}+2` to take into account all their contributions.
+    Otherwise, the contributions to the missing azimuthal modes are neglected and a warning is printed.
+    This laser profile must be defined after the ``Main`` block, and requires the python packages *numpy* and *scipy*.
+
+    More information can be found in the page :doc:`/Understand/laser_from_laguerre_gauss_modes`.
 
 
 ----
@@ -2796,7 +2869,8 @@ Following is the generic laser envelope creator ::
 
   :default: 0.
 
-  The angle of the polarization ellipse major axis relative to the X-Y plane, in radians. Needed only for ionization.
+  The angle of the polarization ellipse major axis relative to the X-Y plane, in radians.
+  Needed only for ionization and for the envelope of the longitudinal laser electric field ``Env_Ex_abs``.
 
 .. py:data:: ellipticity
 
@@ -2902,7 +2976,8 @@ Note that only order 2 interpolation and projection are supported in presence of
 the envelope model for the laser.
 
 The parameters ``polarization_phi`` and ``ellipticity`` specify the polarization state of the laser. In envelope model implemented in :program:`Smilei`,
-they are only used to compute the rate of ionization and the initial momentum of the electrons newly created by ionization,
+they are only used to compute the envelope of the longitudinal laser electric field ``Env_Ex_abs`` (see :doc:`/Understand/laser_envelope`),
+the rate of ionization and the initial momentum of the electrons newly created by ionization,
 where the polarization of the laser plays an important role (see :doc:`/Understand/ionization`).
 For all other purposes (e.g. the particles equations of motions, the computation of the ponderomotive force,
 the evolution of the laser), the polarization angle of the laser plays no role in the envelope model.
@@ -4696,4 +4771,5 @@ namelist. They should not be re-defined by the user!
 .. toctree::
    :hidden:
 
-   Understand/laser_from_lasy
+   /Understand/laser_from_lasy
+   /Understand/laser_from_laguerre_gauss_modes

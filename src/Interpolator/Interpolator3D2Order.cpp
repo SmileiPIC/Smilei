@@ -508,7 +508,7 @@ void Interpolator3D2Order::fieldsAndEnvelope( ElectroMagn *EMfields, Particles &
             (*BypartBTIS3)[ipart+0*nparts] = compute( &coeffxp[1], &coeffyp[1], &coeffzd[1], By3DBTIS3, idx_p[0], idx_p[1], idx_d[2], nx_p, ny_p, nz_d );
             
             // Interpolation of BzBTIS3^(p,d,p)
-            (*BzpartBTIS3)[ipart+0*nparts] = compute( &coeffxp[1], &coeffyd[1], &coeffzp[1], Bz3DBTIS3, idx_p[0], idx_p[1], idx_d[2], nx_p, ny_p, nz_d);
+            (*BzpartBTIS3)[ipart+0*nparts] = compute( &coeffxp[1], &coeffyd[1], &coeffzp[1], Bz3DBTIS3, idx_p[0], idx_d[1], idx_p[2], nx_p, ny_d, nz_p );
 
 
             // -------------------------

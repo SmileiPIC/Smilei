@@ -479,7 +479,33 @@ void ElectroMagn3D::compute_Ap_relativistic_Poisson( Patch *patch, double gamma_
                                              -                   two_ov_dxgam2dy2dz2*( *p_ )( nx_p-1, ny_p-1, nz_p-1 );
     }
 
+    // Dirichlet border nodes are not unknowns (see zero_relativistic_Poisson_border_nodes)
+    zero_relativistic_Poisson_border_nodes( patch, Ap_ );
+
 } // compute_Ap_relativistic_Poisson
+
+void ElectroMagn3D::zero_relativistic_Poisson_border_nodes( Patch *patch, Field *field_to_zero )
+{
+    // phi = 0 on the transverse borders of the domain: the border nodes and the ghost nodes beyond them are not
+    // unknowns, their r, p and Ap are kept null. Otherwise they evolve with the iterations without being included in
+    // the scalar products, the operator seen by conjugate gradient is not symmetric and the iterations depend on the
+    // patch decomposition.
+    Field3D *field = static_cast<Field3D *>( field_to_zero );
+    const unsigned int nx_p = dimPrim[0];
+    const unsigned int ny_p = dimPrim[1];
+    const unsigned int nz_p = dimPrim[2];
+    for( unsigned int i=0; i<nx_p; i++ ) {
+        for( unsigned int j=0; j<ny_p; j++ ) {
+            for( unsigned int k=0; k<nz_p; k++ ) {
+                bool is_border_node = ( patch->isYmin() && j<=oversize[1] ) || ( patch->isYmax() && j>=ny_p-1-oversize[1] )
+                                   || ( patch->isZmin() && k<=oversize[2] ) || ( patch->isZmax() && k>=nz_p-1-oversize[2] );
+                if( is_border_node ) {
+                    ( *field )( i, j, k ) = 0.;
+                }
+            }
+        }
+    }
+}
 
 double ElectroMagn3D::compute_pAp()
 {
@@ -1736,6 +1762,64 @@ void ElectroMagn3D::customFIRCurrentFilter(unsigned int ipass, std::vector<unsig
     }
 
 }//END customFIRCurrentFilter
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Apply the compensation pass after the passes of the binomial filter on currents
+// ---------------------------------------------------------------------------------------------------------------------
+void ElectroMagn3D::binomialCurrentFilterCompensation( std::vector<unsigned int> passes, std::vector<bool> compensation )
+{
+    // after N binomial passes along a direction: f_i <- f_i - (N/4) ( f_{i-1} - 2 f_i + f_{i+1} ),
+    // i.e. the weights (-N/4, 1+N/2, -N/4); external points are treated by exchange
+    Field3D *currents[3] = { static_cast<Field3D *>( Jx_ ), static_cast<Field3D *>( Jy_ ), static_cast<Field3D *>( Jz_ ) };
+    for( unsigned int icomponent=0; icomponent<3; icomponent++ ) {
+        Field3D *J = currents[icomponent];
+        const unsigned int nx = J->dims_[0];
+        const unsigned int ny = J->dims_[1];
+        const unsigned int nz = J->dims_[2];
+        // values before the compensation pass
+        Field3D *J_before = new Field3D( J->dims_ );
+
+        // along X
+        if( compensation[0] ) {
+            const double compensation_weight = 0.25*passes[0];
+            J_before->copyFrom( J );
+            for( unsigned int i=1; i<nx-1; i++ ) {
+                for( unsigned int j=0; j<ny; j++ ) {
+                    for( unsigned int k=0; k<nz; k++ ) {
+                        ( *J )( i, j, k ) = ( *J_before )( i, j, k ) - compensation_weight*( ( *J_before )( i-1, j, k ) - 2.*( *J_before )( i, j, k ) + ( *J_before )( i+1, j, k ) );
+                    }
+                }
+            }
+        }
+
+        // along Y
+        if( compensation[1] ) {
+            const double compensation_weight = 0.25*passes[1];
+            J_before->copyFrom( J );
+            for( unsigned int i=0; i<nx; i++ ) {
+                for( unsigned int j=1; j<ny-1; j++ ) {
+                    for( unsigned int k=0; k<nz; k++ ) {
+                        ( *J )( i, j, k ) = ( *J_before )( i, j, k ) - compensation_weight*( ( *J_before )( i, j-1, k ) - 2.*( *J_before )( i, j, k ) + ( *J_before )( i, j+1, k ) );
+                    }
+                }
+            }
+        }
+
+        // along Z
+        if( compensation[2] ) {
+            const double compensation_weight = 0.25*passes[2];
+            J_before->copyFrom( J );
+            for( unsigned int i=0; i<nx; i++ ) {
+                for( unsigned int j=0; j<ny; j++ ) {
+                    for( unsigned int k=1; k<nz-1; k++ ) {
+                        ( *J )( i, j, k ) = ( *J_before )( i, j, k ) - compensation_weight*( ( *J_before )( i, j, k-1 ) - 2.*( *J_before )( i, j, k ) + ( *J_before )( i, j, k+1 ) );
+                    }
+                }
+            }
+        }
+        delete J_before;
+    }
+}
 
 void ElectroMagn3D::center_fields_from_relativistic_Poisson()
 {

@@ -232,6 +232,8 @@ void Patch::finalizeMPIenvironment( Params &params )
         if (params.use_BTIS3){ // add BrBTIS3 and BtBTIS3 for each mode
             nb_comms += 2*params.nmodes;
         }
+    } else if( params.use_BTIS3 ) { // add ByBTIS3 and BzBTIS3 for Cartesian geometries
+        nb_comms += 2;
     }
     // if envelope is present,
     // add to comms A, A0, Phi, Phi_old, GradPhi (x,y,z components), GradPhi_old (x,y,z components)
