@@ -43,9 +43,9 @@ ElectroMagnBC2D_SM::ElectroMagnBC2D_SM( Params &params, Patch *patch, unsigned i
         B_val[axis1_].resize( n_p[axis1_], 0. ); // primal in the other direction
         B_val[2     ].resize( n_d[axis1_], 0. ); // dual in the other direction
 
-        smilei::tools::gpu::HostDeviceMemoryManagement::DeviceAllocateAndCopyHostToDevice( B_val[0].data(), B_val[0].size() );
-        smilei::tools::gpu::HostDeviceMemoryManagement::DeviceAllocateAndCopyHostToDevice( B_val[1].data(), B_val[1].size() );
-        smilei::tools::gpu::HostDeviceMemoryManagement::DeviceAllocateAndCopyHostToDevice( B_val[2].data(), B_val[2].size() );
+        smilei::tools::gpu::HostDeviceMemoryManagement::DeviceAllocateAndCopyHostToDevice( B_val[0].data(), B_val[0].size(), B_val_device[0]);
+        smilei::tools::gpu::HostDeviceMemoryManagement::DeviceAllocateAndCopyHostToDevice( B_val[1].data(), B_val[1].size(), B_val_device[1]);
+        smilei::tools::gpu::HostDeviceMemoryManagement::DeviceAllocateAndCopyHostToDevice( B_val[2].data(), B_val[2].size(), B_val_device[2]);
 
     }
     
@@ -69,9 +69,13 @@ ElectroMagnBC2D_SM::ElectroMagnBC2D_SM( Params &params, Patch *patch, unsigned i
 
 ElectroMagnBC2D_SM::~ElectroMagnBC2D_SM()
 {
-    for( auto &B: B_val ){ // need to reference B to get the pointer we want to delete
-        smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( B.data(), B.size() );
-    }
+    for( int i = 0 ; i < 3 ; ++i){
+        if( !B_val[i].empty() ) {
+            if( B_val_device[i] != nullptr ) {
+                smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( B_val_device[i] ); 
+            }
+        }
+    } 
 }
 
 void ElectroMagnBC2D_SM::save_fields( Field *my_field, Patch *patch )
@@ -106,9 +110,10 @@ void ElectroMagnBC2D_SM::save_fields( Field *my_field, Patch *patch )
 
 void ElectroMagnBC2D_SM::disableExternalFields()
 {
-    for( auto &B: B_val ){ // need to reference B to get the pointer we want to delete
-        smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( B.data(), B.size() );
-        B.resize(0);
+    for( int i = 0 ; i<3 ; ++i){ // need to reference B to get the pointer we want to delete
+        //smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( B.data(), B.size() );
+        smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( B_val_device[i] );//, B_val[i].size()  );
+        B_val[i].resize(0);
     }
 
 }
@@ -118,41 +123,29 @@ void ElectroMagnBC2D_SM::disableExternalFields()
 // ---------------------------------------------------------------------------------------------------------------------
 void ElectroMagnBC2D_SM::apply( ElectroMagn *EMfields, double time_dual, Patch *patch )
 {
+    bool device_computing = EMfields->Ex_->data_device_ != nullptr;
     if( patch->isBoundary( i_boundary_ ) ) {
         
         const Field  *E[3]{ EMfields->Ex_, EMfields->Ey_, EMfields->Ez_ };
         const Field  *B[3]{ EMfields->Bx_, EMfields->By_, EMfields->Bz_ };
 
-        const double *const __restrict__ E0 = E[0]->data_;
-        const double *const __restrict__ E1 = E[1]->data_;
-        const double *const __restrict__ E2 = E[2]->data_;
-        double *const __restrict__ B0       = B[0]->data_;
-        double *const __restrict__ B1       = B[1]->data_;
-        double *const __restrict__ B2       = B[2]->data_;
-
-        const double *const __restrict__ B_ext0 = B_val[0].data();
-        const double *const __restrict__ B_ext1 = B_val[1].data();
-        const double *const __restrict__ B_ext2 = B_val[2].data();
-
-#ifdef SMILEI_ACCELERATOR_GPU_OACC
-        const int sizeofE0 = E[0]->number_of_points_;
-        const int sizeofE1 = E[1]->number_of_points_;
-        const int sizeofE2 = E[2]->number_of_points_;
-        const int sizeofB0 = B[0]->number_of_points_;
-        const int sizeofB1 = B[1]->number_of_points_;
-        const int sizeofB2 = B[2]->number_of_points_;
-
-        const int B_ext_size0 = B_val[0].size();
-        const int B_ext_size1 = B_val[1].size();
-        const int B_ext_size2 = B_val[2].size();
-#endif
+        double *const __restrict__ E0 = EMfields->Ex_->data_device_ != nullptr  ? EMfields->Ex_->data_device_ : E[0]->data_;
+        double *const __restrict__ E1 = EMfields->Ey_->data_device_ != nullptr  ? EMfields->Ey_->data_device_ : E[1]->data_;
+        double *const __restrict__ E2 = EMfields->Ez_->data_device_ != nullptr  ? EMfields->Ez_->data_device_ : E[2]->data_;
+        double *const __restrict__ B0 = EMfields->Bx_->data_device_ != nullptr  ? EMfields->Bx_->data_device_ : B[0]->data_;
+        double *const __restrict__ B1 = EMfields->By_->data_device_ != nullptr  ? EMfields->By_->data_device_ : B[1]->data_;
+        double *const __restrict__ B2 = EMfields->Bz_->data_device_ != nullptr  ? EMfields->Bz_->data_device_ : B[2]->data_;
+        const double *const __restrict__ B_ext0 = device_computing ? B_val_device[0] : B_val[0].data();
+        const double *const __restrict__ B_ext1 = device_computing ? B_val_device[1] : B_val[1].data();
+        const double *const __restrict__ B_ext2 = device_computing ? B_val_device[2] : B_val[2].data();
 
         const int isBoundary1min = patch->isBoundary( axis1_, 0 );
         const int isBoundary1max = patch->isBoundary( axis1_, 1 );
 
         // Lasers polarized along axis 1
         std::vector<double> b1( n_p[axis1_], 0. );
-        double *const __restrict__ db1 = b1.data();
+        double *__restrict__ db1_host = b1.data();
+        double *db1_device, *db1;
         const unsigned int n1p    = n_p[axis1_];
         const unsigned int n1d    = n_d[axis1_];
 
@@ -173,18 +166,19 @@ void ElectroMagnBC2D_SM::apply( ElectroMagn *EMfields, double time_dual, Patch *
             for( unsigned int j=isBoundary1min ; j<n1p-isBoundary1max ; j++ ) {
                 pos[0] = patch->getDomainLocalMin( axis1_ ) + ( ( int )j - ( int )EMfields->oversize[axis1_] )*d[axis1_];
                 for( unsigned int ilaser=0; ilaser< vecLaser.size(); ilaser++ ) {
-                    db1[j] += vecLaser[ilaser]->getAmplitude0( pos, time_dual, j, 0 );
+                    db1_host[j] += vecLaser[ilaser]->getAmplitude0( pos, time_dual, j, 0 );
                 }
             }
         }
-        smilei::tools::gpu::HostDeviceMemoryManagement::DeviceAllocateAndCopyHostToDevice( db1, b1_size );
+        smilei::tools::gpu::HostDeviceMemoryManagement::DeviceAllocateAndCopyHostToDevice( db1_host, b1_size, db1_device );
+        db1 = device_computing ? db1_device : db1_host;
 
         if( axis0_ == 0 ) { // for By^(d,p)
 #ifdef SMILEI_ACCELERATOR_GPU_OACC
-            #pragma acc parallel present(E2[0:sizeofE2],B0[0:sizeofB0],B1[0:sizeofB1],B_ext1[0:B_ext_size1],B_ext0[0:B_ext_size0],db1[0:b1_size])
+            #pragma acc parallel deviceptr(E2, B0, B1, B_ext1, B_ext0, db1)
             #pragma acc loop gang worker vector
 #elif defined( SMILEI_ACCELERATOR_GPU_OMP )
-            #pragma omp target
+            #pragma omp target is_device_ptr(E2, B0, B1, B_ext1, B_ext0, db1)
             #pragma omp teams distribute parallel for
 #endif
             for( unsigned int j=isBoundary1min; j<n1p-isBoundary1max ; j++ ) {
@@ -198,10 +192,10 @@ void ElectroMagnBC2D_SM::apply( ElectroMagn *EMfields, double time_dual, Patch *
             }
         } else { // for Bx^(p,d)
 #ifdef SMILEI_ACCELERATOR_GPU_OACC
-            #pragma acc parallel present(E2[0:sizeofE2],B0[0:sizeofB0],B1[0:sizeofB1],B_ext1[0:B_ext_size1],B_ext0[0:B_ext_size0],db1[0:b1_size])
+            #pragma acc parallel deviceptr(E2, B0, B1, B_ext1, B_ext0, db1)
             #pragma acc loop gang worker vector
 #elif defined( SMILEI_ACCELERATOR_GPU_OMP )
-            #pragma omp target
+            #pragma omp target is_device_ptr(E2, B0, B1, B_ext1, B_ext0, db1)
             #pragma omp teams distribute parallel for
 #endif
             for( unsigned int j=isBoundary1min; j<n1p-isBoundary1max ; j++ ) {
@@ -214,29 +208,31 @@ void ElectroMagnBC2D_SM::apply( ElectroMagn *EMfields, double time_dual, Patch *
                     + B_ext0[j];
             }
         }
-        smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( db1, b1_size );
+        smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( db1_device );
 
         // Lasers polarized along axis 2
         std::vector<double> b2( n_d[axis1_], 0. );
-        double *const __restrict__ db2 = b2.data();
+        double *__restrict__ db2_host = b2.data();
+        double *db2_device, *db2;
 
         if( ! vecLaser.empty() ) {
             for( unsigned int j=isBoundary1min; j<n1d-isBoundary1max ; j++ ) {
                 pos[0] = patch->getDomainLocalMin( axis1_ ) + ( ( int )j - 0.5 - ( int )EMfields->oversize[axis1_] )*d[axis1_];
                 for( unsigned int ilaser=0; ilaser< vecLaser.size(); ilaser++ ) {
-                    db2[j] += vecLaser[ilaser]->getAmplitude1( pos, time_dual, j, 0 );
+                    db2_host[j] += vecLaser[ilaser]->getAmplitude1( pos, time_dual, j, 0 );
                 }
             }
         }
-        smilei::tools::gpu::HostDeviceMemoryManagement::DeviceAllocateAndCopyHostToDevice( db2, b2_size );
+        smilei::tools::gpu::HostDeviceMemoryManagement::DeviceAllocateAndCopyHostToDevice( db2_host, b2_size, db2_device );
+        db2 = device_computing ? db2_device : db2_host;
 
         // for Bz^(d,d)
         if( axis0_ == 0 ) {
 #ifdef SMILEI_ACCELERATOR_GPU_OACC
-            #pragma acc parallel present(E1[0:sizeofE1],B2[0:sizeofB2],B_ext2[0:B_ext_size2],db2[0:b2_size])
+            #pragma acc parallel deviceptr(E1, B2, B_ext2, db2)
             #pragma acc loop gang worker vector
 #elif defined( SMILEI_ACCELERATOR_GPU_OMP )
-            #pragma omp target
+            #pragma omp target is_device_ptr(E1, B2, B_ext2, db2)
             #pragma omp teams distribute parallel for
 #endif
             for( unsigned int j=isBoundary1min; j<n1d-isBoundary1max ; j++ ) {
@@ -246,10 +242,10 @@ void ElectroMagnBC2D_SM::apply( ElectroMagn *EMfields, double time_dual, Patch *
             }
         } else {
 #ifdef SMILEI_ACCELERATOR_GPU_OACC
-            #pragma acc parallel present(E0[0:sizeofE0],B2[0:sizeofB2],B_ext2[0:B_ext_size2],db2[0:b2_size])
+            #pragma acc parallel deviceptr(E0, B2, B_ext2, db2)
             #pragma acc loop gang worker vector
 #elif defined( SMILEI_ACCELERATOR_GPU_OMP )
-            #pragma omp target
+            #pragma omp target is_device_ptr(E0, B2, B_ext2, db2)
             #pragma omp teams distribute parallel for
 #endif
             for( unsigned int j=isBoundary1min; j<n1d-isBoundary1max ; j++ ) {
@@ -257,6 +253,6 @@ void ElectroMagnBC2D_SM::apply( ElectroMagn *EMfields, double time_dual, Patch *
                     + Gamma_ * db2[j] + B_ext2[j];
             }
         }
-        smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( db2, b2_size );
+        smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( db2_device );
     }
 }

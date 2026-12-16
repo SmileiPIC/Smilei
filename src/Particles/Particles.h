@@ -565,6 +565,8 @@ public:
     //! Indexes of the last particles + 1 in each bin (or cells) in the Particles object
     std::vector<int> last_index;
 
+    int* last_index_device_;
+
     //! Quantum parameter for particles that are submitted
     //! to a radiation reaction force (CED or QED)
     bool has_quantum_parameter;

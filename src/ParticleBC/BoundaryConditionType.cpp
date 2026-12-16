@@ -126,13 +126,13 @@ void reflect_particle_sup( Species *species, int imin, int imax, int direction, 
         }
     }
 }
-
+// this code does not seem to be used anywhere 
 void reflect_particle_wall( Species *species, int imin, int imax, int direction, double wall_position, double dt, std::vector<double> &invgf, Random * /*rand*/, double &energy_change )
 {
     energy_change = 0.;     // no energy loss during reflection
     double* position = species->particles->getPtrPosition(direction);
     double* momentum = species->particles->getPtrMomentum(direction);
-    double* invgf_p  = invgf.data();
+    double* invgf_p  = invgf.data(); // TODO : mettre une condition sur le pointer device 
 #ifdef SMILEI_ACCELERATOR_GPU_OACC
     #pragma acc parallel deviceptr(position,momentum,invgf_p)
     #pragma acc loop gang worker vector

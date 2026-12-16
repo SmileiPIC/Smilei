@@ -30,8 +30,11 @@ PusherPhoton::~PusherPhoton()
 void PusherPhoton::operator()( Particles &particles, SmileiMPI *smpi,
                                int istart, int iend, int ithread, int ipart_ref )
 {
+    const bool is_on_device = smpi->dynamics_Epart_device[ithread] != nullptr;
     // Inverse normalized energy
-    double * __restrict__ invgf = &( smpi->dynamics_invgf[ithread][0] );
+    //double * __restrict__ invgf = &( smpi->dynamics_invgf[ithread][0] );
+
+    double *const __restrict__ invgf    = is_on_device ? smpi->dynamics_invgf_device[ithread] : &( smpi->dynamics_invgf[ithread][0] );
 
     double *const __restrict__ position_x = particles.getPtrPosition( 0 );
     double *const __restrict__ position_y = nDim_ > 1 ? particles.getPtrPosition( 1 ) : nullptr;
@@ -42,28 +45,18 @@ void PusherPhoton::operator()( Particles &particles, SmileiMPI *smpi,
     const double *const __restrict__ momentum_z = particles.getPtrMomentum(2);
 
 #if defined( SMILEI_ACCELERATOR_GPU_OMP )
-    const int istart_offset   = istart - ipart_ref;
-    const int particle_number = iend - istart;
+    //const int istart_offset   = istart - ipart_ref;
+    //const int particle_number = iend - istart;
 
-    #pragma omp target is_device_ptr( /* tofrom: */                                          \
-                       momentum_x /* [istart:particle_number] */,             \
-                       momentum_y /* [istart:particle_number] */,             \
-                       momentum_z /* [istart:particle_number] */,             \
-                       position_x /* [istart:particle_number] */,             \
-                       position_y /* [istart:particle_number] */,             \
-                       position_z /* [istart:particle_number] */ )
+    #pragma omp target if( is_on_device )     \
+                       is_device_ptr( momentum_x, momentum_y, momentum_z, position_x, position_y, position_z, invgf ) 
     #pragma omp teams distribute parallel for
 #elif defined(SMILEI_ACCELERATOR_GPU_OACC)
-    const int istart_offset   = istart - ipart_ref;
-    const int particle_number = iend - istart;
+    //const int istart_offset   = istart - ipart_ref;
+    //const int particle_number = iend - istart;
 
-    #pragma acc parallel present(invgf [0:particle_number])                      \
-        deviceptr(position_x,                                           \
-                  position_y,                                           \
-                  position_z,                                           \
-                  momentum_x,                                           \
-                  momentum_y,                                           \
-                  momentum_z)
+    #pragma acc parallel  if( is_on_device )  \
+        deviceptr( position_x, position_y, position_z, momentum_x, momentum_y, momentum_z, invgf) 
     #pragma acc loop gang worker vector
 #else
     #pragma omp simd
