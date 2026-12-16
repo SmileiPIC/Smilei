@@ -89,7 +89,6 @@ class ValidationOptions(object):
     def __init__(self, **kwargs):
         # Get general parameters from kwargs
         self.verbose       = kwargs.pop( "verbose"      , False         )
-        self.no_compile    = kwargs.pop( "no_compile"   , False         )
         self.compile_only  = kwargs.pop( "compile_only" , False         )
         self.bench         = kwargs.pop( "bench"        , ""            )
         self.omp           = kwargs.pop( "omp"          , 12            )
@@ -289,15 +288,8 @@ class Validation(object):
             # Remove the compiling errors files
             if exists(self.smilei_path.COMPILE_ERRORS):
                 remove(self.smilei_path.COMPILE_ERRORS)
-            # Compile (unless --no_compile option)
-            if self.options.no_compile:
-                if not exists( SMILEI_R ):
-                    print( " --no-compile was given but there is no smilei binary at " + SMILEI_R )
-                    exit(3)
-                if self.options.verbose:
-                    print( " Skipping compilation, using the existing binary" )
-            else:
-                self.machine.compile( self.smilei_path.root )
+            # Compile
+            self.machine.compile( self.smilei_path.root )
             self.sync()
 
             if exists(SMILEI_W):

@@ -70,8 +70,7 @@ from getopt import getopt, GetoptError
 from easi import Validation
 
 def usage():
-    #print( 'Usage: validation.py [-c] [-h] [-v] [-b <bench_case>] [-o <nb_OMPThreads>] [-m <nb_MPIProcs>] [-g | -s] [-r <nb_restarts>] [-t <max_time>] [-k <compile_mode>] [-p <partition name>] [-l <logs_folder>]' )
-    print( 'Usage: validation.py [-c] [--no_compile] [-h] [-v] [-b <bench_case>] [-o <nb_OMPThreads>] [-m <nb_MPIProcs>] [-g | -s] [-r <nb_restarts>] [-t <max_time>] [-k <compile_mode>] [-p <partition name>] [-l <logs_folder>]' )
+    print( 'Usage: validation.py [-c] [-h] [-v] [-b <bench_case>] [-o <nb_OMPThreads>] [-m <nb_MPIProcs>] [-g | -s] [-r <nb_restarts>] [-t <max_time>] [-k <compile_mode>] [-p <partition name>] [-l <logs_folder>]' )
     print( '    Try `validation.py -h` for more details' )
 
 # Get command-line options
@@ -79,7 +78,7 @@ try:
     external_options, remainder = getopt(
         argv[1:],
         'o:m:b:r:k:p:gshvcl:t:a:n:',
-        ['OMP=', 'MPI=', 'BENCH=', 'RESTARTS=', 'PARTITION=', 'GENERATE', 'SHOW', 'HELP', 'VERBOSE', 'COMPILE_ONLY', 'COMPILE_MODE=', 'LOG=', 'time=', 'account=', 'nodes=', 'resource-file=', 'no_compile']
+        ['OMP=', 'MPI=', 'BENCH=', 'RESTARTS=', 'PARTITION=', 'GENERATE', 'SHOW', 'HELP', 'VERBOSE', 'COMPILE_ONLY', 'COMPILE_MODE=', 'LOG=', 'time=', 'account=', 'nodes=', 'resource-file=']
     )
 except GetoptError as err:
     usage()
@@ -100,8 +99,6 @@ for opt, arg in external_options:
         options['bench'] = arg
     elif opt in ('-p', '--PARTITION'):
         options['partition'] = arg
-    elif opt in ('--no_compile',):
-        options['no_compile'] = True
     elif opt in ('-c', '--COMPILE_ONLY'):
         options['compile_only'] = True
     elif opt in ('-k', '--COMPILE_MODE'):
@@ -146,8 +143,6 @@ Options:
        Generates the references
   -s
        Plot differences with references (python -i option required to keep figures on screen)
-  --no_compile
-       Skip compilation and use the existing smilei binary (fails if there is none)
   -c
        Compilation only
   -k
