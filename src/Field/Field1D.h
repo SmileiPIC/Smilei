@@ -75,12 +75,6 @@ public:
         return data_[i];
     };
 
-    //! \todo What is this? (MG)
-    //! \todo private/friend/modify (JD)
-    //
-    //! Now in Field, all arrays may be viewed as a 1D array
-    //double* data_;
-
     Field* clone() override {
         auto newInstance = new Field1D(dims_);
         newInstance->name = name;

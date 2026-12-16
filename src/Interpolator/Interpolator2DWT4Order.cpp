@@ -164,10 +164,6 @@ void Interpolator2DWT4Order::fieldsWrapper( ElectroMagn *EMfields, Particles &pa
     int nparts( particles.numberOfParticles() );
     for( int ipart=*istart ; ipart<*iend; ipart++ ) {
 
-        // std::cerr << "ipart: " << ipart
-        //           << " x: " << particles.position( 0, ipart )
-        //           << " y: " << particles.position( 1, ipart );
-
         //Interpolation on current particle
         fields( EMfields, particles, ipart, nparts, &( *Epart )[ipart], &( *Bpart )[ipart] );
         //Buffering of iol and delta
@@ -175,15 +171,6 @@ void Interpolator2DWT4Order::fieldsWrapper( ElectroMagn *EMfields, Particles &pa
         ( *iold )[ipart+1*nparts]  = jp_;
         ( *delta )[ipart+0*nparts] = deltax;
         ( *delta )[ipart+1*nparts] = deltay;
-
-        // std::cerr << " Ex: " << ( *Epart )[ipart+0*nparts]
-        //           << " Ey: " << ( *Epart )[ipart+1*nparts]
-        //           << " Ez: " << ( *Epart )[ipart+2*nparts]
-        //           << " Bx: " << ( *Bpart )[ipart+0*nparts]
-        //           << " By: " << ( *Bpart )[ipart+1*nparts]
-        //           << " Bz: " << ( *Bpart )[ipart+2*nparts]
-        //           << " iold: " << ( *iold )[ipart+0*nparts]
-        //           << std::endl;
 
     }
 

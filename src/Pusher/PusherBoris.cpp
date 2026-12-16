@@ -22,6 +22,10 @@ PusherBoris::~PusherBoris()
 
 void PusherBoris::operator()( Particles &particles, SmileiMPI *smpi, int istart, int iend, int ithread, int ipart_buffer_offset )
 {
+    const bool is_on_device = smpi->dynamics_Epart_device[ithread] != nullptr;
+    const int istart_offset   = istart - ipart_buffer_offset;
+    const int particle_number = iend - istart;
+    const int nparts          = particles.last_index.back();
     double *const __restrict__ position_x = particles.getPtrPosition( 0 );
     double *const __restrict__ position_y = nDim_ > 1 ? particles.getPtrPosition( 1 ) : nullptr;
     double *const __restrict__ position_z = nDim_ > 2 ? particles.getPtrPosition( 2 ) : nullptr;
@@ -32,49 +36,23 @@ void PusherBoris::operator()( Particles &particles, SmileiMPI *smpi, int istart,
 
     const short *const __restrict__ charge = particles.getPtrCharge();
 
-    double *const __restrict__ invgf = &( smpi->dynamics_invgf[ithread][0] );
+    double *const __restrict__ Ex = is_on_device ? &( (smpi->dynamics_Epart_device[ithread] )[0*nparts] ) : &( ( smpi->dynamics_Epart[ithread] )[0*nparts] );
+    double *const __restrict__ Ey = is_on_device ? &( (smpi->dynamics_Epart_device[ithread] )[1*nparts] ) : &( ( smpi->dynamics_Epart[ithread] )[1*nparts] );
+    double *const __restrict__ Ez = is_on_device ? &( (smpi->dynamics_Epart_device[ithread] )[2*nparts] ) : &( ( smpi->dynamics_Epart[ithread] )[2*nparts] );
 
-    const int nparts = particles.last_index.back(); // particles.size()
+    double *const __restrict__ Bx = is_on_device ? &( (smpi->dynamics_Bpart_device[ithread] )[0*nparts] ) : &( ( smpi->dynamics_Bpart[ithread] )[0*nparts] );
+    double *const __restrict__ By = is_on_device ? &( (smpi->dynamics_Bpart_device[ithread] )[1*nparts] ) : &( ( smpi->dynamics_Bpart[ithread] )[1*nparts] );
+    double *const __restrict__ Bz = is_on_device ? &( (smpi->dynamics_Bpart_device[ithread] )[2*nparts] ) : &( ( smpi->dynamics_Bpart[ithread] )[2*nparts] );
 
-    const double *const __restrict__ Ex = &( ( smpi->dynamics_Epart[ithread] )[0*nparts] );
-    const double *const __restrict__ Ey = &( ( smpi->dynamics_Epart[ithread] )[1*nparts] );
-    const double *const __restrict__ Ez = &( ( smpi->dynamics_Epart[ithread] )[2*nparts] );
-    const double *const __restrict__ Bx = &( ( smpi->dynamics_Bpart[ithread] )[0*nparts] );
-    const double *const __restrict__ By = &( ( smpi->dynamics_Bpart[ithread] )[1*nparts] );
-    const double *const __restrict__ Bz = &( ( smpi->dynamics_Bpart[ithread] )[2*nparts] );
+    double *const __restrict__ invgf    = is_on_device ? smpi->dynamics_invgf_device[ithread] : &( smpi->dynamics_invgf[ithread][0] );
 
 #if defined( SMILEI_ACCELERATOR_GPU_OMP )
-    const int istart_offset   = istart - ipart_buffer_offset;
-    const int particle_number = iend - istart;
-
-    #pragma omp target is_device_ptr( /* to: */                               \
-                                      charge /* [istart:particle_number] */ ) \
-        is_device_ptr( /* tofrom: */                                          \
-                       momentum_x /* [istart:particle_number] */,             \
-                       momentum_y /* [istart:particle_number] */,             \
-                       momentum_z /* [istart:particle_number] */,             \
-                       position_x /* [istart:particle_number] */,             \
-                       position_y /* [istart:particle_number] */,             \
-                       position_z /* [istart:particle_number] */ )
+    #pragma omp target if( is_on_device )     \
+                       is_device_ptr( charge, momentum_x, momentum_y, momentum_z, position_x, position_y, position_z, Ex, Ey, Ez, Bx, By, Bz, invgf )  
     #pragma omp teams distribute parallel for
 #elif defined(SMILEI_ACCELERATOR_GPU_OACC)
-    const int istart_offset   = istart - ipart_buffer_offset;
-    const int particle_number = iend - istart;
-
-    #pragma acc parallel present(Ex [0:nparts],    \
-                                 Ey [0:nparts],    \
-                                 Ez [0:nparts],    \
-                                 Bx [0:nparts],    \
-                                 By [0:nparts],    \
-                                 Bz [0:nparts],    \
-                                 invgf [0:nparts]) \
-        deviceptr(position_x,                                           \
-                  position_y,                                           \
-                  position_z,                                           \
-                  momentum_x,                                           \
-                  momentum_y,                                           \
-                  momentum_z,                                           \
-                  charge)
+    #pragma acc parallel if( is_on_device )  \
+        deviceptr( position_x, position_y, position_z, momentum_x, momentum_y, momentum_z, charge, Ex, Ey, Ez, Bx, By, Bz, invgf) 
     #pragma acc loop gang worker vector
 #else
     #pragma omp simd

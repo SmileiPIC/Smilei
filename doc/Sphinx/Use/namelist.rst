@@ -808,6 +808,8 @@ which parameters are controlled in the following block::
   :default: ``0.``
 
   The :math:`\theta` parameter (between 0 and 1) of Friedman's method.
+  Note that, as underlined in `Greenwood et al. (2004) <https://www.sciencedirect.com/science/article/pii/S0021999104002608?via%3Dihub>`_,
+  using this particular filter the CFL condition of the Maxwell solver becomes more restrictive.
 
 
 ----

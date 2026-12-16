@@ -84,8 +84,6 @@ Main(
     reference_angular_frequency_SI = omega0,
     
     maxwell_solver                 = "Terzani",
-
-    random_seed                    = smilei_mpi_rank
 )
 
 ######################### Define the laser pulse

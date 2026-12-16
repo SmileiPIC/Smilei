@@ -42,6 +42,7 @@ Particles::Particles():
     has_Monte_Carlo_process = false;
     
     interpolated_fields_ = nullptr;
+    last_index_device_ = nullptr;
     
     double_prop_.resize( 0 );
     short_prop_.resize( 0 );

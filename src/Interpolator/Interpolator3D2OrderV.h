@@ -33,21 +33,6 @@ public:
     //! Interpolator on another field than the basic ones
     void oneField( Field **field, Particles &particles, int *istart, int *iend, double *FieldLoc, double *l1=NULL, double *l2=NULL, double *l3=NULL ) override final;
 
-    // //! Computation of a field from provided coefficients
-    // inline double __attribute__((always_inline)) compute( double *coeffx, double *coeffy, double *coeffz, Field3D *f, int idx, int idy, int idz )
-    // {
-    //     double interp_res( 0. );
-    //     //unroll ?
-    //     for( int iloc=-1 ; iloc<2 ; iloc++ ) {
-    //         for( int jloc=-1 ; jloc<2 ; jloc++ ) {
-    //             for( int kloc=-1 ; kloc<2 ; kloc++ ) {
-    //                 interp_res += *( coeffx+iloc ) * *( coeffy+jloc ) * *( coeffz+kloc ) * ( *f )( idx+iloc, idy+jloc, idz+kloc );
-    //             }
-    //         }
-    //     }
-    //     return interp_res;
-    // };
-
     //! Interpolator specific to the envelope model
     void fieldsAndEnvelope( ElectroMagn *EMfields, Particles &particles, SmileiMPI *smpi, int *istart, int *iend, int ithread, int ipart_ref = 0 ) override final;
 

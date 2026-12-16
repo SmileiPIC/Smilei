@@ -459,6 +459,9 @@ Patch::~Patch()
 
 #ifdef SMILEI_ACCELERATOR_GPU
     deleteFieldsOnDevice();
+    for( unsigned int ispec = 0; ispec < vecSpecies.size(); ispec++ ) {
+        vecSpecies[ispec]->Species::deleteSpeciesCurrentAndChargeOnDevice(ispec, EMfields);
+    }
 #endif
 
     if (probesInterp) delete probesInterp;
@@ -934,7 +937,8 @@ void Patch::initExchange( Field *field, int iDim, SmileiMPI *smpi, bool devPtr )
         if( is_a_MPI_neighbor( iDim, iNeighbor ) ) {
             int tag = field->MPIbuff.send_tags_[iDim][iNeighbor];
             if (devPtr) {
-                double* sendField = smilei::tools::gpu::HostDeviceMemoryManagement::GetDevicePointer( field->sendFields_[iDim*2+iNeighbor]->data_ );
+                double* sendField = field->sendFields_[iDim*2+iNeighbor]->data_device_ != nullptr ? field->sendFields_[iDim*2+iNeighbor]->data_device_ : field->sendFields_[iDim*2+iNeighbor]->data_ ; 
+                //smilei::tools::gpu::HostDeviceMemoryManagement::GetDevicePointer( field->sendFields_[iDim*2+iNeighbor]->data_ );
                 // Assumes a GPU compatible MPI implementation
                 MPI_Isend( sendField, field->sendFields_[iDim*2+iNeighbor]->size(),
                            MPI_DOUBLE, MPI_neighbor_[iDim][iNeighbor], tag,
@@ -949,7 +953,8 @@ void Patch::initExchange( Field *field, int iDim, SmileiMPI *smpi, bool devPtr )
         if( is_a_MPI_neighbor( iDim, ( iNeighbor+1 )%2 ) ) {
             int tag = field->MPIbuff.recv_tags_[iDim][iNeighbor];
             if (devPtr) {
-                double* recvField = smilei::tools::gpu::HostDeviceMemoryManagement::GetDevicePointer( field->recvFields_[iDim*2+(iNeighbor+1)%2]->data_ );
+                double* recvField = field->recvFields_[iDim*2+(iNeighbor+1)%2]->data_device_ != nullptr ? field->recvFields_[iDim*2+(iNeighbor+1)%2]->data_device_ : field->recvFields_[iDim*2+(iNeighbor+1)%2]->data_ ;  
+                //smilei::tools::gpu::HostDeviceMemoryManagement::GetDevicePointer( field->recvFields_[iDim*2+(iNeighbor+1)%2]->data_ );
                 // Assumes a GPU compatible MPI implementation
                 MPI_Irecv( recvField, field->recvFields_[iDim*2+(iNeighbor+1)%2]->size(),
                            MPI_DOUBLE, MPI_neighbor_[iDim][( iNeighbor+1 )%2], tag,
@@ -1059,7 +1064,8 @@ void Patch::initSumField( Field *field, int iDim, SmileiMPI *smpi, bool devPtr )
             int tag = field->MPIbuff.send_tags_[iDim][iNeighbor];
             if (devPtr) {
                 // At initialization, we may not have everything on GPU SMILEI_GPU_ASSERT_MEMORY_IS_ON_DEVICE( field->sendFields_[iDim * 2 + iNeighbor]->data_ );
-                double* sendField = smilei::tools::gpu::HostDeviceMemoryManagement::GetDeviceOrHostPointer(field->sendFields_[iDim*2+iNeighbor]->data_);
+                double* sendField = field->sendFields_[iDim*2+iNeighbor]->data_device_ != nullptr ? field->sendFields_[iDim*2+iNeighbor]->data_device_ : field->sendFields_[iDim*2+iNeighbor]->data_ ;
+                // smilei::tools::gpu::HostDeviceMemoryManagement::GetDeviceOrHostPointer(field->sendFields_[iDim*2+iNeighbor]->data_);
                 // Assumes a GPU compatible MPI implementation
                 MPI_Isend( sendField, field->sendFields_[iDim*2+iNeighbor]->size(),
                            MPI_DOUBLE, MPI_neighbor_[iDim][iNeighbor], tag,
@@ -1075,7 +1081,8 @@ void Patch::initSumField( Field *field, int iDim, SmileiMPI *smpi, bool devPtr )
             int tag = field->MPIbuff.recv_tags_[iDim][iNeighbor];
             if (devPtr) {
                 // At initialization, we may not have everything on GPU SMILEI_GPU_ASSERT_MEMORY_IS_ON_DEVICE( field->recvFields_[iDim*2+(iNeighbor+1)%2]->data_ );
-                double* recvField = smilei::tools::gpu::HostDeviceMemoryManagement::GetDeviceOrHostPointer(field->recvFields_[iDim*2+(iNeighbor+1)%2]->data_);
+                double* recvField = field->recvFields_[iDim*2+(iNeighbor+1)%2]->data_device_ != nullptr ? field->recvFields_[iDim*2+(iNeighbor+1)%2]->data_device_ : field->recvFields_[iDim*2+(iNeighbor+1)%2]->data_ ;  
+                //smilei::tools::gpu::HostDeviceMemoryManagement::GetDeviceOrHostPointer(field->recvFields_[iDim*2+(iNeighbor+1)%2]->data_);
                 // Assumes a GPU compatible MPI implementation
                 MPI_Irecv( recvField, field->recvFields_[iDim*2+(iNeighbor+1)%2]->size(),
                            MPI_DOUBLE, MPI_neighbor_[iDim][( iNeighbor+1 )%2], tag,
@@ -1244,7 +1251,6 @@ void Patch::copyFieldsFromDeviceToHost()
 
     EMfields->rho_->copyFromDeviceToHost();
 
-
     // Electric field ----------------------
 
     EMfields->Ex_->copyFromDeviceToHost();
@@ -1268,7 +1274,6 @@ void Patch::copyFieldsFromDeviceToHost()
 // ---------------------------------------------------------------------------------------------------------------------
 void Patch::copyFieldsFromHostToDevice()
 {
-    // int nspecies =  vecSpecies.size();
 
     // Currents -----------------------------
 
@@ -1287,6 +1292,10 @@ void Patch::copyFieldsFromHostToDevice()
     EMfields->Ey_->copyFromHostToDevice();
     EMfields->Ez_->copyFromHostToDevice();
 
+    const unsigned int nx_p = EMfields->dimPrim[0];
+    const unsigned int nx_d = EMfields->dimDual[0];
+    const unsigned int ny_p = EMfields->dimPrim[1];
+    const unsigned int ny_d = EMfields->dimDual[1];
     // Magnetic field ----------------------
 
     EMfields->Bx_->copyFromHostToDevice();
@@ -1305,58 +1314,6 @@ void Patch::copyFieldsFromHostToDevice()
 //void Patch::deleteFieldsOnDevice( Params &params)
 void Patch::deleteFieldsOnDevice()
 {
-    // int nspecies =  vecSpecies.size();
-
-    // int sizeofJx = EMfields->Jx_->number_of_points_;
-    // int sizeofJy = EMfields->Jy_->number_of_points_;
-    // int sizeofJz = EMfields->Jz_->number_of_points_;
-    // int sizeofRho = EMfields->rho_->number_of_points_;
-
-    // int sizeofBx = EMfields->Bx_m->number_of_points_;
-    // int sizeofBy = EMfields->By_m->number_of_points_;
-    // int sizeofBz = EMfields->Bz_m->number_of_points_;
-
-
-//        // Initialize  particles data structures on GPU, and synchronize it
-//        for( unsigned int ispec=0 ; ispec<( *this )( ipatch )->vecSpecies.size() ; ispec++ ) {
-//            Species *spec = species( ipatch, ispec );
-//            spec->particles->initializeDataOnDevice();
-//            //#pragma acc enter data copyin(spec->nrj_radiation)
-//        }
-
-        // Initialize field data strucures on GPU and synchronize it
-        // double* Jx = &(EMfields->Jx_->data_[0]);
-        // double* Jy = &(EMfields->Jy_->data_[0]);
-        // double* Jz = &(EMfields->Jz_->data_[0]);
-        // double* rho = &(EMfields->rho_->data_[0]);
-        // double* Ex = &(EMfields->Ex_->data_[0]);
-        // double* Ey = &(EMfields->Ey_->data_[0]);
-        // double* Ez = &(EMfields->Ez_->data_[0]);
-
-        // double* Bxm = &(EMfields->Bx_m->data_[0]);
-        // double* Bym = &(EMfields->By_m->data_[0]);
-        // double* Bzm = &(EMfields->Bz_m->data_[0]);
-        
-        // double* Bx = &(EMfields->Bx_->data_[0]);
-        // double* By = &(EMfields->By_->data_[0]);
-        // double* Bz = &(EMfields->Bz_->data_[0]);
-
-        // smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( Jx, sizeofJx );
-        // smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( Jy, sizeofJy );
-        // smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( Jz, sizeofJz );
-        // smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( rho, sizeofRho );
-
-        // smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( Ex, sizeofJx );
-        // smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( Ey, sizeofJy );
-        // smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( Ez, sizeofJz );
-
-        // smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( Bxm, sizeofBx );
-        // smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( Bym, sizeofBy );
-        // smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( Bzm, sizeofBz );
-
-        // smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( Bx, sizeofBx );
-        // smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( By, sizeofBy );
-        // smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( Bz, sizeofBz );
 
         EMfields->Jx_->deleteOnDevice();
         EMfields->Jy_->deleteOnDevice();
@@ -1377,6 +1334,53 @@ void Patch::deleteFieldsOnDevice()
 
 } // END deleteFieldsOnDevice
 
+// We trandfer all device fields pointers from the patch of origin to this patch
+// we set the pointers from the patch of origin to nullptr
+// so that its destructor does not deallocate the device buffers we just transfered
+void Patch::transferDeviceFieldsFromAnotherPatch(Patch* PatchOfOrigin)
+{
+    // making sure there is not already an allocation, in order to not leak memory)
+    SMILEI_ASSERT( EMfields->Jx_->data_device_ == nullptr );
+    EMfields->Jx_->data_device_ = PatchOfOrigin->EMfields->Jx_->data_device_;
+    PatchOfOrigin->EMfields->Jx_->data_device_ = nullptr;
+
+    EMfields->Jy_->data_device_ = PatchOfOrigin->EMfields->Jy_->data_device_;
+    PatchOfOrigin->EMfields->Jy_->data_device_ = nullptr;
+    
+    EMfields->Jz_->data_device_ = PatchOfOrigin->EMfields->Jz_->data_device_;
+    PatchOfOrigin->EMfields->Jz_->data_device_ = nullptr;
+
+    EMfields->rho_->data_device_ = PatchOfOrigin->EMfields->rho_->data_device_;
+    PatchOfOrigin->EMfields->rho_->data_device_ = nullptr;
+
+    EMfields->Ex_->data_device_ = PatchOfOrigin->EMfields->Ex_->data_device_;
+    PatchOfOrigin->EMfields->Ex_->data_device_ = nullptr;
+
+    EMfields->Ey_->data_device_ = PatchOfOrigin->EMfields->Ey_->data_device_;
+    PatchOfOrigin->EMfields->Ey_->data_device_ = nullptr;
+    
+    EMfields->Ez_->data_device_ = PatchOfOrigin->EMfields->Ez_->data_device_;
+    PatchOfOrigin->EMfields->Ez_->data_device_ = nullptr;
+
+    EMfields->Bx_->data_device_ = PatchOfOrigin->EMfields->Bx_->data_device_;
+    PatchOfOrigin->EMfields->Bx_->data_device_ = nullptr;
+
+    EMfields->By_->data_device_ = PatchOfOrigin->EMfields->By_->data_device_;
+    PatchOfOrigin->EMfields->By_->data_device_ = nullptr;
+    
+    EMfields->Bz_->data_device_ = PatchOfOrigin->EMfields->Bz_->data_device_;
+    PatchOfOrigin->EMfields->Bz_->data_device_ = nullptr;
+
+    EMfields->Bx_m->data_device_ = PatchOfOrigin->EMfields->Bx_m->data_device_;
+    PatchOfOrigin->EMfields->Bx_m->data_device_ = nullptr;
+
+    EMfields->By_m->data_device_ = PatchOfOrigin->EMfields->By_m->data_device_;
+    PatchOfOrigin->EMfields->By_m->data_device_ = nullptr;
+    
+    EMfields->Bz_m->data_device_ = PatchOfOrigin->EMfields->Bz_m->data_device_;
+    PatchOfOrigin->EMfields->Bz_m->data_device_ = nullptr;
+
+}
 // ---------------------------------------------------------------------------------------------------------------------
 // Set fields on device to zero.
 // ---------------------------------------------------------------------------------------------------------------------

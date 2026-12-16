@@ -40,9 +40,9 @@ Projector1D2OrderGPU::~Projector1D2OrderGPU()
 
 //! Project global current densities (EMfields->Jx_/Jy_/Jz_)
 extern "C" void
-currentDepositionKernel1DOnDevice( double *__restrict__ host_Jx,
-                         double *__restrict__ host_Jy,
-                         double *__restrict__ host_Jz,
+currentDepositionKernel1DOnDevice( double *__restrict__ device_Jx,
+                         double *__restrict__ device_Jy,
+                         double *__restrict__ device_Jz,
                          int Jx_size,
                          int Jy_size,
                          int Jz_size,
@@ -51,11 +51,11 @@ currentDepositionKernel1DOnDevice( double *__restrict__ host_Jx,
                          const double *__restrict__ device_particle_momentum_z,
                          const short *__restrict__ device_particle_charge,
                          const double *__restrict__ device_particle_weight,
-                         const int *__restrict__ host_bin_index,
+                         const int *__restrict__ device_bin_index,
                          unsigned int x_dimension_bin_count_,
-                         const double *__restrict__ host_invgf_,
-                         const int *__restrict__ host_iold_,
-                         const double *__restrict__ host_deltaold_,
+                         const double *__restrict__ device_invgf_,
+                         const int *__restrict__ device_iold_,
+                         const double *__restrict__ device_deltaold_,
                          double inv_cell_volume,
                          double dx_inv_,
                          double dx_ov_dt_,
@@ -64,16 +64,16 @@ currentDepositionKernel1DOnDevice( double *__restrict__ host_Jx,
                          unsigned int oversize_,
                          bool   cell_sorting )
 {
-    cudahip1d::currentDepositionKernel1D( host_Jx, host_Jy, host_Jz,
+    cudahip1d::currentDepositionKernel1D( device_Jx, device_Jy, device_Jz,
                                  Jx_size, Jy_size, Jz_size,
                                  device_particle_position_x, device_particle_momentum_y,
                                  device_particle_momentum_z,
                                  device_particle_charge,
                                  device_particle_weight,
-                                 host_bin_index,
+                                 device_bin_index,
                                  x_dimension_bin_count_,
-                                 host_invgf_,
-                                 host_iold_, host_deltaold_,
+                                 device_invgf_,
+                                 device_iold_, device_deltaold_,
                                  inv_cell_volume,
                                  dx_inv_,
                                  dx_ov_dt_,
@@ -87,10 +87,10 @@ currentDepositionKernel1DOnDevice( double *__restrict__ host_Jx,
 //! Project global current and charge densities (EMfields->Jx_/Jy_/Jz_/rho_)
 //!
 extern "C" void
-currentAndDensityDepositionKernel1DOnDevice( double *__restrict__ host_Jx,
-                                   double *__restrict__ host_Jy,
-                                   double *__restrict__ host_Jz,
-                                   double *__restrict__ host_rho,
+currentAndDensityDepositionKernel1DOnDevice( double *__restrict__ device_Jx,
+                                   double *__restrict__ device_Jy,
+                                   double *__restrict__ device_Jz,
+                                   double *__restrict__ device_rho,
                                    int Jx_size,
                                    int Jy_size,
                                    int Jz_size,
@@ -100,11 +100,11 @@ currentAndDensityDepositionKernel1DOnDevice( double *__restrict__ host_Jx,
                                    const double *__restrict__ device_particle_momentum_z,
                                    const short *__restrict__ device_particle_charge,
                                    const double *__restrict__ device_particle_weight,
-                                   const int *__restrict__ host_bin_index,
+                                   const int *__restrict__ device_bin_index,
                                    unsigned int x_dimension_bin_count_,
-                                   const double *__restrict__ host_invgf_,
-                                   const int *__restrict__ host_iold_,
-                                   const double *__restrict__ host_deltaold_,
+                                   const double *__restrict__ device_invgf_,
+                                   const int *__restrict__ device_iold_,
+                                   const double *__restrict__ device_deltaold_,
                                    double inv_cell_volume,
                                    double dx_inv_,
                                    double dx_ov_dt_,
@@ -113,16 +113,16 @@ currentAndDensityDepositionKernel1DOnDevice( double *__restrict__ host_Jx,
                                    unsigned int oversize_,
                                    bool   cell_sorting )
 {
-    cudahip1d::currentAndDensityDepositionKernel1D( host_Jx, host_Jy, host_Jz, host_rho,
+    cudahip1d::currentAndDensityDepositionKernel1D( device_Jx, device_Jy, device_Jz, device_rho,
                                            Jx_size, Jy_size, Jz_size, rho_size,
                                            device_particle_position_x, device_particle_momentum_y,
                                            device_particle_momentum_z,
                                            device_particle_charge,
                                            device_particle_weight,
-                                           host_bin_index,
+                                           device_bin_index,
                                            x_dimension_bin_count_,
-                                           host_invgf_,
-                                           host_iold_, host_deltaold_,
+                                           device_invgf_,
+                                           device_iold_, device_deltaold_,
                                            inv_cell_volume,
                                            dx_inv_,
                                            dx_ov_dt_,
@@ -206,22 +206,21 @@ void Projector1D2OrderGPU::currentsAndDensityWrapper( ElectroMagn *EMfields,
                                                       int  icell, 
                                                       int  ipart_ref ) // icell and ipart_ref unused
 {
-    std::vector<int>    &iold  = smpi->dynamics_iold[ithread];
-    std::vector<double> &delta = smpi->dynamics_deltaold[ithread];
-    std::vector<double> &invgf = smpi->dynamics_invgf[ithread];
-
+    int *iold  = smpi->dynamics_iold_device[ithread];
+    double *delta = smpi->dynamics_deltaold_device[ithread];
+    double *invgf = smpi->dynamics_invgf_device[ithread];
     if( diag_flag ) {
 
-        double *const __restrict__ b_Jx = EMfields->Jx_s[ispec] ? EMfields->Jx_s[ispec]->data() : EMfields->Jx_->data();
+        double *const __restrict__ b_Jx = EMfields->Jx_s[ispec] ? EMfields->Jx_s[ispec]->data_device() : EMfields->Jx_->data_device();
         unsigned int Jx_size            = EMfields->Jx_s[ispec] ? EMfields->Jx_s[ispec]->size() : EMfields->Jx_->size();
 
-        double *const __restrict__ b_Jy = EMfields->Jy_s[ispec] ? EMfields->Jy_s[ispec]->data() : EMfields->Jy_->data();
+        double *const __restrict__ b_Jy = EMfields->Jy_s[ispec] ? EMfields->Jy_s[ispec]->data_device() : EMfields->Jy_->data_device();
         unsigned int Jy_size            = EMfields->Jy_s[ispec] ? EMfields->Jy_s[ispec]->size() : EMfields->Jy_->size();
 
-        double *const __restrict__ b_Jz = EMfields->Jz_s[ispec] ? EMfields->Jz_s[ispec]->data() : EMfields->Jz_->data();
+        double *const __restrict__ b_Jz = EMfields->Jz_s[ispec] ? EMfields->Jz_s[ispec]->data_device() : EMfields->Jz_->data_device();
         unsigned int Jz_size            = EMfields->Jz_s[ispec] ? EMfields->Jz_s[ispec]->size() : EMfields->Jz_->size();
 
-        double *const __restrict__ b_rho = EMfields->rho_s[ispec] ? EMfields->rho_s[ispec]->data() : EMfields->rho_->data();
+        double *const __restrict__ b_rho = EMfields->rho_s[ispec] ? EMfields->rho_s[ispec]->data_device() : EMfields->rho_->data_device();
         unsigned int rho_size            = EMfields->rho_s[ispec] ? EMfields->rho_s[ispec]->size() : EMfields->rho_->size();
 
         // Does not compute Rho !
@@ -235,11 +234,11 @@ void Projector1D2OrderGPU::currentsAndDensityWrapper( ElectroMagn *EMfields,
                             particles.getPtrMomentum( 2 ),
                             particles.getPtrCharge(),
                             particles.getPtrWeight(),
-                            particles.last_index.data(),
+                            particles.last_index_device_, //last_index.data(),
                             x_dimension_bin_count_,
-                            invgf.data(),
-                            iold.data(),
-                            delta.data(),
+                            invgf,
+                            iold,
+                            delta,
                             inv_cell_volume,
                             dx_inv_,
                             dx_ov_dt_,
@@ -258,18 +257,18 @@ void Projector1D2OrderGPU::currentsAndDensityWrapper( ElectroMagn *EMfields,
         else{
 
 #if defined( SMILEI_ACCELERATOR_GPU )
-            currentDepositionKernel1DOnDevice(EMfields->Jx_->data(), EMfields->Jy_->data(), EMfields->Jz_->data(),
+            currentDepositionKernel1DOnDevice(EMfields->Jx_->data_device(), EMfields->Jy_->data_device(), EMfields->Jz_->data_device(),
                     EMfields->Jx_->size(), EMfields->Jy_->size(), EMfields->Jz_->size(),
                     particles.getPtrPosition( 0 ),
                     particles.getPtrMomentum( 1 ),
                     particles.getPtrMomentum( 2 ),
                     particles.getPtrCharge(),
                     particles.getPtrWeight(),
-                    particles.last_index.data(),
+                    particles.last_index_device_, //last_index.data(),
                     x_dimension_bin_count_,
-                    invgf.data(),
-                    iold.data(),
-                    delta.data(),
+                    invgf,
+                    iold,
+                    delta,
                     inv_cell_volume,
                     dx_inv_,
                     dx_ov_dt_,

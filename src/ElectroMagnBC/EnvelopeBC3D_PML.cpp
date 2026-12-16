@@ -999,10 +999,6 @@ void EnvelopeBC3D_PML::apply( LaserEnvelope *envelope, ElectroMagn *EMfields/*ti
                     (*A_np1_domain)(i,j,nz_p-1-k) = (*A_n_)(idx_start+i,jdx_start+j,domain_oversize_z+nsolver/2-1-k);
                     (*A_n_domain)(i,j,nz_p-1-k) = (*A_nm1_)(idx_start+i,jdx_start+j,domain_oversize_z+nsolver/2-1-k);
                     (*Phi_domain)(i,j,nz_p-1-k) = 0.5*ellipticity_factor*std::abs( (*A_np1_domain)(i,j,nz_p-1-k) )*std::abs( (*A_np1_domain)(i,j,nz_p-1-k) );
-                    if (k == 1) {
-                    //std::cout << nz_p << std::endl ;
-                    //std::cout << "(" << idx_start+i << "," << jdx_start+j << "," << domain_oversize_z+nsolver/2-1-k << ")" << "=>" << "(" << i << "," << j << "," << nz_p-1-k << ")" << std::endl ;
-                    }
                 }
             }
         }

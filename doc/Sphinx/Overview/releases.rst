@@ -50,6 +50,7 @@ Changes made in the repository (not released)
   * New ``Laser`` creator: ``LaserFromLasyAM`` and ``LaserEnvelopeFromLasyAM`` for ``AMcylindrical`` geometry.
   * New ``Laser`` creator ``LaserLaguerreGaussianAM`` for ``AMcylindrical`` geometry.
   * Binomial current filter: optional compensation pass (``compensation`` in ``CurrentFilter``).
+  * Friedman filter now available also in ``3Dcartesian`` geometry.
 
 * **Bug fixes**:
 
@@ -76,6 +77,7 @@ Changes made in the repository (not released)
   * Fix bug of repeated RNG seed  when the moving window is active.
   * Fixed bug when ``custom_oversize`` is used in ``AMcylindrical`` geometry: now that parameter acts only on the longitudinal direction.
   * Improvement of the Gauss' law residual for the ``CurrentFilter`` in ``AMcylindrical`` geometry.
+  * Correction of the recursion definition of the Friedman filter.
 
 * **Experimental**
 

@@ -28,6 +28,7 @@ public:
     
     //! Save external fields for silver muller EM Boundary condition
     std::vector<Field2D *> B_val;
+    double* B_val_device[3];
     
     //! Constants used for the Silver-Mueller boundary conditions 
     double Alpha_, Beta_, Gamma_, Delta_, Epsilon_, Zeta_, Eta_;

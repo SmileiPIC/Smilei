@@ -59,7 +59,7 @@ void MA_Solver2D_Friedman::operator()( ElectroMagn *fields )
             // compute the time-filtered field
             ( *Ex_f )( i, j )  = alpha*( *Ex2D )( i, j ) + beta*adv + delta*( ( *Ex_m1 )( i, j )+ftheta*( *Ex_m2 )( i, j ) );
             // update Ex_m2 and Ex_m1
-            ( *Ex_m2 )( i, j )   = ( *Ex_m1 )( i, j ) - ftheta*( *Ex_m2 )( i, j );
+            ( *Ex_m2 )( i, j )   = ( *Ex_m1 )( i, j ) + ftheta*( *Ex_m2 )( i, j );
             ( *Ex_m1 )( i, j )   = ( *Ex2D )( i, j )  - adv;
             
         }
@@ -76,7 +76,7 @@ void MA_Solver2D_Friedman::operator()( ElectroMagn *fields )
             // compute the time-filtered field
             ( *Ey_f )( i, j )  = alpha*( *Ey2D )( i, j ) + beta*adv + delta*( ( *Ey_m1 )( i, j )+ftheta*( *Ey_m2 )( i, j ) );
             // update Ex_m2 and Ex_m1
-            ( *Ey_m2 )( i, j )   = ( *Ey_m1 )( i, j ) - ftheta*( *Ey_m2 )( i, j ) ;
+            ( *Ey_m2 )( i, j )   = ( *Ey_m1 )( i, j ) + ftheta*( *Ey_m2 )( i, j ) ;
             ( *Ey_m1 )( i, j )   = ( *Ey2D )( i, j )  - adv;
             
         }
@@ -95,7 +95,7 @@ void MA_Solver2D_Friedman::operator()( ElectroMagn *fields )
             // compute the time-filtered field
             ( *Ez_f )( i, j )  = alpha*( *Ez2D )( i, j ) + beta*adv + delta*( ( *Ez_m1 )( i, j )+ftheta*( *Ez_m2 )( i, j ) );
             // update Ex_m2 and Ex_m1
-            ( *Ez_m2 )( i, j )   = ( *Ez_m1 )( i, j ) - ftheta * ( *Ez_m2 )( i, j ) ;
+            ( *Ez_m2 )( i, j )   = ( *Ez_m1 )( i, j ) + ftheta * ( *Ez_m2 )( i, j ) ;
             ( *Ez_m1 )( i, j )   = ( *Ez2D )( i, j ) - adv ;
             
         }

@@ -211,14 +211,19 @@ public:
 
     //! value of the Efield
     std::vector<std::vector<double>> dynamics_Epart;
+    std::vector<double *> dynamics_Epart_device;
     //! value of the Bfield
     std::vector<std::vector<double>> dynamics_Bpart;
+    std::vector<double *> dynamics_Bpart_device;
     //! gamma factor
     std::vector<std::vector<double>> dynamics_invgf;
+    std::vector<double *> dynamics_invgf_device;
     //! iold_pos
     std::vector<std::vector<int>> dynamics_iold;
+    std::vector<int *> dynamics_iold_device;
     //! delta_old_pos
     std::vector<std::vector<double>> dynamics_deltaold;
+    std::vector<double *> dynamics_deltaold_device;
     //! theta old
     std::vector<std::vector<std::complex<double>>> dynamics_eithetaold;
     //! value of the By field for BTIS3
