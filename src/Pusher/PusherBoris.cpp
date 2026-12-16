@@ -36,15 +36,6 @@ void PusherBoris::operator()( Particles &particles, SmileiMPI *smpi, int istart,
 
     const short *const __restrict__ charge = particles.getPtrCharge();
 
-    //double *const __restrict__ invgf = &( smpi->dynamics_invgf[ithread][0] );
-
-    /*const double *const __restrict__ Ex = &( ( smpi->dynamics_Epart[ithread] )[0*nparts] );
-    const double *const __restrict__ Ey = &( ( smpi->dynamics_Epart[ithread] )[1*nparts] );
-    const double *const __restrict__ Ez = &( ( smpi->dynamics_Epart[ithread] )[2*nparts] );
-    const double *const __restrict__ Bx = &( ( smpi->dynamics_Bpart[ithread] )[0*nparts] );
-    const double *const __restrict__ By = &( ( smpi->dynamics_Bpart[ithread] )[1*nparts] );
-    const double *const __restrict__ Bz = &( ( smpi->dynamics_Bpart[ithread] )[2*nparts] );*/
-
     double *const __restrict__ Ex = is_on_device ? &( (smpi->dynamics_Epart_device[ithread] )[0*nparts] ) : &( ( smpi->dynamics_Epart[ithread] )[0*nparts] );
     double *const __restrict__ Ey = is_on_device ? &( (smpi->dynamics_Epart_device[ithread] )[1*nparts] ) : &( ( smpi->dynamics_Epart[ithread] )[1*nparts] );
     double *const __restrict__ Ez = is_on_device ? &( (smpi->dynamics_Epart_device[ithread] )[2*nparts] ) : &( ( smpi->dynamics_Epart[ithread] )[2*nparts] );
@@ -62,13 +53,6 @@ void PusherBoris::operator()( Particles &particles, SmileiMPI *smpi, int istart,
 #elif defined(SMILEI_ACCELERATOR_GPU_OACC)
     #pragma acc parallel if( is_on_device )  \
         deviceptr( position_x, position_y, position_z, momentum_x, momentum_y, momentum_z, charge, Ex, Ey, Ez, Bx, By, Bz, invgf) 
-                        /*present(Ex [0:nparts],    \
-                                 Ey [0:nparts],    \
-                                 Ez [0:nparts],    \
-                                 Bx [0:nparts],    \
-                                 By [0:nparts],    \
-                                 Bz [0:nparts],    \
-                                 invgf [0:nparts]) \*/
     #pragma acc loop gang worker vector
 #else
     #pragma omp simd

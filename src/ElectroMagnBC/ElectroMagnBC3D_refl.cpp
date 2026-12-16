@@ -42,9 +42,6 @@ void ElectroMagnBC3D_refl::apply( ElectroMagn *EMfields, double, Patch *patch )
     bool device_computing = false;
 #endif
     const Field  *B[3]{ EMfields->Bx_, EMfields->By_, EMfields->Bz_ };
-    /*double *const __restrict__ Bx3D = B[0]->data_;
-    double *const __restrict__ By3D = B[1]->data_;
-    double *const __restrict__ Bz3D = B[2]->data_;*/
     double *const __restrict__ Bx3D = EMfields->Bx_->data_device_ != nullptr  ? EMfields->Bx_->data_device_ : B[0]->data_;
     double *const __restrict__ By3D = EMfields->By_->data_device_ != nullptr  ? EMfields->By_->data_device_ : B[1]->data_;
     double *const __restrict__ Bz3D = EMfields->Bz_->data_device_ != nullptr  ? EMfields->Bz_->data_device_ : B[2]->data_;
@@ -58,23 +55,14 @@ void ElectroMagnBC3D_refl::apply( ElectroMagn *EMfields, double, Patch *patch )
     const unsigned int nyz_pd = n_p[1] * n_d[2];
     const unsigned int nyz_dp = n_d[1] * n_p[2];
     const unsigned int nyz_dd = n_d[1] * n_d[2];
-/*#ifdef SMILEI_ACCELERATOR_GPU_OACC
-    const int sizeofB0 = B[0]->number_of_points_;
-    const int sizeofB1 = B[1]->number_of_points_;
-    const int sizeofB2 = B[2]->number_of_points_;
-#endif*/
     if( i_boundary_ == 0 && patch->isXmin() ) {
     
         // APPLICATION OF BCs OVER THE FULL GHOST CELL REGION
         
-        // Static cast of the fields
-        //Field3D *By3D = static_cast<Field3D *>( EMfields->By_ );
-        //Field3D *Bz3D = static_cast<Field3D *>( EMfields->Bz_ );
         
         // FORCE CONSTANT MAGNETIC FIELDS
         // for By^(d,p,d)
 #ifdef SMILEI_ACCELERATOR_GPU_OACC
-        //#pragma acc parallel present(By3D[0:sizeofB1])
         #pragma acc parallel deviceptr(By3D)
         #pragma acc loop gang
 #elif defined( SMILEI_ACCELERATOR_GPU_OMP )
@@ -115,15 +103,10 @@ void ElectroMagnBC3D_refl::apply( ElectroMagn *EMfields, double, Patch *patch )
         }
         
     } else if( i_boundary_ == 1 && patch->isXmax() ) {
-    
-        // Static cast of the fields
-        //Field3D *By3D = static_cast<Field3D *>( EMfields->By_ );
-        //Field3D *Bz3D = static_cast<Field3D *>( EMfields->Bz_ );
         
         // FORCE CONSTANT MAGNETIC FIELDS
         // for By^(d,p,d)
 #ifdef SMILEI_ACCELERATOR_GPU_OACC
-        //#pragma acc parallel present(By3D[0:sizeofB1])
         #pragma acc parallel deviceptr(By3D)
         #pragma acc loop gang
 #elif defined( SMILEI_ACCELERATOR_GPU_OMP )
@@ -144,7 +127,6 @@ void ElectroMagnBC3D_refl::apply( ElectroMagn *EMfields, double, Patch *patch )
         
         // for Bz^(d,d,p)
 #ifdef SMILEI_ACCELERATOR_GPU_OACC
-        //#pragma acc parallel present(Bz3D[0:sizeofB2]) 
         #pragma acc parallel deviceptr(Bz3D)
         #pragma acc loop gang
 #elif defined( SMILEI_ACCELERATOR_GPU_OMP )
@@ -164,16 +146,10 @@ void ElectroMagnBC3D_refl::apply( ElectroMagn *EMfields, double, Patch *patch )
         }
         
     } else if( i_boundary_ == 2 && patch->isYmin() ) {
-    
-        // Static cast of the fields
-        //Field3D *Bx3D = static_cast<Field3D *>( EMfields->Bx_ );
-        //Field3D *Bz3D = static_cast<Field3D *>( EMfields->Bz_ );
-        
         // FORCE CONSTANT MAGNETIC FIELDS
         
         // for Bx^(p,d,d)
 #ifdef SMILEI_ACCELERATOR_GPU_OACC
-        //#pragma acc parallel present(Bx3D[0:sizeofB0])
         #pragma acc parallel deviceptr(Bx3D)
         #pragma acc loop gang
 #elif defined( SMILEI_ACCELERATOR_GPU_OMP )
@@ -194,7 +170,6 @@ void ElectroMagnBC3D_refl::apply( ElectroMagn *EMfields, double, Patch *patch )
         
         // for Bz^(d,d,p)
 #ifdef SMILEI_ACCELERATOR_GPU_OACC
-        //#pragma acc parallel present(Bz3D[0:sizeofB2])
         #pragma acc parallel deviceptr(Bz3D)
         #pragma acc loop gang
 #elif defined( SMILEI_ACCELERATOR_GPU_OMP )
@@ -212,15 +187,10 @@ void ElectroMagnBC3D_refl::apply( ElectroMagn *EMfields, double, Patch *patch )
         
     } else if( i_boundary_ == 3 && patch->isYmax() ) {
     
-        // Static cast of the fields
-        //Field3D *Bx3D = static_cast<Field3D *>( EMfields->Bx_ );
-        //Field3D *Bz3D = static_cast<Field3D *>( EMfields->Bz_ );
-        
         // FORCE CONSTANT MAGNETIC FIELDS
         
         // for Bx^(p,d,d)
 #ifdef SMILEI_ACCELERATOR_GPU_OACC
-        //#pragma acc parallel present(Bx3D[0:sizeofB0])
         #pragma acc parallel deviceptr(Bx3D)
         #pragma acc loop gang
 #elif defined( SMILEI_ACCELERATOR_GPU_OMP )
@@ -241,7 +211,6 @@ void ElectroMagnBC3D_refl::apply( ElectroMagn *EMfields, double, Patch *patch )
         
         // for Bz^(d,d,p)
 #ifdef SMILEI_ACCELERATOR_GPU_OACC
-        //#pragma acc parallel present(Bz3D[0:sizeofB2])
         #pragma acc parallel deviceptr(Bz3D)
         #pragma acc loop gang
 #elif defined( SMILEI_ACCELERATOR_GPU_OMP )
@@ -261,11 +230,6 @@ void ElectroMagnBC3D_refl::apply( ElectroMagn *EMfields, double, Patch *patch )
         }
         
     } else if( i_boundary_==4 && patch->isZmin() ) {
-    
-        // Static cast of the fields
-        //Field3D *Bx3D = static_cast<Field3D *>( EMfields->Bx_ );
-        //Field3D *By3D = static_cast<Field3D *>( EMfields->By_ );
-        
         // FORCE CONSTANT MAGNETIC FIELDS
         
         // for Bx^(p,d,d)
@@ -291,7 +255,6 @@ void ElectroMagnBC3D_refl::apply( ElectroMagn *EMfields, double, Patch *patch )
         
         // for By^(d,p,d)
 #ifdef SMILEI_ACCELERATOR_GPU_OACC
-        //#pragma acc parallel present(By3D[0:sizeofB1])
         #pragma acc parallel deviceptr(By3D)
         #pragma acc loop gang
 #elif defined( SMILEI_ACCELERATOR_GPU_OMP )
@@ -311,16 +274,10 @@ void ElectroMagnBC3D_refl::apply( ElectroMagn *EMfields, double, Patch *patch )
         }
         
     } else if( i_boundary_==5 && patch->isZmax() ) {
-    
-        // Static cast of the fields
-        //Field3D *Bx3D = static_cast<Field3D *>( EMfields->Bx_ );
-        //Field3D *By3D = static_cast<Field3D *>( EMfields->By_ );
-        
         // FORCE CONSTANT MAGNETIC FIELDS
         
         // for Bx^(p,d,d)
 #ifdef SMILEI_ACCELERATOR_GPU_OACC
-        //#pragma acc parallel present(Bx3D[0:sizeofB0])
         #pragma acc parallel deviceptr(Bx3D)
         #pragma acc loop gang
 #elif defined( SMILEI_ACCELERATOR_GPU_OMP )
@@ -341,7 +298,6 @@ void ElectroMagnBC3D_refl::apply( ElectroMagn *EMfields, double, Patch *patch )
         
         // for By^(d,p,d)
 #ifdef SMILEI_ACCELERATOR_GPU_OACC
-        //#pragma acc parallel present(By3D[0:sizeofB1])
         #pragma acc parallel deviceptr(By3D)
         #pragma acc loop gang
 #elif defined( SMILEI_ACCELERATOR_GPU_OMP )

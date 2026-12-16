@@ -58,40 +58,6 @@ void MF_Solver2D_Bouchard::operator() ( ElectroMagn* fields )
     const unsigned int nx_d = fields->dimDual[0];
     const unsigned int ny_p = fields->dimPrim[1];
     const unsigned int ny_d = fields->dimDual[1];
-    // Static-cast of the fields
-    // Field2D* Ex2D = static_cast<Field2D*>(fields->Ex_);
-    // Field2D* Ey2D = static_cast<Field2D*>(fields->Ey_);
-    // Field2D* Ez2D = static_cast<Field2D*>(fields->Ez_);
-    // Field2D* Bx2D = static_cast<Field2D*>(fields->Bx_);
-    // Field2D* By2D = static_cast<Field2D*>(fields->By_);
-    // Field2D* Bz2D = static_cast<Field2D*>(fields->Bz_);
-
-    // Static-cast of the fields
-    // ! LEGACY !
-    // Field2D* Ex2D;
-    // Field2D* Ey2D;
-    // Field2D* Ez2D;
-    // if (isEFilterApplied) {
-    //     Ex2D = static_cast<Field2D*>(fields->filter_->Ex_[0]);
-    //     Ey2D = static_cast<Field2D*>(fields->filter_->Ey_[0]);
-    //     Ez2D = static_cast<Field2D*>(fields->filter_->Ez_[0]);
-    // } else {
-    //     Ex2D = static_cast<Field2D*>(fields->Ex_);
-    //     Ey2D = static_cast<Field2D*>(fields->Ey_);
-    //     Ez2D = static_cast<Field2D*>(fields->Ez_);
-    // }
-    // Field2D* Bx2D = static_cast<Field2D*>(fields->Bx_);
-    // Field2D* By2D = static_cast<Field2D*>(fields->By_);
-    // Field2D* Bz2D = static_cast<Field2D*>(fields->Bz_);
-    /*const double *const __restrict__ Ex2D = isEFilterApplied ? fields->filter_->Ex_[0]->data() :
-                                                               fields->Ex_->data(); // [x * ny_p + y] : dual in x   primal in y,z
-    const double *const __restrict__ Ey2D = isEFilterApplied ? fields->filter_->Ey_[0]->data() :
-                                                               fields->Ey_->data(); // [x * ny_d + y] : dual in y   primal in x,z
-    const double *const __restrict__ Ez2D = isEFilterApplied ? fields->filter_->Ez_[0]->data() :
-                                                               fields->Ez_->data(); // [x * ny_p + y] : dual in z   primal in x,y
-    double *const __restrict__ Bx2D       = fields->Bx_->data();                    // [x * ny_d + y] : dual in y,z primal in x
-    double *const __restrict__ By2D       = fields->By_->data();                    // [x * ny_p + y] : dual in x,z primal in y
-    double *const __restrict__ Bz2D       = fields->Bz_->data();                    // [x * ny_d + y] : dual in x,y primal in z*/
 
     const bool is_on_device = fields->Bx_->data_device_ != nullptr;
 

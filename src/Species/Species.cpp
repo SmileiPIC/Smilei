@@ -1402,16 +1402,6 @@ void Species::importParticles( Params &params, Patch *patch, Particles &source_p
 // ---------------------------------------------------------------------------------------------------------------------
 void Species::compress(SmileiMPI *smpi, int ithread, bool compute_cell_keys) {
 
-    // std::vector<double> *Epart = &( smpi->dynamics_Epart[ithread] );
-    // std::vector<double> *Bpart = &( smpi->dynamics_Bpart[ithread] );
-    //std::vector<double> *gamma = &( smpi->dynamics_invgf[ithread] );
-    //std::vector<int> *iold = &( smpi->dynamics_iold[ithread] );
-    // std::vector<double> *deltaold = &( smpi->dynamics_deltaold[ithread] );
-
-    // std::vector<std::complex<double>> *thetaold = NULL;
-    // if ( smpi->dynamics_eithetaold.size() )
-    //     thetaold = &( smpi->dynamics_eithetaold[ithread] );
-
     const int nparts = smpi->dynamics_Epart[ithread].size()/3;
 
     const bool is_on_device = smpi->dynamics_Epart_device[ithread] != nullptr;
@@ -1607,11 +1597,6 @@ void Species::removeTaggedParticlesPerBin(
     const bool is_on_device = smpi->dynamics_Epart_device[ithread] != nullptr;
 
     // Buffers for particles
-    /*double *const __restrict__ Epart     = smpi->dynamics_Epart[ithread].data();
-    double *const __restrict__ Bpart     = smpi->dynamics_Bpart[ithread].data();
-    double *const __restrict__ gamma     = smpi->dynamics_invgf[ithread].data();
-    int *const __restrict__ iold         = smpi->dynamics_iold[ithread].data();
-    double *const __restrict__ deltaold  = smpi->dynamics_deltaold[ithread].data();*/
     double *const __restrict__ Epart     = is_on_device ? smpi->dynamics_Epart_device[ithread] : smpi->dynamics_Epart[ithread].data();
     double *const __restrict__ Bpart     = is_on_device ? smpi->dynamics_Bpart_device[ithread] : smpi->dynamics_Bpart[ithread].data();
     double *const __restrict__ gamma    = is_on_device ? smpi->dynamics_invgf_device[ithread] : smpi->dynamics_invgf[ithread].data();
@@ -1731,13 +1716,6 @@ void Species::removeTaggedParticlesPerBin(
             // We suppress the deleted photons
             if( last_photon_index + 1 < particles->last_index[ibin] ) {
                 particles->last_index[ibin] = last_photon_index+1;
-
-                // std::cerr
-                //         << " ibin: " << ibin
-                //         << " - first_index: " << first_index[ibin]
-                //         << " - last_index: " << last_index[ibin]
-                //         << " - nb_deleted_photon: " << nb_deleted_photon
-                //         << std::endl;
             }
         } // if last_index[ibin] > first_index[ibin]
     } // end loop over the bins
@@ -1762,11 +1740,6 @@ void Species::removeTaggedParticles(
     unsigned int nb_deleted  = 0;
 
     // Buffers for particles
-    /*double *const __restrict__ Epart     = smpi->dynamics_Epart[ithread].data();
-    double *const __restrict__ Bpart     = smpi->dynamics_Bpart[ithread].data();
-    double *const __restrict__ gamma     = smpi->dynamics_invgf[ithread].data();
-    int    *const __restrict__ iold      = smpi->dynamics_iold[ithread].data();
-    double *const __restrict__ deltaold  = smpi->dynamics_deltaold[ithread].data();*/
 
     const bool is_on_device = smpi->dynamics_Epart_device[ithread] != nullptr;
 

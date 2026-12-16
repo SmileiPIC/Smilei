@@ -102,9 +102,6 @@ Field3D::~Field3D()
         }
     }
     if( data_!=NULL ) {
-/*#if defined(SMILEI_ACCELERATOR_GPU_OACC)
-        #pragma acc exit data delete (data_[0:number_of_points_]) if (acc_deviceptr(data_) != NULL)
-#endif*/
 #if defined ( SMILEI_ACCELERATOR_GPU )
         if ( data_device_ != nullptr){
             deleteOnDevice();
@@ -286,16 +283,11 @@ double Field3D::norm2OnDevice( unsigned int istart[3][2], unsigned int bufsize[3
     const double *const __restrict__ field = data_device_;
 
 #if defined( SMILEI_ACCELERATOR_GPU_OMP )
-    /*#pragma omp target is_device_ptr(field)
-    #pragma omp teams distribute parallel for collapse(3) \
-	      map(tofrom: nrj)  \
-              map(to: ny, nz, ixstart, ixend, iystart, iyend, izstart, izend) \
-	      reduction(+:nrj)*/
     #pragma omp target teams distribute parallel for collapse(3) \
         is_device_ptr(field) map(tofrom: nrj) \
         reduction(+:nrj)
 #elif defined( SMILEI_ACCELERATOR_GPU_OACC )
-    #pragma acc parallel deviceptr( field )//present(field[0:number_of_points_]) //deviceptr( data_ )
+    #pragma acc parallel deviceptr( field )
     #pragma acc loop gang worker vector collapse(3) reduction(+:nrj)
 #endif
 
@@ -429,16 +421,6 @@ void Field3D::create_sub_fields  ( int iDim, int iNeighbor, int ghost_size )
             sendFields_[iDim * 2 + iNeighbor]->allocateAndCopyFromHostToDevice();
             recvFields_[iDim * 2 + iNeighbor]->allocateAndCopyFromHostToDevice();
 
-            // const double *const dsend = sendFields_[iDim*2+iNeighbor]->data();
-            // const double *const drecv = recvFields_[iDim*2+iNeighbor]->data();
-            // const int           dSize = sendFields_[iDim*2+iNeighbor]->size();
-
-            // TODO(Etienne M): DIAGS. Apply the same fix done for the 2D to the
-            // 3D mode.
-
-            // smilei::tools::gpu::HostDeviceMemoryManagement::DeviceAllocateAndCopyHostToDevice( dsend, dSize );
-            // smilei::tools::gpu::HostDeviceMemoryManagement::DeviceAllocateAndCopyHostToDevice( drecv, dSize );
-
         }
 #endif
 
@@ -478,18 +460,11 @@ void Field3D::extract_fields_exch( int iDim, int iNeighbor, int ghost_size )
     double *__restrict__         sub = is_on_device ? sendFields_[iDim * 2 + iNeighbor]->data_device_ : sendFields_[iDim * 2 + iNeighbor]->data_;
     const double *__restrict__ field = is_on_device ? data_device_ : data_;
 
-    /*double *const       sub   = sendFields_[iDim * 2 + iNeighbor]->data_;
-    const double *const field = data_;*/
 #if defined( SMILEI_ACCELERATOR_GPU_OMP )
-    //const bool is_the_right_field = name[0] == 'B';
-
-    #pragma omp target if (is_on_device) is_device_ptr(field,sub)//if( is_the_right_field )
+    #pragma omp target if (is_on_device) is_device_ptr(field,sub)
     #pragma omp teams distribute parallel for collapse( 3 )
 #elif defined( SMILEI_ACCELERATOR_GPU_OACC )
-    //const int subSize = sendFields_[iDim*2+iNeighbor]->size();
-    //const int fSize = number_of_points_;
-    //bool fieldName( (name.substr(0,1) == "B") );
-    #pragma acc parallel deviceptr(field, sub) if (is_on_device) //present( field[0:fSize], sub[0:subSize] ) if (fieldName)
+    #pragma acc parallel deviceptr(field, sub) if (is_on_device) 
     #pragma acc loop gang
 #endif
     for( unsigned int i=0; i<(unsigned int)NX; i++ ) {
@@ -531,20 +506,12 @@ void Field3D::inject_fields_exch ( int iDim, int iNeighbor, int ghost_size )
     const double *__restrict__   sub = is_on_device ? recvFields_[iDim * 2 + ( iNeighbor + 1 ) % 2]->data_device_ : recvFields_[iDim * 2 + ( iNeighbor + 1 ) % 2]->data_;
     double *__restrict__ field = is_on_device ? data_device_ : data_;
 
-    /*const double *const sub   = recvFields_[iDim * 2 + ( iNeighbor + 1 ) % 2]->data_;
-    double *const       field = data_;*/
-
 #if defined( SMILEI_ACCELERATOR_GPU_OMP )
     const int  fSize              = number_of_points_;
-    //const bool is_the_right_field = name[0] == 'B';
-
-    #pragma omp target if( is_on_device ) is_device_ptr(field,sub) // map( tofrom : field [0:fSize] )
+    #pragma omp target if( is_on_device ) is_device_ptr(field,sub)
     #pragma omp teams distribute parallel for collapse( 3 )
 #elif defined( SMILEI_ACCELERATOR_GPU_OACC )
-    //int subSize = recvFields_[iDim*2+(iNeighbor+1)%2]->size();
-    //const int fSize = number_of_points_;
-    //bool fieldName( name.substr(0,1) == "B" );
-    #pragma acc parallel if( is_on_device ) deviceptr(field, sub)  //present( field[0:fSize], sub[0:subSize] ) if (fieldName)
+    #pragma acc parallel if( is_on_device ) deviceptr(field, sub)
     #pragma acc loop gang
 #endif
     for( unsigned int i=0; i<(unsigned int)NX; i++ ) {
@@ -582,25 +549,17 @@ void Field3D::extract_fields_sum ( int iDim, int iNeighbor, int ghost_size )
     int dimZ = dims_[2];
 
     const bool is_on_device = ( name[0] == 'J' || name[0] == 'R' ) && ( data_device_ != nullptr );
-
-    /*double *const       sub   = sendFields_[iDim * 2 + iNeighbor]->data_;
-    const double *const field = data_;*/
     double *__restrict__         sub = is_on_device ? sendFields_[iDim * 2 + iNeighbor]->data_device_ : sendFields_[iDim * 2 + iNeighbor]->data_;
     const double *__restrict__ field = is_on_device ? data_device_ : data_;
 
 
 #if defined( SMILEI_ACCELERATOR_GPU_OMP )
     const int  fSize              = number_of_points_;
-    //const bool is_the_right_field = name[0] == 'J' || name[0] == 'R';
-
-    #pragma omp target if( is_on_device ) is_device_ptr(field, sub) // map( to : field [0:fSize] )
+    #pragma omp target if( is_on_device ) is_device_ptr(field, sub) 
     #pragma omp teams distribute parallel for collapse( 3 )
 #elif defined( SMILEI_ACCELERATOR_GPU_OACC )
-    //const int subSize = sendFields_[iDim*2+iNeighbor]->size();
     const int fSize = number_of_points_;
-    //bool fieldName( (name.substr(0,1) == "J") || (name.substr(0,1) == "R"));
-    #pragma acc parallel if( is_on_device ) deviceptr(field, sub)  //present(  sub[0:subSize] ) if (fieldName)
-    //#pragma acc parallel present( field[0:fSize], sub[0:subSize] ) if (fieldName)
+    #pragma acc parallel if( is_on_device ) deviceptr(field, sub)
     #pragma acc loop gang
 #endif
     for( unsigned int i=0; i<(unsigned int)NX; i++ ) {
@@ -638,22 +597,15 @@ void Field3D::inject_fields_sum  ( int iDim, int iNeighbor, int ghost_size )
     int dimZ = dims_[2];
 
     const bool is_on_device = ( name[0] == 'J' || name[0] == 'R' ) && ( data_device_ != nullptr );
-
-    /*const double *const sub   = recvFields_[iDim * 2 + ( iNeighbor + 1 ) % 2]->data_;
-    double *const       field = data_;*/
     const double *__restrict__  sub = is_on_device ? recvFields_[iDim * 2 + ( iNeighbor + 1 ) % 2]->data_device_ : recvFields_[iDim * 2 + ( iNeighbor + 1 ) % 2]->data_;
     double *__restrict__ field = is_on_device ? data_device_ : data_;
 #if defined( SMILEI_ACCELERATOR_GPU_OMP )
     const int  fSize              = number_of_points_;
-    //const bool is_the_right_field = name[0] == 'J' || name[0] == 'R';
-
-    #pragma omp target  if( is_on_device ) is_device_ptr(field, sub)  //map( tofrom : field [0:fSize] )
+    #pragma omp target  if( is_on_device ) is_device_ptr(field, sub)
     #pragma omp teams distribute parallel for collapse( 3 )
 #elif defined( SMILEI_ACCELERATOR_GPU_OACC )
-    //int subSize = recvFields_[iDim*2+(iNeighbor+1)%2]->size();
     int fSize = number_of_points_;
-    //bool fieldName( name.substr(0,1) == "J" || name.substr(0,1) == "R");
-    #pragma acc parallel if( is_on_device ) deviceptr(field, sub) //present(  sub[0:subSize] ) if (fieldName)
+    #pragma acc parallel if( is_on_device ) deviceptr(field, sub)
     #pragma acc loop gang
 #endif
     for( unsigned int i=0; i<(unsigned int)NX; i++ ) {

@@ -466,43 +466,14 @@ namespace smilei {
             }
 
             template <typename T>
-            void HostDeviceMemoryManagement::DeviceFree( T*& a_device_pointer )//, std::size_t a_count )
+            void HostDeviceMemoryManagement::DeviceFree( T*& a_device_pointer )
             {
                 static_assert( !std::is_const<T>::value, "" );
                 static_assert( std::is_pod<T>::value, "" );
                 void* device_pointer = a_device_pointer;
-                DoDeviceFree( device_pointer);//, a_count, sizeof( T ) );
+                DoDeviceFree( device_pointer);
                 a_device_pointer = static_cast<T*>( device_pointer );
             }
-
-            // freeing an std::vector on a device makes no sense with explicit device pointers
-            /*template <typename Container>
-            void HostDeviceMemoryManagement::DeviceFree( Container& a_vector )
-            {
-                DeviceFree( a_vector.data(), a_vector.size() );
-            }*/
-
-            /*template <typename T>
-            T* HostDeviceMemoryManagement::GetDevicePointer( T* a_host_pointer )
-            {
-                return static_cast<T*>( DoGetDevicePointer( static_cast<const void*>( a_host_pointer ) ) );
-            }*/
-
-            /*template <typename T>
-            T* HostDeviceMemoryManagement::GetDeviceOrHostPointer( T* a_host_pointer )
-            {
-                T* const a_device_pointer = GetDevicePointer( a_host_pointer );
-                return a_device_pointer == nullptr ?
-                           a_host_pointer : // Not mapped to the GPU
-                           a_device_pointer;
-            }*/
-
-            /*template <typename T>
-            bool HostDeviceMemoryManagement::IsHostPointerMappedOnDevice( const T* a_host_pointer )
-            {
-                // We could optimize the omp version by only using ::omp_target_is_present()
-                return GetDevicePointer( a_host_pointer ) != nullptr;
-            }*/
 
             template <typename T>
             void HostDeviceMemoryManagement::DeviceMemoryCopy( T* a_destination, const T* a_source, std::size_t a_count )

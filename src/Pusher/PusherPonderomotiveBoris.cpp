@@ -45,12 +45,6 @@ void PusherPonderomotiveBoris::operator()( Particles &particles, SmileiMPI *smpi
     // const int nparts = vecto ? Epart->size() / 3 :
     //                            particles.size(); // particles.size()
     const int nparts = smpi->getBufferSize(ithread);
-    /*const double *const __restrict__ Ex = &( ( *Epart )[0*nparts] );
-    const double *const __restrict__ Ey = &( ( *Epart )[1*nparts] );
-    const double *const __restrict__ Ez = &( ( *Epart )[2*nparts] );
-    const double *const __restrict__ Bx = &( ( *Bpart )[0*nparts] );
-    const double *const __restrict__ By = &( ( *Bpart )[1*nparts] );
-    const double *const __restrict__ Bz = &( ( *Bpart )[2*nparts] );*/
     const double *const __restrict__ GradPhix = &( ( *GradPhipart )[0*nparts] );
     const double *const __restrict__ GradPhiy = &( ( *GradPhipart )[1*nparts] );
     const double *const __restrict__ GradPhiz = &( ( *GradPhipart )[2*nparts] );
@@ -71,9 +65,6 @@ void PusherPonderomotiveBoris::operator()( Particles &particles, SmileiMPI *smpi
         #pragma acc parallel if( is_on_device )  \
             deviceptr( position_x, position_y, position_z, momentum_x, momentum_y, momentum_z, charge, Ex, Ey, Ez, Bx, By, Bz, invgf) \
             present(dynamics_inv_gamma_ponderomotive[0:nparts],GradPhix[istart:np],GradPhiy[istart:np],GradPhiz[istart:np])
-        //#pragma acc parallel \
-        present(Ex[istart:np],Ey[istart:np],Ez[istart:np],Bx[istart:np],By[istart:np],Bz[istart:np],dynamics_inv_gamma_ponderomotive[0:nparts],GradPhix[istart:np],GradPhiy[istart:np],GradPhiz[istart:np]) \
-        deviceptr(momentum_x,momentum_y,momentum_z,charge)
         #pragma acc loop gang worker vector
     #endif
     for( int ipart=istart ; ipart<iend; ipart++ ) {

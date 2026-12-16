@@ -111,8 +111,7 @@ void ElectroMagnBC2D_SM::save_fields( Field *my_field, Patch *patch )
 void ElectroMagnBC2D_SM::disableExternalFields()
 {
     for( int i = 0 ; i<3 ; ++i){ // need to reference B to get the pointer we want to delete
-        //smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( B.data(), B.size() );
-        smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( B_val_device[i] );//, B_val[i].size()  );
+        smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( B_val_device[i] );
         B_val[i].resize(0);
     }
 

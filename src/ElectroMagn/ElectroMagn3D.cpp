@@ -1127,17 +1127,6 @@ void ElectroMagn3D::saveMagneticFields( bool is_spectral )
 #endif
 
         if( is_memory_on_device ) {
-            /*smilei::tools::gpu::HostDeviceMemoryManagement::DeviceMemoryCopy( smilei::tools::gpu::HostDeviceMemoryManagement::GetDevicePointer( Bx3D_m ),
-                                                                              smilei::tools::gpu::HostDeviceMemoryManagement::GetDevicePointer( Bx3D ),
-                                                                              nx_p * ny_d * nz_d );
-
-            smilei::tools::gpu::HostDeviceMemoryManagement::DeviceMemoryCopy( smilei::tools::gpu::HostDeviceMemoryManagement::GetDevicePointer( By3D_m ),
-                                                                              smilei::tools::gpu::HostDeviceMemoryManagement::GetDevicePointer( By3D ),
-                                                                              nx_d * ny_p * nz_d );
-
-            smilei::tools::gpu::HostDeviceMemoryManagement::DeviceMemoryCopy( smilei::tools::gpu::HostDeviceMemoryManagement::GetDevicePointer( Bz3D_m ),
-                                                                              smilei::tools::gpu::HostDeviceMemoryManagement::GetDevicePointer( Bz3D ),
-                                                                              nx_d * ny_d * nz_p );*/
             smilei::tools::gpu::HostDeviceMemoryManagement::DeviceMemoryCopy( Bx3D_m, Bx3D, nx_p * ny_d * nz_d  );
             smilei::tools::gpu::HostDeviceMemoryManagement::DeviceMemoryCopy( By3D_m, By3D, nx_d * ny_p * nz_d  );
             smilei::tools::gpu::HostDeviceMemoryManagement::DeviceMemoryCopy( Bz3D_m, Bz3D, nx_d * ny_d * nz_p );
@@ -1179,52 +1168,6 @@ void ElectroMagn3D::saveMagneticFields( bool is_spectral )
         Bz_m->deallocateDataAndSetTo( Bz_ );
     }
 } // END saveMagneticFields
-
-
-//// ---------------------------------------------------------------------------------------------------------------------
-//// Solve the Maxwell-Ampere equation
-//// ---------------------------------------------------------------------------------------------------------------------
-//void ElectroMagn3D::solveMaxwellAmpere()
-//{
-//    // Static-cast of the fields
-//    Field3D* Ex3D = static_cast<Field3D*>(Ex_);
-//    Field3D* Ey3D = static_cast<Field3D*>(Ey_);
-//    Field3D* Ez3D = static_cast<Field3D*>(Ez_);
-//    Field3D* Bx3D = static_cast<Field3D*>(Bx_);
-//    Field3D* By3D = static_cast<Field3D*>(By_);
-//    Field3D* Bz3D = static_cast<Field3D*>(Bz_);
-//    Field3D* Jx3D = static_cast<Field3D*>(Jx_);
-//    Field3D* Jy3D = static_cast<Field3D*>(Jy_);
-//    Field3D* Jz3D = static_cast<Field3D*>(Jz_);
-//    // Electric field Ex^(d,p,p)
-//    for (unsigned int i=0 ; i<nx_d ; i++) {
-//        for (unsigned int j=0 ; j<ny_p ; j++) {
-//            for (unsigned int k=0 ; k<nz_p ; k++) {
-//                (*Ex3D)(i,j,k) += -timestep*(*Jx3D)(i,j,k) + dt_ov_dy * ( (*Bz3D)(i,j+1,k) - (*Bz3D)(i,j,k) ) - dt_ov_dz * ( (*By3D)(i,j,k+1) - (*By3D)(i,j,k) );
-//            }
-//        }
-//    }
-//
-//    // Electric field Ey^(p,d,p)
-//    for (unsigned int i=0 ; i<nx_p ; i++) {
-//        for (unsigned int j=0 ; j<ny_d ; j++) {
-//            for (unsigned int k=0 ; k<nz_p ; k++) {
-//                (*Ey3D)(i,j,k) += -timestep*(*Jy3D)(i,j,k) - dt_ov_dx * ( (*Bz3D)(i+1,j,k) - (*Bz3D)(i,j,k) ) + dt_ov_dz * ( (*Bx3D)(i,j,k+1) - (*Bx3D)(i,j,k) );
-//            }
-//        }
-//    }
-//
-//    // Electric field Ez^(p,p,d)
-//    for (unsigned int i=0 ;  i<nx_p ; i++) {
-//        for (unsigned int j=0 ; j<ny_p ; j++) {
-//            for (unsigned int k=0 ; k<nz_d ; k++) {
-//                (*Ez3D)(i,j,k) += -timestep*(*Jz3D)(i,j,k) + dt_ov_dx * ( (*By3D)(i+1,j,k) - (*By3D)(i,j,k) ) - dt_ov_dy * ( (*Bx3D)(i,j+1,k) - (*Bx3D)(i,j,k) );
-//            }
-//        }
-//    }
-//
-//}//END solveMaxwellAmpere
-
 
 // Create a new field
 Field *ElectroMagn3D::createField( string fieldname, Params& params )
@@ -1283,7 +1226,6 @@ void ElectroMagn3D::centerMagneticFields()
     const int sizeofBy = By_->size();
     const int sizeofBz = Bz_->size();
 
-    //#pragma acc parallel present(Bx3D[0:sizeofBx],Bx3D_m[0:sizeofBx])
     #pragma acc parallel deviceptr(Bx3D, Bx3D_m)
     #pragma acc loop gang
 #elif defined( SMILEI_ACCELERATOR_GPU_OMP )
@@ -1313,7 +1255,6 @@ void ElectroMagn3D::centerMagneticFields()
 
     // Magnetic field By^(d,p,d)
 #if defined( SMILEI_ACCELERATOR_GPU_OACC )
-   // #pragma acc parallel present(By3D[0:sizeofBy],By3D_m[0:sizeofBy])
     #pragma acc parallel deviceptr(By3D, By3D_m)
     #pragma acc loop gang
 #elif defined( SMILEI_ACCELERATOR_GPU_OMP )
@@ -1341,7 +1282,6 @@ void ElectroMagn3D::centerMagneticFields()
 
     // Magnetic field Bz^(d,d,p)
 #if defined( SMILEI_ACCELERATOR_GPU_OACC )
-    //#pragma acc parallel present(Bz3D[0:sizeofBz],Bz3D_m[0:sizeofBz])
     #pragma acc parallel deviceptr(Bz3D, Bz3D_m)
     #pragma acc loop gang
 #elif defined( SMILEI_ACCELERATOR_GPU_OMP )
@@ -1375,7 +1315,6 @@ void ElectroMagn3D::centerMagneticFields()
 
 #if defined( SMILEI_ACCELERATOR_GPU_OACC )
     const int sizeofByBTIS3 = By_mBTIS3->size();
-    //#pragma acc parallel present(By3D[0:sizeofBy],BymBTIS3[0:sizeofByBTIS3])
     #pragma acc parallel deviceptr(By3D, BymBTIS3)
     #pragma acc loop gang
 #elif defined( SMILEI_ACCELERATOR_GPU_OMP )
@@ -1403,7 +1342,6 @@ void ElectroMagn3D::centerMagneticFields()
          }
 #if defined( SMILEI_ACCELERATOR_GPU_OACC )
     const int sizeofBzBTIS3 = Bz_mBTIS3->size();
-    //#pragma acc parallel present(Bz3D[0:sizeofBz],BzmBTIS3[0:sizeofBzBTIS3])
     #pragma acc parallel deviceptr(Bz3D, BzmBTIS3)
     #pragma acc loop gang
 #elif defined( SMILEI_ACCELERATOR_GPU_OMP )

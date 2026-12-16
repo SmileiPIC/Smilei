@@ -4570,33 +4570,7 @@ void VectorPatch::cleanDataOnDevice( Params &params, SmileiMPI *smpi,
 
     const int npatches = this->size();
 
-    // const int sizeofJx  = patches_[0]->EMfields->Jx_->size();
-    // const int sizeofJy  = patches_[0]->EMfields->Jy_->size();
-    // const int sizeofJz  = patches_[0]->EMfields->Jz_->size();
-    // const int sizeofRho = patches_[0]->EMfields->rho_->size();
-
-    // const int sizeofBx = patches_[0]->EMfields->Bx_m->size();
-    // const int sizeofBy = patches_[0]->EMfields->By_m->size();
-    // const int sizeofBz = patches_[0]->EMfields->Bz_m->size();
-
     for( int ipatch=0 ; ipatch<npatches ; ipatch++ ) {
-
-        // double *const Jx  = patches_[ipatch]->EMfields->Jx_->data();
-        // double *const Jy  = patches_[ipatch]->EMfields->Jy_->data();
-        // double *const Jz  = patches_[ipatch]->EMfields->Jz_->data();
-        // double *const Rho = patches_[ipatch]->EMfields->rho_->data();
-
-        // double *const Ex = patches_[ipatch]->EMfields->Ex_->data();
-        // double *const Ey = patches_[ipatch]->EMfields->Ey_->data();
-        // double *const Ez = patches_[ipatch]->EMfields->Ez_->data();
-
-        // double *const Bmx = patches_[ipatch]->EMfields->Bx_m->data();
-        // double *const Bmy = patches_[ipatch]->EMfields->By_m->data();
-        // double *const Bmz = patches_[ipatch]->EMfields->Bz_m->data();
-
-        // double *const Bx = patches_[ipatch]->EMfields->Bx_->data();
-        // double *const By = patches_[ipatch]->EMfields->By_->data();
-        // double *const Bz = patches_[ipatch]->EMfields->Bz_->data();
 
         patches_[ipatch]->EMfields->Jx_->deleteOnDevice();
         patches_[ipatch]->EMfields->Jy_->deleteOnDevice();
@@ -4712,22 +4686,11 @@ void VectorPatch::copyParticlesFromHostToDevice()
 void
 VectorPatch::copyParticlesFromDeviceToHost()
 {
-
-	// std::cerr << "copyParticle" << std::endl;
-
     const int npatches = this->size();
     for( int ipatch = 0; ipatch < npatches; ipatch++ ) {
         for( unsigned int ispec = 0; ispec < ( *this )( ipatch )->vecSpecies.size(); ispec++ ) {
                 species( ipatch, ispec )->particles->copyFromDeviceToHost();
                 species( ipatch, ispec )->particles->setHostBinIndex();
-                // std::cerr 
-                // << "ipatch: " << ipatch
-                // << " ispec: "  << ispec
-                // << " last_index: " << species( ipatch, ispec )->particles->numberOfParticles()
-                // << " size: " << species( ipatch, ispec )->particles->size()
-                // << " device size: " << species( ipatch, ispec )->particles->deviceSize()
-                // << " number of bins: " << species( ipatch, ispec )->particles->last_index.size()
-                // << std::endl;
         }
     }
 }
@@ -4760,9 +4723,6 @@ VectorPatch::copySpeciesFieldsFromDeviceToHost()
 
             }
             if (patches_[ipatch]->EMfields->rho_s[ispec]) {
-                // unsigned int size = patches_[ipatch]->EMfields->rho_s[ispec]->size();
-                // double *const __restrict__ pointer  = patches_[ipatch]->EMfields->rho_s[ispec]->data() ;
-                // smilei::tools::gpu::HostDeviceMemoryManagement::CopyDeviceToHost( pointer, size );
 
                 patches_[ipatch]->EMfields->rho_s[ispec]->copyFromDeviceToHost();
 

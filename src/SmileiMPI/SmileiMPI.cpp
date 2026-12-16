@@ -780,13 +780,6 @@ void SmileiMPI::isend_species( Patch *patch, int to, int &irequest, int tag, Par
     for( unsigned int ispec=0; ispec<nspec; ispec++ ) {
         patch->vecSpecies[ispec]->particles->host_nparts_ = patch->vecSpecies[ispec]->particles->deviceSize();
 	
-	// std::cerr << "Rank " << smilei_rk
-	// 	  << " Patch " << patch->Pcoordinates[0] << " " << patch->Pcoordinates[1]	
-	// 	  << " Species " << ispec
-	// 	  << " send " << patch->vecSpecies[ispec]->particles->host_nparts_
-	// 	  << " to " << to
-	// 	  << std::endl;
-	
         //isend( &number_of_particles, to, tag+irequest+2*ispec+1, &(patch->requests_[irequest+2*ispec]) );
         MPI_Isend( &patch->vecSpecies[ispec]->particles->host_nparts_, 1, MPI_INT, to, tag+irequest+2*ispec+1, MPI_COMM_WORLD, &patch->requests_[irequest+2*ispec] );
         if( patch->vecSpecies[ispec]->particles->host_nparts_ > 0 ) {
@@ -1256,28 +1249,6 @@ void  SmileiMPI::send_PML(ElectroMagn *EM, Tpml embc, int bcId, int to, int &ire
 void SmileiMPI::isend( ElectroMagn *EM, int to, int &irequest, vector<MPI_Request> &requests, int tag, bool send_xmax_bc )
 {
 
-//  #if defined (SMILEI_ACCELERATOR_MODE)
-
-//      isendOnDevice( EM->Ex_, to, tag+irequest, requests[irequest] );
-//      irequest++;
-//      isendOnDevice( EM->Ey_, to, tag+irequest, requests[irequest] );
-//      irequest++;
-//      isendOnDevice( EM->Ez_, to, tag+irequest, requests[irequest] );
-//      irequest++;
-//      isendOnDevice( EM->Bx_, to, tag+irequest, requests[irequest] );
-//      irequest++;
-//      isendOnDevice( EM->By_, to, tag+irequest, requests[irequest] );
-//      irequest++;
-//      isendOnDevice( EM->Bz_, to, tag+irequest, requests[irequest] );
-//      irequest++;
-//      isendOnDevice( EM->Bx_m, to, tag+irequest, requests[irequest] );
-//      irequest++;
-//      isendOnDevice( EM->By_m, to, tag+irequest, requests[irequest] );
-//      irequest++;
-//      isendOnDevice( EM->Bz_m, to, tag+irequest, requests[irequest] );
-//      irequest++;
-
-//  #else
     isend( EM->Ex_, to, tag+irequest, requests[irequest] );
     irequest++;
     isend( EM->Ey_, to, tag+irequest, requests[irequest] );
@@ -1801,29 +1772,6 @@ int  SmileiMPI::recv_PML(ElectroMagn *EM, Tpml embc, int bcId, int from, int tag
 void SmileiMPI::recv( ElectroMagn *EM, int from, int &tag, bool recv_xmin_bc )
 {
 
-// #if defined (SMILEI_ACCELERATOR_GPU)
-
-//       recvOnDevice( EM->Ex_, from, tag );
-//       tag++;
-//       recvOnDevice( EM->Ey_, from, tag );
-//       tag++;
-//       recvOnDevice( EM->Ez_, from, tag );
-//       tag++;
-//       recvOnDevice( EM->Bx_, from, tag );
-//       tag++;
-//       recvOnDevice( EM->By_, from, tag );
-//       tag++;
-//       recvOnDevice( EM->Bz_, from, tag );
-//       tag++;
-//       recvOnDevice( EM->Bx_m, from, tag );
-//       tag++;
-//       recvOnDevice( EM->By_m, from, tag );
-//       tag++;
-//       recvOnDevice( EM->Bz_m, from, tag );
-//       tag++;
-
-// #else
-
     recv( EM->Ex_, from, tag );
     tag++;
     recv( EM->Ey_, from, tag );
@@ -2191,15 +2139,6 @@ void SmileiMPI::isend( Field *field, int to, int tag, MPI_Request &request )
 void SmileiMPI::isendOnDevice( Field *field, int to, int tag, MPI_Request &request )
 {
 
-/*#if defined( SMILEI_ACCELERATOR_GPU_OACC )
-    double * field_ptr = field->data_device_;//field->data_device();
-    if (field_ptr==nullptr) ERROR("Field " << field->name << " not allocated on Device")
-#else
-    //SMILEI_GPU_ASSERT_MEMORY_IS_ON_DEVICE( field->data() );
-    SMILEI_GPU_ASSERT_MEMORY_IS_ON_DEVICE( field->data() );
-    double * field_ptr = smilei::tools::gpu::HostDeviceMemoryManagement::GetDevicePointer(field->data());
-#endif*/
-
     double * field_ptr = field->data_device_;
     if (field_ptr==nullptr) ERROR("Field " << field->name << " not allocated on Device")
     MPI_Isend( field_ptr, field->size(), MPI_DOUBLE, to, tag, MPI_COMM_WORLD, &request );
@@ -2261,7 +2200,6 @@ void SmileiMPI::recv( Field *field, int from, int tag )
     //origin shifts the reception position in the array and reduces the received buffer size.
     double * field_ptr = field->data_device_!=nullptr ? field->data_device_ : &( ( *field )( 0 ) );
     MPI_Recv( field_ptr, field->number_of_points_, MPI_DOUBLE, from, tag, MPI_COMM_WORLD, &status );
-    //MPI_Recv( &( ( *field )( 0 ) ), field->number_of_points_, MPI_DOUBLE, from, tag, MPI_COMM_WORLD, &status );
 
 } // End recv ( Field )
 
@@ -2270,14 +2208,6 @@ void SmileiMPI::recvOnDevice( Field *field, int from, int tag )
 {
 
     MPI_Status status;
-
-/*#if defined( SMILEI_ACCELERATOR_GPU_OACC )
-    double * field_ptr = field->data_device();
-    if (field_ptr==nullptr) ERROR("Field " << field->name << " not allocated on Device");
-#else
-    SMILEI_GPU_ASSERT_MEMORY_IS_ON_DEVICE( field->data() );
-    double * field_ptr = smilei::tools::gpu::HostDeviceMemoryManagement::GetDevicePointer(field->data());
-#endif*/
 
     double * field_ptr = field->data_device_;
     if (field_ptr==nullptr) ERROR("Field " << field->name << " not allocated on Device")
@@ -2609,21 +2539,12 @@ TryFreeDeviceCapacity( Container &a_container, T *device_pointer)
     }
 
 #if defined( SMILEI_ACCELERATOR_GPU_OACC )
-    //double * field_ptr = field->data();
-    if( !a_container.empty() && device_pointer != nullptr ){//&& field_ptr!=nullptr 
-        smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( device_pointer );// a_container.data(), a_container.capacity() );
+    if( !a_container.empty() && device_pointer != nullptr ){
+        smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( device_pointer );
     }
 #else
     if( !a_container.empty() && device_pointer != nullptr ){
-
-        //smilei::tools::gpu::HostDeviceMemoryManagement::IsHostPointerMappedOnDevice( a_container.data() ) ) {
-        // Not the first allocation
-
-        //SMILEI_GPU_ASSERT_MEMORY_IS_ON_DEVICE( a_container.data() );
-
-        smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( device_pointer );//a_container.data(), a_container.capacity() );
-
-        //SMILEI_GPU_ASSERT_MEMORY_NOT_ON_DEVICE( a_container.data() );
+        smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( device_pointer );
     }
 #endif
 
@@ -2644,11 +2565,7 @@ void SmileiMPI::resizeDeviceBuffers( unsigned int ithread,
     // to the x,y,z component for each particle.
     const auto kCurrentParticleCapacity = dynamics_invgf[ithread].capacity();
 
-    //printf("in resizeDeviceBuffers, kCurrentParticleCapacity = %d particle_count = %d \n",kCurrentParticleCapacity,particle_count   );
     if( particle_count > kCurrentParticleCapacity ) {
-
-        
-        //printf("in resizeDeviceBuffers, we are going to resize buffers \n" );
 
         // We know we have to resize because we do not have enough capacity.
 
@@ -2671,18 +2588,13 @@ void SmileiMPI::resizeDeviceBuffers( unsigned int ithread,
         TryFreeDeviceCapacity( dynamics_deltaold[ithread], dynamics_deltaold_device[ithread] );
 
         const unsigned int new_particle_capacity = static_cast<unsigned int>( particle_count * growth_factor ); // growth_factor = 1.3 typically
-    printf("in resizeDeviceBuffers, kCurrentParticleCapacity = %d particle_count = %d ; ie new_particle_capacity = %d and smpi = %d \n",kCurrentParticleCapacity,particle_count, new_particle_capacity, static_cast<unsigned int>(particle_count * growth_factor * (7+2*ndim_field) )   );
+        printf("in resizeDeviceBuffers, kCurrentParticleCapacity = %d particle_count = %d ; ie new_particle_capacity = %d and smpi = %d \n",kCurrentParticleCapacity,particle_count, new_particle_capacity, static_cast<unsigned int>(particle_count * growth_factor * (7+2*ndim_field) )   );
 
         dynamics_Epart[ithread].reserve( new_particle_capacity * 3 );
         dynamics_Bpart[ithread].reserve( new_particle_capacity * 3 );
         dynamics_invgf[ithread].reserve( new_particle_capacity * 1 );
         dynamics_iold[ithread].reserve( new_particle_capacity * ndim_field );
         dynamics_deltaold[ithread].reserve( new_particle_capacity * ndim_field );
-        /*smilei::tools::gpu::HostDeviceMemoryManagement::DeviceAllocateAndCopyHostToDevice( dynamics_Epart[ithread].data(), dynamics_Epart[ithread].capacity(), dynamics_Epart_device[ithread]);
-        smilei::tools::gpu::HostDeviceMemoryManagement::DeviceAllocateAndCopyHostToDevice( dynamics_Bpart[ithread].data(), dynamics_Bpart[ithread].capacity(), dynamics_Bpart_device[ithread]);
-        smilei::tools::gpu::HostDeviceMemoryManagement::DeviceAllocateAndCopyHostToDevice( dynamics_invgf[ithread].data(), dynamics_invgf[ithread].capacity(), dynamics_invgf_device[ithread]);
-        smilei::tools::gpu::HostDeviceMemoryManagement::DeviceAllocateAndCopyHostToDevice( dynamics_iold[ithread].data(), dynamics_iold[ithread].capacity(), dynamics_iold_device[ithread]);
-        smilei::tools::gpu::HostDeviceMemoryManagement::DeviceAllocateAndCopyHostToDevice( dynamics_deltaold[ithread].data(), dynamics_deltaold[ithread].capacity(), dynamics_deltaold_device[ithread]);*/
 
         // we do not have the present clause now, so should we not copy at least after init ? 
         // actually the call is in species before the interpolator that init Epart and Bpart (used in pusher), iold and deltaold , the pusher init invgf ; the last 3 are used in the projector
@@ -2716,28 +2628,8 @@ void SmileiMPI::resizeDeviceBuffers( unsigned int ithread,
         return;
     }
 
-    /*if( particle_count > kCurrentParticleCapacity ) {
-        smilei::tools::gpu::HostDeviceMemoryManagement::DeviceAllocate( dynamics_Epart[ithread].data(), dynamics_Epart[ithread].capacity(), dynamics_Epart_device[ithread]);
-        smilei::tools::gpu::HostDeviceMemoryManagement::DeviceAllocate( dynamics_Bpart[ithread].data(), dynamics_Bpart[ithread].capacity(), dynamics_Bpart_device[ithread]);
-        smilei::tools::gpu::HostDeviceMemoryManagement::DeviceAllocate( dynamics_invgf[ithread].data(), dynamics_invgf[ithread].capacity(), dynamics_invgf_device[ithread]);
-        smilei::tools::gpu::HostDeviceMemoryManagement::DeviceAllocate( dynamics_iold[ithread].data(), dynamics_iold[ithread].capacity(), dynamics_iold_device[ithread]);
-        smilei::tools::gpu::HostDeviceMemoryManagement::DeviceAllocate( dynamics_deltaold[ithread].data(), dynamics_deltaold[ithread].capacity(), dynamics_deltaold_device[ithread]);
-    }*/
-
-
-
     // We have CPU buffers with the correct capacity and their equivalent on
     // the device.
-
-#if defined( SMILEI_ACCELERATOR_GPU_OACC )
-#else
-    //SMILEI_ERROR();
-    //SMILEI_GPU_ASSERT_MEMORY_IS_ON_DEVICE( dynamics_Epart[ithread].data() );
-    //SMILEI_GPU_ASSERT_MEMORY_IS_ON_DEVICE( dynamics_Bpart[ithread].data() );
-    //SMILEI_GPU_ASSERT_MEMORY_IS_ON_DEVICE( dynamics_invgf[ithread].data() );
-    //SMILEI_GPU_ASSERT_MEMORY_IS_ON_DEVICE( dynamics_iold[ithread].data() );
-    //SMILEI_GPU_ASSERT_MEMORY_IS_ON_DEVICE( dynamics_deltaold[ithread].data() );
-#endif
 
 }
 #endif

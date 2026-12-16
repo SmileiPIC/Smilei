@@ -268,14 +268,8 @@ void EnvelopeBCAM_PML::apply( LaserEnvelope *envelope, ElectroMagn *EMfields, Pa
         for ( int i=min2exchange ; i<max2exchange ; i++ ) {
             // for ( int j=1 ; j<nr_p-1 ; j++ ) {
             for ( unsigned int j=0 ; j<nr_p ; j++ ) {
-                // (*A_n_)(domain_oversize_l+nsolver/2-i,j) = (*A_n_domain)(nl_p-1-i,j);
-                // (*G_n_)(domain_oversize_l+nsolver/2-i,j) = (*A_n_domain)(nl_p-1-i,j)*( (double) (j_glob_pml+j)*dr );
                 (*A_n_)(domain_oversize_l+nsolver/2-i,j) = (*A_n_domain)(nl_p-i,j);
                 (*G_n_)(domain_oversize_l+nsolver/2-i,j) = (*A_n_domain)(nl_p-i,j)*( (double) (j_glob_pml+j)*dr );
-                // std::cout << "jglob" << j_glob_pml << std::endl;
-                // std::cout << "j" << j << std::endl;
-                // std::cout << "tot" << j_glob_pml+j << std::endl;
-                // std::cout << "qte" << (*A_n_domain)(nl_p-i,j)*( (double) (j_glob_pml+j)*dr ) << std::endl;
             }
         }
         // Source Chi Update (1 cells before xmax)
@@ -293,8 +287,6 @@ void EnvelopeBCAM_PML::apply( LaserEnvelope *envelope, ElectroMagn *EMfields, Pa
         // for (int i=0 ; i < nsolver/2 ; i++){
         for (int i=0 ; i < nsolver/2 ; i++){
             for ( unsigned int j=0 ; j<nr_p ; j++ ) {
-                // (*A_np1_domain)(nl_p-1-i,j) = (*A_n_)(domain_oversize_l+nsolver/2-i,j);
-                // (*A_n_domain)(nl_p-1-i,j) = (*A_nm1_)(domain_oversize_l+nsolver/2-i,j);
                 (*A_np1_domain)(nl_p-1-i,j) = (*A_n_)(domain_oversize_l+nsolver/2-1-i,j);
                 (*A_n_domain)(nl_p-1-i,j) = (*A_nm1_)(domain_oversize_l+nsolver/2-1-i,j);
                 (*Phi_domain)(nl_p-1-i,j) = 0.5*ellipticity_factor*std::abs( (*A_np1_domain)(nl_p-1-i,j) )*std::abs( (*A_np1_domain)(nl_p-1-i,j) ) ;

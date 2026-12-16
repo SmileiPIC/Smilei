@@ -1274,7 +1274,6 @@ void Patch::copyFieldsFromDeviceToHost()
 // ---------------------------------------------------------------------------------------------------------------------
 void Patch::copyFieldsFromHostToDevice()
 {
-    // int nspecies =  vecSpecies.size();
 
     // Currents -----------------------------
 
@@ -1297,16 +1296,6 @@ void Patch::copyFieldsFromHostToDevice()
     const unsigned int nx_d = EMfields->dimDual[0];
     const unsigned int ny_p = EMfields->dimPrim[1];
     const unsigned int ny_d = EMfields->dimDual[1];
-    double *const __restrict__ Ey2D = EMfields->Ey_->data();
-    /*printf(" > 1e-12 Ey values before copyFromDeviceToHost in copyFromHostToDevice \n");
-    for( unsigned int y = 0; y < ny_p; ++y ) {
-        if (std::abs(Ey2D[y]) > 1e-12) printf(" Ey2D[y] = %f \n", Ey2D[y]);
-    }  */ 
-    //EMfields->Ey_->copyFromDeviceToHost();
-    /*printf(" > 1e-12 Ey values after copyFromDeviceToHost in copyFromHostToDevice \n");
-    for( unsigned int y = 0; y < ny_p; ++y ) {
-        if (std::abs(Ey2D[y]) > 1e-12) printf(" Ey2D[y] = %f \n", Ey2D[y]);
-    }*/   
     // Magnetic field ----------------------
 
     EMfields->Bx_->copyFromHostToDevice();
@@ -1325,41 +1314,6 @@ void Patch::copyFieldsFromHostToDevice()
 //void Patch::deleteFieldsOnDevice( Params &params)
 void Patch::deleteFieldsOnDevice()
 {
-    // int nspecies =  vecSpecies.size();
-
-    // int sizeofJx = EMfields->Jx_->number_of_points_;
-    // int sizeofJy = EMfields->Jy_->number_of_points_;
-    // int sizeofJz = EMfields->Jz_->number_of_points_;
-    // int sizeofRho = EMfields->rho_->number_of_points_;
-
-    // int sizeofBx = EMfields->Bx_m->number_of_points_;
-    // int sizeofBy = EMfields->By_m->number_of_points_;
-    // int sizeofBz = EMfields->Bz_m->number_of_points_;
-
-
-//        // Initialize  particles data structures on GPU, and synchronize it
-//        for( unsigned int ispec=0 ; ispec<( *this )( ipatch )->vecSpecies.size() ; ispec++ ) {
-//            Species *spec = species( ipatch, ispec );
-//            spec->particles->initializeDataOnDevice();
-//            //#pragma acc enter data copyin(spec->nrj_radiation)
-//        }
-
-        // Initialize field data strucures on GPU and synchronize it
-        // double* Jx = &(EMfields->Jx_->data_[0]);
-        // double* Jy = &(EMfields->Jy_->data_[0]);
-        // double* Jz = &(EMfields->Jz_->data_[0]);
-        // double* rho = &(EMfields->rho_->data_[0]);
-        // double* Ex = &(EMfields->Ex_->data_[0]);
-        // double* Ey = &(EMfields->Ey_->data_[0]);
-        // double* Ez = &(EMfields->Ez_->data_[0]);
-
-        // double* Bxm = &(EMfields->Bx_m->data_[0]);
-        // double* Bym = &(EMfields->By_m->data_[0]);
-        // double* Bzm = &(EMfields->Bz_m->data_[0]);
-        
-        // double* Bx = &(EMfields->Bx_->data_[0]);
-        // double* By = &(EMfields->By_->data_[0]);
-        // double* Bz = &(EMfields->Bz_->data_[0]);
 
         EMfields->Jx_->deleteOnDevice();
         EMfields->Jy_->deleteOnDevice();

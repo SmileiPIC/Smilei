@@ -940,17 +940,6 @@ void ElectroMagn2D::saveMagneticFields( bool is_spectral )
 #endif
 
         if( is_memory_on_device ) {
-            /*smilei::tools::gpu::HostDeviceMemoryManagement::DeviceMemoryCopy( smilei::tools::gpu::HostDeviceMemoryManagement::GetDevicePointer( Bx2D_m ),
-                                                                              smilei::tools::gpu::HostDeviceMemoryManagement::GetDevicePointer( Bx2D ),
-                                                                              nx_p * ny_d );
-
-            smilei::tools::gpu::HostDeviceMemoryManagement::DeviceMemoryCopy( smilei::tools::gpu::HostDeviceMemoryManagement::GetDevicePointer( By2D_m ),
-                                                                              smilei::tools::gpu::HostDeviceMemoryManagement::GetDevicePointer( By2D ),
-                                                                              ( nx_p + 1 ) * ny_p );
-
-            smilei::tools::gpu::HostDeviceMemoryManagement::DeviceMemoryCopy( smilei::tools::gpu::HostDeviceMemoryManagement::GetDevicePointer( Bz2D_m ),
-                                                                              smilei::tools::gpu::HostDeviceMemoryManagement::GetDevicePointer( Bz2D ),
-                                                                              ( nx_p + 1 ) * ny_d );*/
             smilei::tools::gpu::HostDeviceMemoryManagement::DeviceMemoryCopy( Bx2D_m, Bx2D, nx_p * ny_d );
             smilei::tools::gpu::HostDeviceMemoryManagement::DeviceMemoryCopy( By2D_m, By2D, ( nx_p + 1 ) * ny_p );
             smilei::tools::gpu::HostDeviceMemoryManagement::DeviceMemoryCopy( Bz2D_m, Bz2D, ( nx_p + 1 ) * ny_d );
@@ -1074,35 +1063,6 @@ void ElectroMagn2D::binomialCurrentFilter(unsigned int ipass, std::vector<unsign
         }
     }
  
-    //// on Jx^(d,p) -- external points are treated by exchange
-    //Field2D *tmp   = new Field2D( dimPrim, 0, false );
-    //tmp->copyFrom( Jx2D );
-    //for( unsigned int i=1; i<nx_d-1; i++ ) {
-    //    for( unsigned int j=1; j<ny_p-1; j++ ) {
-    //        ( *Jx2D )( i, j ) = ( ( *tmp )( i+1, j-1 ) + 2.*( *tmp )( i+1, j ) + ( *tmp )( i+1, j+1 ) + 2.*( *tmp )( i, j-1 ) + 4.*( *tmp )( i, j ) + 2.*( *tmp )( i, j+1 ) + ( *tmp )( i-1, j-1 ) + 2.*( *tmp )( i-1, j ) + ( *tmp )( i-1, j+1 ) )/16.;
-    //    }
-    //}
-    //delete tmp;
-    //
-    //// on Jy^(p,d) -- external points are treated by exchange
-    //tmp   = new Field2D( dimPrim, 1, false );
-    //tmp->copyFrom( Jy2D );
-    //for( unsigned int i=1; i<nx_p-1; i++ ) {
-    //    for( unsigned int j=1; j<ny_d-1; j++ ) {
-    //        ( *Jy2D )( i, j ) = ( ( *tmp )( i+1, j-1 ) + 2.*( *tmp )( i+1, j ) + ( *tmp )( i+1, j+1 ) + 2.*( *tmp )( i, j-1 ) + 4.*( *tmp )( i, j ) + 2.*( *tmp )( i, j+1 ) + ( *tmp )( i-1, j-1 ) + 2.*( *tmp )( i-1, j ) + ( *tmp )( i-1, j+1 ) )/16.;
-    //    }
-    //}
-    //delete tmp;
-    //
-    //// on Jz^(p,p) -- external points are treated by exchange
-    //tmp   = new Field2D( dimPrim, 2, false );
-    //tmp->copyFrom( Jz2D );
-    //for( unsigned int i=1; i<nx_p-1; i++ ) {
-    //    for( unsigned int j=1; j<ny_p-1; j++ ) {
-    //        ( *Jz2D )( i, j ) = ( ( *tmp )( i+1, j-1 ) + 2.*( *tmp )( i+1, j ) + ( *tmp )( i+1, j+1 ) + 2.*( *tmp )( i, j-1 ) + 4.*( *tmp )( i, j ) + 2.*( *tmp )( i, j+1 ) + ( *tmp )( i-1, j-1 ) + 2.*( *tmp )( i-1, j ) + ( *tmp )( i-1, j+1 ) )/16.;
-    //    }
-    //}
-    //delete tmp;
     
 }//END binomialCurrentFilter
 
@@ -1255,52 +1215,6 @@ void ElectroMagn2D::binomialCurrentFilterCompensation( std::vector<unsigned int>
     }
 }
 
-
-
-//// ---------------------------------------------------------------------------------------------------------------------
-//// Solve the Maxwell-Ampere equation
-//// ---------------------------------------------------------------------------------------------------------------------
-//void ElectroMagn2D::solveMaxwellAmpere()
-//{
-//    // Static-cast of the fields
-//    Field2D* Ex2D = static_cast<Field2D*>(Ex_);
-//    Field2D* Ey2D = static_cast<Field2D*>(Ey_);
-//    Field2D* Ez2D = static_cast<Field2D*>(Ez_);
-//    Field2D* Bx2D = static_cast<Field2D*>(Bx_);
-//    Field2D* By2D = static_cast<Field2D*>(By_);
-//    Field2D* Bz2D = static_cast<Field2D*>(Bz_);
-//    Field2D* Jx2D = static_cast<Field2D*>(Jx_);
-//    Field2D* Jy2D = static_cast<Field2D*>(Jy_);
-//    Field2D* Jz2D = static_cast<Field2D*>(Jz_);
-//    // Electric field Ex^(d,p)
-//    for (unsigned int i=0 ; i<nx_d ; i++) {
-//        #pragma omp simd
-//        for (unsigned int j=0 ; j<ny_p ; j++) {
-//            (*Ex2D)(i,j) += -timestep*(*Jx2D)(i,j) + dt_ov_dy * ( (*Bz2D)(i,j+1) - (*Bz2D)(i,j) );
-//        }
-//    }
-//
-//    // Electric field Ey^(p,d)
-//    for (unsigned int i=0 ; i<nx_p ; i++) {
-//        #pragma omp simd
-//        for (unsigned int j=0 ; j<ny_d ; j++) {
-//            (*Ey2D)(i,j) += -timestep*(*Jy2D)(i,j) - dt_ov_dx * ( (*Bz2D)(i+1,j) - (*Bz2D)(i,j) );
-//        }
-//    }
-//
-//    // Electric field Ez^(p,p)
-//    for (unsigned int i=0 ;  i<nx_p ; i++) {
-//        #pragma omp simd
-//        for (unsigned int j=0 ; j<ny_p ; j++) {
-//            (*Ez2D)(i,j) += -timestep*(*Jz2D)(i,j)
-//            +               dt_ov_dx * ( (*By2D)(i+1,j) - (*By2D)(i,j) )
-//            -               dt_ov_dy * ( (*Bx2D)(i,j+1) - (*Bx2D)(i,j) );
-//        }
-//    }
-//
-//}//END solveMaxwellAmpere
-
-
 // ---------------------------------------------------------------------------------------------------------------------
 // Center the Magnetic Fields (used to push the particle)
 // ---------------------------------------------------------------------------------------------------------------------
@@ -1331,7 +1245,6 @@ void ElectroMagn2D::centerMagneticFields()
     const int sizeofBy = By_->size();
     const int sizeofBz = Bz_->size();
 
-    //#pragma acc parallel present(Bx2D[0:sizeofBx],Bx2D_m[0:sizeofBx])
     #pragma acc parallel deviceptr(Bx2D, Bx2D_m)
     #pragma acc loop gang worker
 #elif defined( SMILEI_ACCELERATOR_GPU_OMP )
@@ -1351,7 +1264,6 @@ void ElectroMagn2D::centerMagneticFields()
     }
     // Magnetic field By^(d,p)
 #if defined( SMILEI_ACCELERATOR_GPU_OACC )
-    //#pragma acc parallel present(By2D[0:sizeofBy],By2D_m[0:sizeofBy])
     #pragma acc parallel deviceptr(By2D, By2D_m)
     #pragma acc loop gang worker
 #elif defined( SMILEI_ACCELERATOR_GPU_OMP )
@@ -1371,7 +1283,6 @@ void ElectroMagn2D::centerMagneticFields()
     }
     // Magnetic field Bz^(d,d)
 #if defined( SMILEI_ACCELERATOR_GPU_OACC )
-    //#pragma acc parallel present(Bz2D[0:sizeofBz],Bz2D_m[0:sizeofBz])
     #pragma acc parallel deviceptr(Bz2D, Bz2D_m)
     #pragma acc loop gang worker
 #elif defined( SMILEI_ACCELERATOR_GPU_OMP )
@@ -1398,7 +1309,6 @@ void ElectroMagn2D::centerMagneticFields()
 
 #if defined( SMILEI_ACCELERATOR_GPU_OACC )
     const int sizeofByBTIS3 = By_mBTIS3->size();
-    //#pragma acc parallel present(By2D_oldBTIS3[0:sizeofByBTIS3],By2D[0:sizeofBy])
     #pragma acc parallel deviceptr(By2D, By2D_oldBTIS3)
     #pragma acc loop gang
 #elif defined( SMILEI_ACCELERATOR_GPU_OMP )
@@ -1418,7 +1328,6 @@ void ElectroMagn2D::centerMagneticFields()
         }
 #if defined( SMILEI_ACCELERATOR_GPU_OACC )
     const int sizeofBzBTIS3 = Bz_mBTIS3->size();
-    //#pragma acc parallel present(Bz2D_oldBTIS3[0:sizeofBz],Bz2D[0:sizeofBz])
     #pragma acc parallel deviceptr(Bz2D, Bz2D_oldBTIS3)
     #pragma acc loop gang
 #elif defined( SMILEI_ACCELERATOR_GPU_OMP )

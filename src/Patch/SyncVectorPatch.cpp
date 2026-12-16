@@ -252,8 +252,6 @@ void SyncVectorPatch::sumAllComponents( std::vector<Field *> &fields, VectorPatc
 
 #if defined( SMILEI_ACCELERATOR_GPU )
     // At initialization, we may get a CPU buffer than needs to be handled on the host.
-    //const bool is_memory_on_device = vecPatches.densitiesLocalx.size() > 0 &&
-    //                                 smilei::tools::gpu::HostDeviceMemoryManagement::IsHostPointerMappedOnDevice( vecPatches.densitiesLocalx[0]->data() );
     const bool is_memory_on_device = vecPatches.densitiesLocalx.size() > 0 &&  vecPatches.densitiesLocalx[0]->data_device_;
 #endif
 
@@ -267,9 +265,7 @@ void SyncVectorPatch::sumAllComponents( std::vector<Field *> &fields, VectorPatc
             #pragma omp for schedule(static) private(pt1,pt2)
             for( size_t ilocal=0 ; ilocal<nFieldLocalx ; ilocal++ ) { // Loop on patches with a local neighbour along X for component icomp.
                 const int ipatch = vecPatches.LocalxIdx[ilocal];
-                if( vecPatches( ipatch )->MPI_me_ == vecPatches( ipatch )->MPI_neighbor_[0][0] ) { // Sync only once between 2 identical patches.
-                    //pt1 = &( fields[ vecPatches( ipatch )->neighbor_[0][0]-h0+icomp*nPatches ]->data_[0] );
-                    //pt2 = &( vecPatches.densitiesLocalx[ilocal + icomp * nFieldLocalx]->data_[0] );
+		if( vecPatches( ipatch )->MPI_me_ == vecPatches( ipatch )->MPI_neighbor_[0][0] ) { // Sync only once between 2 identical patches.
                     pt1 = fields[vecPatches( ipatch )->neighbor_[0][0]-h0+icomp*nPatches]->data_device_ != nullptr ? &( fields[vecPatches( ipatch )->neighbor_[0][0]-h0+icomp*nPatches]->data_device_[0] ) : &( fields[vecPatches( ipatch )->neighbor_[0][0]-h0+icomp*nPatches]->data_[0] );
                     pt2 = vecPatches.densitiesLocalx[ilocal + icomp * nFieldLocalx]->data_device_ != nullptr ? &(vecPatches.densitiesLocalx[ilocal + icomp * nFieldLocalx]->data_device_[0]) : &( vecPatches.densitiesLocalx[ilocal + icomp * nFieldLocalx]->data_[0] );
 
@@ -277,7 +273,7 @@ void SyncVectorPatch::sumAllComponents( std::vector<Field *> &fields, VectorPatc
                     const unsigned int data_size = ghost_size_x * ny_ * nz_; //Number of elements to be summed.
 
 #if   defined( SMILEI_ACCELERATOR_GPU_OACC )
-                    #pragma acc parallel if ( is_memory_on_device) deviceptr(pt1,pt2)//present(pt1,pt2)
+                    #pragma acc parallel if ( is_memory_on_device) deviceptr(pt1,pt2)
                     #pragma acc loop worker vector
 #elif defined( SMILEI_ACCELERATOR_GPU_OMP )
                     #pragma omp target if( is_memory_on_device )  is_device_ptr(pt1,pt2)
@@ -348,9 +344,6 @@ void SyncVectorPatch::sumAllComponents( std::vector<Field *> &fields, VectorPatc
         const int nFieldLocaly = vecPatches.densitiesLocaly.size() / 3;
 
 #if defined( SMILEI_ACCELERATOR_GPU )
-        //const bool is_memory_on_device = vecPatches.densitiesLocaly.size() > 0 &&
-        //                                 smilei::tools::gpu::HostDeviceMemoryManagement::IsHostPointerMappedOnDevice( vecPatches.densitiesLocaly[0]->data() );
-        
         const bool is_memory_on_device = vecPatches.densitiesLocaly.size() > 0 &&  vecPatches.densitiesLocaly[0]->data_device_;
 #endif
 
@@ -379,8 +372,6 @@ void SyncVectorPatch::sumAllComponents( std::vector<Field *> &fields, VectorPatc
                 int ipatch = vecPatches.LocalyIdx[ ifield-icomp*nFieldLocaly ];
                 if( vecPatches( ipatch )->MPI_me_ == vecPatches( ipatch )->MPI_neighbor_[1][0] ) {
                     //The patch to the south belongs to the same MPI process than I.
-                    //pt1 = &( fields[vecPatches( ipatch )->neighbor_[1][0]-h0+icomp*nPatches]->data_[0] );
-                    //pt2 = &( vecPatches.densitiesLocaly[ifield]->data_[0] );
                     pt1 = fields[vecPatches( ipatch )->neighbor_[1][0]-h0+icomp*nPatches]->data_device_ != nullptr ? &( fields[vecPatches( ipatch )->neighbor_[1][0]-h0+icomp*nPatches]->data_device_[0] ) : &( fields[vecPatches( ipatch )->neighbor_[1][0]-h0+icomp*nPatches]->data_[0] );
                     pt2 = vecPatches.densitiesLocaly[ifield]->data_device_ != nullptr ? &(vecPatches.densitiesLocaly[ifield]->data_device_[0]) : &( vecPatches.densitiesLocaly[ifield]->data_[0] );
 
@@ -392,7 +383,7 @@ void SyncVectorPatch::sumAllComponents( std::vector<Field *> &fields, VectorPatc
 
 #if defined( SMILEI_ACCELERATOR_GPU_OACC )
                     int ptsize = vecPatches.densitiesLocaly[ifield]->size();
-                    #pragma acc parallel if (is_memory_on_device) deviceptr(pt1,pt2)//present(pt1[0:ptsize],pt2[0:ptsize])
+                    #pragma acc parallel if (is_memory_on_device) deviceptr(pt1,pt2)
                     #pragma acc loop worker vector
 #elif defined( SMILEI_ACCELERATOR_GPU_OMP )
                     #pragma omp target if( is_memory_on_device )  is_device_ptr(pt1,pt2)
@@ -462,8 +453,6 @@ void SyncVectorPatch::sumAllComponents( std::vector<Field *> &fields, VectorPatc
             const int nFieldLocalz = vecPatches.densitiesLocalz.size() / 3;
 
 #if defined( SMILEI_ACCELERATOR_GPU )
-            //const bool is_memory_on_device = vecPatches.densitiesLocalz.size() > 0 &&
-            //                                 smilei::tools::gpu::HostDeviceMemoryManagement::IsHostPointerMappedOnDevice( vecPatches.densitiesLocalz[0]->data() );
             const bool is_memory_on_device = vecPatches.densitiesLocalz.size() > 0 && vecPatches.densitiesLocalz[0]->data_device_ != nullptr ; 
 #endif
 
@@ -493,8 +482,6 @@ void SyncVectorPatch::sumAllComponents( std::vector<Field *> &fields, VectorPatc
                     int ipatch = vecPatches.LocalzIdx[ ifield-icomp*nFieldLocalz ];
                     if( vecPatches( ipatch )->MPI_me_ == vecPatches( ipatch )->MPI_neighbor_[2][0] ) {
                         //The patch below me belongs to the same MPI process than I.
-                        //pt1 = &( fields[vecPatches( ipatch )->neighbor_[2][0]-h0+icomp*nPatches]->data_[0] );
-                        //pt2 = &( vecPatches.densitiesLocalz[ifield]->data_[0] );
                         pt1 = fields[vecPatches( ipatch )->neighbor_[2][0]-h0+icomp*nPatches]->data_device_ != nullptr ? &( fields[vecPatches( ipatch )->neighbor_[2][0]-h0+icomp*nPatches]->data_device_[0] ) : &( fields[vecPatches( ipatch )->neighbor_[2][0]-h0+icomp*nPatches]->data_[0] );
                         pt2 = vecPatches.densitiesLocalz[ifield]->data_device_ != nullptr ? &(vecPatches.densitiesLocalz[ifield]->data_device_[0]) : &( vecPatches.densitiesLocalz[ifield]->data_[0] );
 
@@ -504,7 +491,7 @@ void SyncVectorPatch::sumAllComponents( std::vector<Field *> &fields, VectorPatc
                         const unsigned int start_pt1 = size[2];
 
 #if defined( SMILEI_ACCELERATOR_GPU_OACC )
-                        #pragma acc parallel if (is_memory_on_device) deviceptr(pt1,pt2) //present(pt1[0:outer_data_size],pt2[0:outer_data_size])  //(pt1[0-blabla:ptsize],pt2[0:ptsize])
+                        #pragma acc parallel if (is_memory_on_device) deviceptr(pt1,pt2) 
                         #pragma acc loop worker vector
 #elif defined( SMILEI_ACCELERATOR_GPU_OMP )
                         #pragma omp target if( is_memory_on_device )  is_device_ptr(pt1,pt2)
@@ -694,43 +681,6 @@ void SyncVectorPatch::exchangeBmBTIS3( Params &/*params*/, VectorPatch &vecPatch
     SyncVectorPatch::finalizeExchangeAlongAllDirections( vecPatches.listBz_mBTIS3, vecPatches );
 }
 
-// void SyncVectorPatch::finalizeexchangeBmBTIS3( Params &params, VectorPatch &vecPatches )
-// {
-// 
-// }
-
-// void SyncVectorPatch::finalizeexchangeEnvEx( Params &, VectorPatch &vecPatches )
-// {
-// 
-// }
-
-// void SyncVectorPatch::exchangePhi( Params &params, VectorPatch &vecPatches, SmileiMPI *smpi )
-// {
-//
-//     if( !params.full_Envelope_exchange ) {
-//         // current ponderomotive potential
-//         SyncVectorPatch::exchangeAlongAllDirections<double,Field>( vecPatches.listPhi_, vecPatches, smpi );
-//         SyncVectorPatch::finalizeExchangeAlongAllDirections( vecPatches.listPhi_, vecPatches );
-//         // value of ponderomotive potential at previous timestep
-//         SyncVectorPatch::exchangeAlongAllDirections<double,Field>( vecPatches.listPhi0_, vecPatches, smpi );
-//         SyncVectorPatch::finalizeExchangeAlongAllDirections( vecPatches.listPhi0_, vecPatches );
-//     } else {
-//         // current ponderomotive potential
-//         SyncVectorPatch::exchangeSynchronizedPerDirection<double,Field>( vecPatches.listPhi_, vecPatches, smpi );
-//         // value of ponderomotive potential at previous timestep
-//         SyncVectorPatch::exchangeSynchronizedPerDirection<double,Field>( vecPatches.listPhi0_, vecPatches, smpi );
-//     }
-//
-// }
-// 
-// void SyncVectorPatch::finalizeexchangePhi( Params &, VectorPatch &vecPatches )
-// {
-//
-// }
-
-
-
-
 void SyncVectorPatch::exchangeGradPhi( Params &params, VectorPatch &vecPatches, SmileiMPI *smpi )
 {
     if (  params.geometry != "AMcylindrical" ) {
@@ -779,14 +729,6 @@ void SyncVectorPatch::exchangeGradPhi( Params &params, VectorPatch &vecPatches, 
         }
     }
 }
-
-// void SyncVectorPatch::finalizeexchangeGradPhi( Params &, VectorPatch &vecPatches )
-// {
-//    // current Gradient value
-//    SyncVectorPatch::finalizeExchangeAlongAllDirections( vecPatches.listGradPhix_, vecPatches );
-//    SyncVectorPatch::finalizeExchangeAlongAllDirections( vecPatches.listGradPhiy_, vecPatches );
-//    SyncVectorPatch::finalizeExchangeAlongAllDirections( vecPatches.listGradPhiz_, vecPatches );
-// }
 
 void SyncVectorPatch::exchangeEnvChi( Params &params, VectorPatch &vecPatches, SmileiMPI *smpi )
 {
@@ -1091,7 +1033,6 @@ void SyncVectorPatch::exchangeSynchronizedPerDirection( std::vector<Field *> fie
 
 #if defined( SMILEI_ACCELERATOR_GPU )
     field2 = static_cast<F *>( fields[0] ); 
-    //const bool is_memory_on_device = smilei::tools::gpu::HostDeviceMemoryManagement::GetDevicePointer( &( *field2 )( 0 ) )  != nullptr;
     const bool is_memory_on_device = field2->data_device() != nullptr;
 #else
     const bool is_memory_on_device = false;
@@ -1141,18 +1082,12 @@ void SyncVectorPatch::exchangeSynchronizedPerDirection( std::vector<Field *> fie
                 field1 = static_cast<F *>( fields[vecPatches( ipatch )->neighbor_[2][0]-h0]  );
                 field2 = static_cast<F *>( fields[ipatch] );
 
-                //field2 = static_cast<F *>( fields[0] ); 
-                //const bool is_memory_on_device = smilei::tools::gpu::HostDeviceMemoryManagement::GetDevicePointer( &( *field2 )( 0 ) )  != nullptr;
-                //const bool is_memory_on_device = field2->data_device_ != nullptr;
                 pt1 = field1->data_device() != nullptr ? field1->data_device() : &( *field1 )( 0 );
                 pt2 = field2->data_device() != nullptr ? field2->data_device() : &( *field2 )( 0 );
 
-                //pt1 = &( *field1 )( 0 );
-                //pt2 = &( *field2 )( 0 );
-
                 const unsigned int start_pt1 = size[2];
 #ifdef SMILEI_ACCELERATOR_GPU_OACC
-                #pragma acc parallel if(is_memory_on_device) deviceptr(pt1,pt2)//present(pt1[0:nx_*ny_*nz_],pt2[0:nx_*ny_*nz_]) 
+                #pragma acc parallel if(is_memory_on_device) deviceptr(pt1,pt2)
                 #pragma acc loop gang worker vector
 #elif defined( SMILEI_ACCELERATOR_GPU_OMP )
                 #pragma omp target if(is_memory_on_device)  is_device_ptr(pt1,pt2)
@@ -1218,12 +1153,10 @@ void SyncVectorPatch::exchangeSynchronizedPerDirection( std::vector<Field *> fie
                 field2 = static_cast<F *>( fields[ipatch] );
                 pt1 = field1->data_device() != nullptr ? field1->data_device() : &( *field1 )( 0 );
                 pt2 = field2->data_device() != nullptr ? field2->data_device() : &( *field2 )( 0 );
-                //pt1 = &( *field1 )( 0 );
-                //pt2 = &( *field2 )( 0 );
 
                 const unsigned int start_pt1 = size[1]*nz_;
 #ifdef SMILEI_ACCELERATOR_GPU_OACC
-                #pragma acc parallel if(is_memory_on_device) deviceptr(pt1,pt2)//present(pt1[0:nx_*ny_*nz_],pt2[0:nx_*ny_*nz_])
+                #pragma acc parallel if(is_memory_on_device) deviceptr(pt1,pt2)
                 #pragma acc loop gang worker vector
 #elif defined( SMILEI_ACCELERATOR_GPU_OMP )
                 #pragma omp target if(is_memory_on_device)  is_device_ptr(pt1,pt2)
@@ -1232,7 +1165,6 @@ void SyncVectorPatch::exchangeSynchronizedPerDirection( std::vector<Field *> fie
                 for( unsigned int in = 0 ; in < nx_ ; in ++ ) {
                     unsigned int i = in * ny_*nz_;
                     for( unsigned int j = 0 ; j < oversize[1]*nz_ ; j++ ) {
-                        // Rewrite with memcpy ?
                         pt2[i+j] = pt1[start_pt1+ i+j] ;
                         pt1[start_pt1 + i+j+gsp[1]*nz_] = pt2[i+j+gsp[1]*nz_] ;
                     }
@@ -1286,17 +1218,8 @@ void SyncVectorPatch::exchangeSynchronizedPerDirection( std::vector<Field *> fie
             field2 = static_cast<F *>( fields[ipatch] );
             pt1 = field1->data_device() != nullptr ? &(field1->data_device()[size[0]*ny_*nz_]) : &( *field1 )( ( size[0] )*ny_*nz_ );
             pt2 = field2->data_device() != nullptr ? field2->data_device() : &( *field2 )( 0 );
-            //pt1 = &( *field1 )( ( size[0] )*ny_*nz_ );
-            //pt2 = &( *field2 )( 0 );
             if( is_memory_on_device ) {
                 smilei::tools::gpu::HostDeviceMemoryManagement::DeviceMemoryCopy( pt2, pt1, oversize[0] * ny_ * nz_);
-                /*smilei::tools::gpu::HostDeviceMemoryManagement::DeviceMemoryCopy( smilei::tools::gpu::HostDeviceMemoryManagement::GetDevicePointer( pt2 ),
-                                                                                    smilei::tools::gpu::HostDeviceMemoryManagement::GetDevicePointer( pt1 ),
-                                                                                    oversize[0] * ny_ * nz_ );
-
-                smilei::tools::gpu::HostDeviceMemoryManagement::DeviceMemoryCopy( smilei::tools::gpu::HostDeviceMemoryManagement::GetDevicePointer( pt1 ) + gsp[0] * ny_ * nz_,
-                                                                                    smilei::tools::gpu::HostDeviceMemoryManagement::GetDevicePointer( pt2 ) + gsp[0] * ny_ * nz_,
-                                                                                    oversize[0] * ny_ * nz_ );*/
                 smilei::tools::gpu::HostDeviceMemoryManagement::DeviceMemoryCopy( pt1 + gsp[0] * ny_ * nz_, pt2 + gsp[0] * ny_ * nz_, oversize[0] * ny_ * nz_);
             } else {
                 memcpy( pt2, pt1, oversize[0]*ny_*nz_*sizeof( T ) );
@@ -1349,10 +1272,6 @@ void SyncVectorPatch::exchangeAllComponentsAlongX( std::vector<Field *> &fields,
     int nPatches( vecPatches.size() );
     int nDim = vecPatches( 0 )->EMfields->Bx_->dims_.size();
 
-    // TODO(Etienne M): Can we somehow get a CPU pointer when GPU mode is enabled ? If not, remove the
-    // is_memory_on_device check.
-    //const bool is_memory_on_device = vecPatches.B_localx.size() > 0 &&
-    //                                 smilei::tools::gpu::HostDeviceMemoryManagement::IsHostPointerMappedOnDevice( &( vecPatches.B_localx[0]->data_[0] ) );
     const bool is_memory_on_device = vecPatches.B_localx.size() > 0 && vecPatches.B_localx[0]->data_device_ != nullptr ; 
     
 
@@ -1380,23 +1299,10 @@ void SyncVectorPatch::exchangeAllComponentsAlongX( std::vector<Field *> &fields,
             if( vecPatches( ipatch )->MPI_me_ == vecPatches( ipatch )->MPI_neighbor_[0][0] ) {
                 pt1 = fields[vecPatches( ipatch )->neighbor_[0][0]-h0+icomp*nPatches]->data_device_ != nullptr ? &( fields[vecPatches( ipatch )->neighbor_[0][0]-h0+icomp*nPatches]->data_device_[size*ny_*nz_] ) : &( fields[vecPatches( ipatch )->neighbor_[0][0]-h0+icomp*nPatches]->data_[size*ny_*nz_] );
                 pt2 =  vecPatches.B_localx[ifield]->data_device_ != nullptr ? &(vecPatches.B_localx[ifield]->data_device_[0]) : &( vecPatches.B_localx[ifield]->data_[0] );
-                //pt1 = &( fields[vecPatches( ipatch )->neighbor_[0][0]-h0+icomp*nPatches]->data_[size*ny_*nz_] );
-                //pt2 = &( vecPatches.B_localx[ifield]->data_[0] );
-                //for filter
-
                 if( is_memory_on_device ) {
                     smilei::tools::gpu::HostDeviceMemoryManagement::DeviceMemoryCopy( pt2, pt1, oversize * ny_ * nz_ );
-                    /*smilei::tools::gpu::HostDeviceMemoryManagement::DeviceMemoryCopy( smilei::tools::gpu::HostDeviceMemoryManagement::GetDevicePointer( pt2 ),
-                                                                                      smilei::tools::gpu::HostDeviceMemoryManagement::GetDevicePointer( pt1 ),
-                                                                                      oversize * ny_ * nz_ );
-
-                    smilei::tools::gpu::HostDeviceMemoryManagement::DeviceMemoryCopy( smilei::tools::gpu::HostDeviceMemoryManagement::GetDevicePointer( pt1 ) + gsp * ny_ * nz_,
-                                                                                      smilei::tools::gpu::HostDeviceMemoryManagement::GetDevicePointer( pt2 ) + gsp * ny_ * nz_,
-                                                                                      oversize * ny_ * nz_ );*/
                     smilei::tools::gpu::HostDeviceMemoryManagement::DeviceMemoryCopy( pt1 + gsp * ny_ * nz_, pt2 + gsp * ny_ * nz_, oversize * ny_ * nz_ );
                 } else {
-                    // If we have GPU support enabled and for some reason we have to handle a CPU buffer,
-                    // IsHostPointerMappedOnDevice would prevent us from using the GPU memcpy function.
                     std::memcpy( pt2, pt1, oversize * ny_ * nz_ * sizeof( double ) );
                     std::memcpy( pt1 + gsp * ny_ * nz_, pt2 + gsp * ny_ * nz_, oversize * ny_ * nz_ * sizeof( double ) );
                 }
@@ -1495,16 +1401,12 @@ void SyncVectorPatch::exchangeAllComponentsAlongY( std::vector<Field *> &fields,
 
             int ipatch = vecPatches.LocalyIdx[ ifield-icomp*nFieldLocaly ];
             if( vecPatches( ipatch )->MPI_me_ == vecPatches( ipatch )->MPI_neighbor_[1][0] ) {
-                //pt1 = &( fields[vecPatches( ipatch )->neighbor_[1][0]-h0+icomp*nPatches]->data_[0] );
-                //pt2 = &( vecPatches.B1_localy[ifield]->data_[0] );
                 pt1 = fields[vecPatches( ipatch )->neighbor_[1][0]-h0+icomp*nPatches]->data_device_ != nullptr ? &( fields[vecPatches( ipatch )->neighbor_[1][0]-h0+icomp*nPatches]->data_device_[0] ) : &( fields[vecPatches( ipatch )->neighbor_[1][0]-h0+icomp*nPatches]->data_[0] );
                 pt2 = vecPatches.B1_localy[ifield]->data_device_ != nullptr ? &(vecPatches.B1_localy[ifield]->data_device_[0]) : &( vecPatches.B1_localy[ifield]->data_[0] );
 
                 const unsigned int start_pt1 = size*nz_;
 #ifdef SMILEI_ACCELERATOR_GPU_OACC
-                //int ptsize = vecPatches.B1_localy[ifield]->size();
-                //int sizetnz = size*nz_;
-                #pragma acc parallel deviceptr(pt1,pt2)//present(pt1[0:nx_*ny_*nz_],pt2[0:nx_*ny_*nz_])  //(pt1[0-size*nz_:ptsize],pt2[0:ptsize])
+                #pragma acc parallel deviceptr(pt1,pt2)
                 #pragma acc loop gang worker vector
 #elif defined( SMILEI_ACCELERATOR_GPU_OMP )
                 #pragma omp target  is_device_ptr(pt1,pt2)
@@ -1609,16 +1511,12 @@ void SyncVectorPatch::exchangeAllComponentsAlongZ( std::vector<Field *> fields, 
 
             int ipatch = vecPatches.LocalzIdx[ ifield-icomp*nFieldLocalz ];
             if( vecPatches( ipatch )->MPI_me_ == vecPatches( ipatch )->MPI_neighbor_[2][0] ) {
-                //pt1 = &( fields[vecPatches( ipatch )->neighbor_[2][0]-h0+icomp*nPatches]->data_[size] );
-                //pt1 = &( fields[vecPatches( ipatch )->neighbor_[2][0]-h0+icomp*nPatches]->data_[0] );
-                //pt2 = &( vecPatches.B2_localz[ifield]->data_[0] );
                 pt1 = fields[vecPatches( ipatch )->neighbor_[2][0]-h0+icomp*nPatches]->data_device_ != nullptr ? &( fields[vecPatches( ipatch )->neighbor_[2][0]-h0+icomp*nPatches]->data_device_[size] ) : &( fields[vecPatches( ipatch )->neighbor_[2][0]-h0+icomp*nPatches]->data_[size] );
                 pt2 = vecPatches.B2_localz[ifield]->data_device_ != nullptr ? &(vecPatches.B2_localz[ifield]->data_device_[0]) : &( vecPatches.B2_localz[ifield]->data_[0] );
 
                 const unsigned int start_pt1 = size;
 #ifdef SMILEI_ACCELERATOR_GPU_OACC
-                //int ptsize = vecPatches.B2_localz[ifield]->size();
-                #pragma acc parallel deviceptr(pt1,pt2)//present(pt1[0:nx_*ny_*nz_],pt2[0:nx_*ny_*nz_])  //(pt1[0-size:ptsize],pt2[0:ptsize])
+                #pragma acc parallel deviceptr(pt1,pt2)
                 #pragma acc loop gang worker vector
 #elif defined( SMILEI_ACCELERATOR_GPU_OMP )
                 #pragma omp target is_device_ptr(pt1,pt2)

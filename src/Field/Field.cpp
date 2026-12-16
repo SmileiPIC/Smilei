@@ -7,7 +7,6 @@ void Field::put_to( double val )
 
 #if defined( SMILEI_ACCELERATOR_GPU_OMP ) || defined( SMILEI_ACCELERATOR_GPU_OACC )
     const bool is_hostptr_mapped_on_device = data_device_ != nullptr ; 
-    // smilei::tools::gpu::HostDeviceMemoryManagement::IsHostPointerMappedOnDevice( data_ );
 #else
     const bool is_hostptr_mapped_on_device = false ; 
 #endif
@@ -17,7 +16,7 @@ void Field::put_to( double val )
 
 #if defined( SMILEI_ACCELERATOR_GPU_OACC )
     // Test if data exists on GPU, put_to can be used on CPU and GPU during a simulation
-    #pragma acc parallel deviceptr(an_other_data_pointer)  if( is_hostptr_mapped_on_device )//present( an_other_data_pointer [0:size()] ) if( is_hostptr_mapped_on_device )
+    #pragma acc parallel deviceptr(an_other_data_pointer)  if( is_hostptr_mapped_on_device )
     #pragma acc loop gang worker vector
 #elif defined( SMILEI_ACCELERATOR_GPU_OMP )
     #pragma omp target is_device_ptr(an_other_data_pointer) if( is_hostptr_mapped_on_device )
@@ -64,15 +63,13 @@ void Field::put_to( double val )
     //! Return if the field grid is mapped on device
     bool Field::isOnDevice()
     {
-        //return smilei::tools::gpu::HostDeviceMemoryManagement::IsHostPointerMappedOnDevice( data_ );
         return data_device_ != nullptr;
     };
 
     //! Delete memory on device
     void Field::deleteOnDevice()
     {
-        //smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( data_, number_of_points_ );
-        smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( data_device_ ) ;// , number_of_points_);
+        smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( data_device_ ) ;
         data_device_ = nullptr;
     }
 

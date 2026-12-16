@@ -728,25 +728,7 @@ void ElectroMagn::computeTotalRhoJOnDevice()
         } // end parallel region
 #endif
 
-        //smilei::tools::gpu::HostDeviceMemoryManagement::CopyDeviceToHost( rhosp, rho_size );
-
-        //double sum = 0;
-        //for (int i = 0 ; i < rho_size ; i++) {
-        //    sum += rhosp[i];
-        //}
-        //std::cerr << "sum rhos"<<ispec<<" in total: " << sum << std::endl;
-
-        //cerr << Jxsp << " " << Jysp << " " << " " << Jzsp << " " << rhosp << std::endl;
     } // end loop species
 
-    //smilei::tools::gpu::HostDeviceMemoryManagement::CopyDeviceToHost( Jyp, Jy_size );
-
-    //double sum = 0;
-    //for (int i = 0 ; i < rho_size ; i++) {
-    //   sum += rhop[i];
-    //}
-    //std::cerr << "sum rho in total: " << sum << std::endl;
-
-    //cerr << "end:computeTotalRho" << std::endl;
 } //END computeTotalRhoJOnDevice
 #endif

@@ -216,8 +216,6 @@ void ElectroMagnBC3D_BM::apply( ElectroMagn *EMfields, double, Patch *patch )
     
         // Static cast of the fields
         Field3D *Ex3D = static_cast<Field3D *>( EMfields->Ex_ );
-        //Field3D* Ey3D = static_cast<Field3D*>(EMfields->Ey_);
-        //Field3D* Ez3D = static_cast<Field3D*>(EMfields->Ez_);
         Field3D *Bx3D = static_cast<Field3D *>( EMfields->Bx_ );
         Field3D *Bx3D_old = static_cast<Field3D *>( EMfields->Bx_m );
         Field3D *By3D = static_cast<Field3D *>( EMfields->By_ );
@@ -252,8 +250,6 @@ void ElectroMagnBC3D_BM::apply( ElectroMagn *EMfields, double, Patch *patch )
     
         // Static cast of the fields
         Field3D *Ex3D = static_cast<Field3D *>( EMfields->Ex_ );
-        //Field3D* Ey3D = static_cast<Field3D*>(EMfields->Ey_);
-        //Field3D* Ez3D = static_cast<Field3D*>(EMfields->Ez_);
         Field3D *Bx3D = static_cast<Field3D *>( EMfields->Bx_ );
         Field3D *Bx3D_old = static_cast<Field3D *>( EMfields->Bx_m );
         Field3D *By3D = static_cast<Field3D *>( EMfields->By_ );
@@ -286,9 +282,7 @@ void ElectroMagnBC3D_BM::apply( ElectroMagn *EMfields, double, Patch *patch )
     } else if( i_boundary_==2 && patch->isYmin() ) {
     
         // Static cast of the fields
-        //Field3D* Ex3D = static_cast<Field3D*>(EMfields->Ex_);
         Field3D *Ey3D = static_cast<Field3D *>( EMfields->Ey_ );
-        //Field3D* Ez3D = static_cast<Field3D*>(EMfields->Ez_);
         Field3D *Bx3D = static_cast<Field3D *>( EMfields->Bx_ );
         Field3D *Bx3D_old = static_cast<Field3D *>( EMfields->Bx_m );
         Field3D *By3D = static_cast<Field3D *>( EMfields->By_ );
@@ -321,9 +315,7 @@ void ElectroMagnBC3D_BM::apply( ElectroMagn *EMfields, double, Patch *patch )
     } else if( i_boundary_==3 && patch->isYmax() ) {
     
         // Static cast of the fields
-        //Field3D* Ex3D = static_cast<Field3D*>(EMfields->Ex_);
         Field3D *Ey3D = static_cast<Field3D *>( EMfields->Ey_ );
-        //Field3D* Ez3D = static_cast<Field3D*>(EMfields->Ez_);
         Field3D *Bx3D = static_cast<Field3D *>( EMfields->Bx_ );
         Field3D *Bx3D_old = static_cast<Field3D *>( EMfields->Bx_m );
         Field3D *By3D = static_cast<Field3D *>( EMfields->By_ );
@@ -356,8 +348,6 @@ void ElectroMagnBC3D_BM::apply( ElectroMagn *EMfields, double, Patch *patch )
     } else if( i_boundary_==4 && patch->isZmin() ) {
     
         // Static cast of the fields
-        //Field3D* Ex3D = static_cast<Field3D*>(EMfields->Ex_);
-        //Field3D* Ey3D = static_cast<Field3D*>(EMfields->Ey_);
         Field3D *Ez3D = static_cast<Field3D *>( EMfields->Ez_ );
         Field3D *Bx3D = static_cast<Field3D *>( EMfields->Bx_ );
         Field3D *Bx3D_old = static_cast<Field3D *>( EMfields->Bx_m );
@@ -394,8 +384,6 @@ void ElectroMagnBC3D_BM::apply( ElectroMagn *EMfields, double, Patch *patch )
     } else if( i_boundary_==5 && patch->isZmax() ) {
     
         // Static cast of the fields
-        //Field3D* Ex3D = static_cast<Field3D*>(EMfields->Ex_);
-        //Field3D* Ey3D = static_cast<Field3D*>(EMfields->Ey_);
         Field3D *Ez3D = static_cast<Field3D *>( EMfields->Ez_ );
         Field3D *Bx3D = static_cast<Field3D *>( EMfields->Bx_ );
         Field3D *Bx3D_old = static_cast<Field3D *>( EMfields->Bx_m );

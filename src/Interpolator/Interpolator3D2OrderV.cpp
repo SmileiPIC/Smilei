@@ -66,13 +66,6 @@ void Interpolator3D2OrderV::fieldsWrapper( ElectroMagn * __restrict__ EMfields,
     const double *const __restrict__ position_y = particles.getPtrPosition( 1 );
     const double *const __restrict__ position_z = particles.getPtrPosition( 2 );
 
-    // double * __restrict__ Ex = &Ex3D->data_[0];
-    // double * __restrict__ Ey = &Ey3D->data_[0];
-    // double * __restrict__ Ez = &Ez3D->data_[0];
-    // double * __restrict__ Bx = &Bx3D->data_[0];
-    // double * __restrict__ By = &By3D->data_[0];
-    // double * __restrict__ Bz = &Bz3D->data_[0];
-
     double coeff[3][2][3][32];
     int dual[3][32]; // Size ndim. Boolean indicating if the part has a dual indice equal to the primal one (dual=0, delta_primal < 0) or if it is +1 (dual=1, delta_primal>=0).
 

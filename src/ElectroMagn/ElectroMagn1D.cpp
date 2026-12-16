@@ -532,41 +532,6 @@ void ElectroMagn1D::saveMagneticFields( bool is_spectral )
 
 }//END saveMagneticFields
 
-
-
-//// ---------------------------------------------------------------------------------------------------------------------
-//// Maxwell solver using the FDTD scheme
-//// ---------------------------------------------------------------------------------------------------------------------
-//void ElectroMagn1D::solveMaxwellAmpere()
-//{
-//
-//    Field1D* Ex1D = static_cast<Field1D*>(Ex_);
-//    Field1D* Ey1D = static_cast<Field1D*>(Ey_);
-//    Field1D* Ez1D = static_cast<Field1D*>(Ez_);
-//    Field1D* By1D = static_cast<Field1D*>(By_);
-//    Field1D* Bz1D = static_cast<Field1D*>(Bz_);
-//    Field1D* Jx1D = static_cast<Field1D*>(Jx_);
-//    Field1D* Jy1D = static_cast<Field1D*>(Jy_);
-//    Field1D* Jz1D = static_cast<Field1D*>(Jz_);
-//
-//    // --------------------
-//    // Solve Maxwell-Ampere
-//    // --------------------
-//    // Calculate the electrostatic field ex on the dual grid
-//    //for (unsigned int ix=0 ; ix<nx_d ; ix++){
-//    for (unsigned int ix=0 ; ix<dimDual[0] ; ix++) {
-//        (*Ex1D)(ix)= (*Ex1D)(ix) - timestep* (*Jx1D)(ix) ;
-//    }
-//    // Transverse fields ey, ez  are defined on the primal grid
-//    //for (unsigned int ix=0 ; ix<nx_p ; ix++) {
-//    for (unsigned int ix=0 ; ix<dimPrim[0] ; ix++) {
-//        (*Ey1D)(ix)= (*Ey1D)(ix) - dt_ov_dx * ( (*Bz1D)(ix+1) - (*Bz1D)(ix)) - timestep * (*Jy1D)(ix) ;
-//        (*Ez1D)(ix)= (*Ez1D)(ix) + dt_ov_dx * ( (*By1D)(ix+1) - (*By1D)(ix)) - timestep * (*Jz1D)(ix) ;
-//    }
-//
-//}
-
-
 // ---------------------------------------------------------------------------------------------------------------------
 // Center the Magnetic Fields (used to push the particle)
 // ---------------------------------------------------------------------------------------------------------------------
@@ -596,7 +561,7 @@ void ElectroMagn1D::centerMagneticFields()
     const int sizeofBy = By_->size();
     const int sizeofBz = Bz_->size();
 
-    #pragma acc parallel deviceptr(Bx1D,Bx1D_m)//present(Bx1D[0:sizeofBx],Bx1D_m[0:sizeofBx])
+    #pragma acc parallel deviceptr(Bx1D,Bx1D_m)
     #pragma acc loop gang worker vector
 #elif defined( SMILEI_ACCELERATOR_GPU_OMP )
     #pragma omp target is_device_ptr(Bx1D, Bx1D_m)
@@ -608,7 +573,7 @@ void ElectroMagn1D::centerMagneticFields()
 
     // for By^(d) & Bz^(d)
 #if defined( SMILEI_ACCELERATOR_GPU_OACC )
-    #pragma acc parallel deviceptr(Bz1D,Bz1D_m, By1D,By1D_m)//present(Bz1D[0:sizeofBz],Bz1D_m[0:sizeofBz],By1D[0:sizeofBy],By1D_m[0:sizeofBy])
+    #pragma acc parallel deviceptr(Bz1D,Bz1D_m, By1D,By1D_m)
     #pragma acc loop gang worker vector
 #elif defined( SMILEI_ACCELERATOR_GPU_OMP )
     #pragma omp target  is_device_ptr(Bx1D, Bx1D_m, By1D, By1D_m)
@@ -625,7 +590,7 @@ void ElectroMagn1D::centerMagneticFields()
 #if defined( SMILEI_ACCELERATOR_GPU_OACC )
         const int sizeofByBTIS3 = By_mBTIS3->size();
         const int sizeofBzBTIS3 = Bz_mBTIS3->size();
-        #pragma acc parallel deviceptr(Bz1D,Bz1D_oldBTIS3, By1D,By1D_oldBTIS3)//present(By1D_oldBTIS3[0:sizeofByBTIS3],By1D[0:sizeofBy],Bz1D_oldBTIS3[0:sizeofBzBTIS3],Bz1D[0:sizeofBz])
+        #pragma acc parallel deviceptr(Bz1D,Bz1D_oldBTIS3, By1D,By1D_oldBTIS3)
         #pragma acc loop gang vector
 #elif defined( SMILEI_ACCELERATOR_GPU_OMP )
         #pragma omp target is_devicep_tr(Bz1D,Bz1D_oldBTIS3, By1D,By1D_oldBTIS3)
@@ -860,14 +825,6 @@ void ElectroMagn1D::computeTotalRhoJ()
         }
     }//END loop on species ispec
 }
-
-// #if defined( SMILEI_ACCELERATOR_GPU )
-// //! Method used to compute the total charge density and currents by summing over all species on Device
-// void ElectroMagn1D::computeTotalRhoJOnDevice()
-// {
-//     ERROR("not implemented");
-// }
-// #endif
 
 // ---------------------------------------------------------------------------------------------------------------------
 // Compute the total susceptibility from species susceptibility

@@ -36,14 +36,6 @@ void PusherHigueraCary::operator()( Particles &particles, SmileiMPI *smpi, int i
     std::vector<double> *Bpart = &( smpi->dynamics_Bpart[ithread] );
     
     const int nparts = smpi->getBufferSize(ithread);
-    /*const double *const __restrict__ Ex = &( ( *Epart )[0*nparts] );
-    const double *const __restrict__ Ey = &( ( *Epart )[1*nparts] );
-    const double *const __restrict__ Ez = &( ( *Epart )[2*nparts] );
-    const double *const __restrict__ Bx = &( ( *Bpart )[0*nparts] );
-    const double *const __restrict__ By = &( ( *Bpart )[1*nparts] );
-    const double *const __restrict__ Bz = &( ( *Bpart )[2*nparts] );
-
-    double * __restrict__ invgf = &( smpi->dynamics_invgf[ithread][0] );*/
 
     double *const __restrict__ Ex = is_on_device ? &( (smpi->dynamics_Epart_device[ithread] )[0*nparts] ) : &( ( smpi->dynamics_Epart[ithread] )[0*nparts] );
     double *const __restrict__ Ey = is_on_device ? &( (smpi->dynamics_Epart_device[ithread] )[1*nparts] ) : &( ( smpi->dynamics_Epart[ithread] )[1*nparts] );
@@ -66,16 +58,10 @@ void PusherHigueraCary::operator()( Particles &particles, SmileiMPI *smpi, int i
     short *const __restrict__ charge = particles.getPtrCharge();
     
 #if defined( SMILEI_ACCELERATOR_GPU_OMP )
-    //const int istart_offset   = istart - ipart_buffer_offset;
-    //const int particle_number = iend - istart;
-
     #pragma omp target if( is_on_device )     \
                        is_device_ptr( charge, momentum_x, momentum_y, momentum_z, position_x, position_y, position_z, Ex, Ey, Ez, Bx, By, Bz, invgf ) 
     #pragma omp teams distribute parallel for
 #elif defined(SMILEI_ACCELERATOR_GPU_OACC)
-    //const int istart_offset   = istart - ipart_buffer_offset;
-    //const int particle_number = iend - istart;
-
     #pragma acc parallel  if( is_on_device )  \
         deviceptr( position_x, position_y, position_z, momentum_x, momentum_y, momentum_z, charge, Ex, Ey, Ez, Bx, By, Bz, invgf) 
     #pragma acc loop gang worker vector

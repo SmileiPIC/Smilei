@@ -54,8 +54,6 @@ ElectroMagnBCAM_BM::ElectroMagnBCAM_BM( Params &params, Patch *patch, unsigned i
         one_ov_rlocal = 1./( params.grid_length[1]+params.oversize[1]*d[1] ); // BM conditions on rmax are written at the last primal r position.
     else
         one_ov_rlocal = 1./( params.grid_length[1]+params.region_oversize[1]*d[1] ); // BM conditions on rmax are written at the last primal r position.
-    //std::cout<< "rlocal " <<params.grid_length[1]+params.oversize[1]*d[1]<< "one_ov"<< one_ov_rlocal*10<< std::endl;
-    //std::cout<< "grid length " <<params.grid_length[1]<< "   oversize*d[1]  "<< params.oversize[1]*d[1]<< std::endl;
     Kx =  params.EM_BCs_k[3][0];
     Kr = -params.EM_BCs_k[3][1]; // We're only dealing with the Rmax boundary here. The minus sign is the specular reflexion of the given k on the rmax boundary since users are supposed to provide the injection k.
     cosphi = Kr / sqrt( Kx*Kx + Kr*Kr ) ;

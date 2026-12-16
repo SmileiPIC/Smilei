@@ -45,16 +45,10 @@ void PusherPhoton::operator()( Particles &particles, SmileiMPI *smpi,
     const double *const __restrict__ momentum_z = particles.getPtrMomentum(2);
 
 #if defined( SMILEI_ACCELERATOR_GPU_OMP )
-    //const int istart_offset   = istart - ipart_ref;
-    //const int particle_number = iend - istart;
-
     #pragma omp target if( is_on_device )     \
                        is_device_ptr( momentum_x, momentum_y, momentum_z, position_x, position_y, position_z, invgf ) 
     #pragma omp teams distribute parallel for
 #elif defined(SMILEI_ACCELERATOR_GPU_OACC)
-    //const int istart_offset   = istart - ipart_ref;
-    //const int particle_number = iend - istart;
-
     #pragma acc parallel  if( is_on_device )  \
         deviceptr( position_x, position_y, position_z, momentum_x, momentum_y, momentum_z, invgf) 
     #pragma acc loop gang worker vector

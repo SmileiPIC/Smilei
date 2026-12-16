@@ -36,26 +36,14 @@ void ElectroMagnBC2D_refl::apply( ElectroMagn *EMfields, double, Patch *patch )
     double *const __restrict__ Bz2D = EMfields->Bz_->data_device_ != nullptr  ? EMfields->Bz_->data_device_ : B[2]->data_;
     if( i_boundary_ == 0 && patch->isXmin() ) {
     
-        /*const Field  *B[3]{ EMfields->Bx_, EMfields->By_, EMfields->Bz_ };
-        double *const __restrict__ By2D = B[1]->data_;
-        double *const __restrict__ Bz2D = B[2]->data_;
-#ifdef SMILEI_ACCELERATOR_GPU_OACC
-        const int sizeofB1 = B[1]->number_of_points_;
-        const int sizeofB2 = B[2]->number_of_points_;
-#endif*/
         const unsigned int nyp   = n_p[1];
         const unsigned int nyd   = n_d[1]; 
         // APPLICATION OF BCs OVER THE FULL GHOST CELL REGION
-        // Static cast of the fields
-        //Field2D *By2D = static_cast<Field2D *>( EMfields->By_ );
-        //Field2D *Bz2D = static_cast<Field2D *>( EMfields->Bz_ );
         
         // FORCE CONSTANT MAGNETIC FIELDS
         
-        
         // for By^(d,p)
 #ifdef SMILEI_ACCELERATOR_GPU_OACC
-        //#pragma acc parallel present(By2D[0:sizeofB1])
         #pragma acc parallel deviceptr(By2D)
         #pragma acc loop gang
 #elif defined( SMILEI_ACCELERATOR_GPU_OMP )
@@ -74,7 +62,6 @@ void ElectroMagnBC2D_refl::apply( ElectroMagn *EMfields, double, Patch *patch )
         
         // for Bz^(d,d)
 #ifdef SMILEI_ACCELERATOR_GPU_OACC
-        //#pragma acc parallel present(Bz2D[0:sizeofB2],)
         #pragma acc parallel deviceptr(Bz2D)
         #pragma acc loop gang
 #elif defined( SMILEI_ACCELERATOR_GPU_OMP )
@@ -138,26 +125,15 @@ void ElectroMagnBC2D_refl::apply( ElectroMagn *EMfields, double, Patch *patch )
         
     } else if( i_boundary_ == 1 && patch->isXmax() ) {
     
-        /*const Field  *B[3]{ EMfields->Bx_, EMfields->By_, EMfields->Bz_ };
-        double *const __restrict__ By2D = B[1]->data_;
-        double *const __restrict__ Bz2D = B[2]->data_;
-#ifdef SMILEI_ACCELERATOR_GPU_OACC
-        const int sizeofB1 = B[1]->number_of_points_;
-        const int sizeofB2 = B[2]->number_of_points_;
-#endif*/
         const unsigned int nxp   = n_p[0];
         const unsigned int nxd   = n_d[0]; 
         const unsigned int nyp   = n_p[1];
         const unsigned int nyd   = n_d[1]; 
-        // Static cast of the fields
-        //Field2D *By2D = static_cast<Field2D *>( EMfields->By_ );
-        //Field2D *Bz2D = static_cast<Field2D *>( EMfields->Bz_ );
         
         // FORCE CONSTANT MAGNETIC FIELDS
         
         // for By^(d,p)
 #ifdef SMILEI_ACCELERATOR_GPU_OACC
-        //#pragma acc parallel present(By2D[0:sizeofB1],)
         #pragma acc parallel deviceptr(By2D)
         #pragma acc loop gang
 #elif defined( SMILEI_ACCELERATOR_GPU_OMP )
@@ -176,7 +152,6 @@ void ElectroMagnBC2D_refl::apply( ElectroMagn *EMfields, double, Patch *patch )
         
         // for Bz^(d,d)
 #ifdef SMILEI_ACCELERATOR_GPU_OACC
-        //#pragma acc parallel present(Bz2D[0:sizeofB2],)
         #pragma acc parallel deviceptr(Bz2D)
         #pragma acc loop gang
 #elif defined( SMILEI_ACCELERATOR_GPU_OMP )
@@ -192,77 +167,19 @@ void ElectroMagnBC2D_refl::apply( ElectroMagn *EMfields, double, Patch *patch )
                 //( *Bz2D )( i, j ) = ( *Bz2D )( i-1, j );
             }
         }
-        
-        //        // FORCE ZERO ELECTRIC FIELDS
-        //
-        //        // for Ex^(d,p)
-        //        for (unsigned int i=n_d[0]-oversize_; i<n_d[0]; i++) {
-        //            for (unsigned int j=0 ; j<n_p[1] ; j++) {
-        //                (*Ex2D)(i,j) = 0.0;
-        //            }//j
-        //        }//i
-        //
-        //        // for Ey^(p,d)
-        //        for (unsigned int i=n_p[0]-oversize_; i<n_p[0]; i++) {
-        //            for (unsigned int j=0 ; j<n_d[1] ; j++) {
-        //                (*Ey2D)(i,j) = 0.0;
-        //            }//j
-        //        }//i
-        //
-        //        // for Ez^(p,p)
-        //        for (unsigned int i=n_p[0]-oversize_; i<n_p[0]; i++) {
-        //            for (unsigned int j=0 ; j<n_p[1] ; j++) {
-        //                (*Ez2D)(i,j) = 0.0;
-        //            }
-        //        }
-        
-        /* DEFINITION BY NICO
-         // Static cast of the fields
-         // The other fields are already defined, so no need for boundary conditions.
-         Field2D* By2D = static_cast<Field2D*>(EMfields->By_);
-         Field2D* Bz2D = static_cast<Field2D*>(EMfields->Bz_);
-        
-         // perfect conducting wall (no flux through it)
-         // normal derivative of tangential B = 0 <--> dBt/dn
-         // normal component of B is zero <--> Bn=0
-         // By and Bz just outside equal By and Bz just inside.
-        
-         // for By^(d,p)
-         for (unsigned int j=0 ; j<n_p[1] ; j++) {
-         (*By2D)(n_d[0]-1,j) = (*By2D)(n_d[0]-2,j);
-         }//j
-        
-         // for Bz^(d,d)
-         for (unsigned int j=0 ; j<n_d[1] ; j++) {
-         (*Bz2D)(n_d[0]-1,j) = (*Bz2D)(n_d[0]-2,j);
-         }//j
-         */
-        
-        
-        
+
     } else if( i_boundary_ == 2 && patch->isYmin() ) {
     
-        /*const Field  *B[3]{ EMfields->Bx_, EMfields->By_, EMfields->Bz_ };
-        double *const __restrict__ Bx2D = B[0]->data_;
-        double *const __restrict__ Bz2D = B[2]->data_;*/
-/*#ifdef SMILEI_ACCELERATOR_GPU_OACC
-        const int sizeofB0 = B[0]->number_of_points_;
-        const int sizeofB2 = B[2]->number_of_points_;
-#endif*/
         const unsigned int nxp   = n_p[0];
         const unsigned int nxd   = n_d[0]; 
         const unsigned int nyp   = n_p[1];
         const unsigned int nyd   = n_d[1]; 
         // APPLICATION OF BCs OVER THE FULL GHOST CELL REGION
-        // Static cast of the fields
-        //Field2D *Bx2D = static_cast<Field2D *>( EMfields->Bx_ );
-        //Field2D *Bz2D = static_cast<Field2D *>( EMfields->Bz_ );
         
         // FORCE CONSTANT MAGNETIC FIELDS
         
         // for Bx^(p,d)
 #ifdef SMILEI_ACCELERATOR_GPU_OACC
-        //#pragma acc parallel present(Bx2D[0:sizeofB0],)
         #pragma acc parallel deviceptr(Bx2D)
         #pragma acc loop gang
 #elif defined( SMILEI_ACCELERATOR_GPU_OMP )
@@ -281,7 +198,6 @@ void ElectroMagnBC2D_refl::apply( ElectroMagn *EMfields, double, Patch *patch )
         
         // for Bz^(d,d)
 #ifdef SMILEI_ACCELERATOR_GPU_OACC
-        //#pragma acc parallel present(Bz2D[0:sizeofB2],)
         #pragma acc parallel deviceptr(Bz2D)
         #pragma acc loop gang
 #elif defined( SMILEI_ACCELERATOR_GPU_OMP )
@@ -298,72 +214,17 @@ void ElectroMagnBC2D_refl::apply( ElectroMagn *EMfields, double, Patch *patch )
             }
         }
         
-        //        // FORCE ZERO ELECTRIC FIELDS
-        //
-        //        // for Ex^(d,p)
-        //        for (unsigned int i=0; i<n_d[0]; i++){
-        //            for (unsigned int j=0 ; j<oversize_ ; j++) {
-        //                (*Ex2D)(i,j) = 0.0;
-        //            }//j
-        //        }//i
-        //
-        //        // for Ey^(p,d)
-        //        for (unsigned int i=0; i<n_p[0]; i++) {
-        //            for (unsigned int j=0 ; j<oversize_ ; j++) {//j<oversize_+1???
-        //                (*Ey2D)(i,j) = 0.0;
-        //            }//j
-        //        }//i
-        //
-        //        // for Ez^(p,p)
-        //        for (unsigned int i=0; i<n_p[0]; i++) {
-        //            for (unsigned int j=0 ; j<oversize_ ; j++) {
-        //                (*Ez2D)(i,j) = 0.0;
-        //            }
-        //        }
-        /* NICO BCs
-         // Static cast of the fields
-         // The other fields are already defined, so no need for boundary conditions.
-         Field2D* Bx2D = static_cast<Field2D*>(EMfields->Bx_);
-         Field2D* Bz2D = static_cast<Field2D*>(EMfields->Bz_);
-        
-         // perfect conducting wall (no flux through it)
-         // normal derivative of tangential B = 0 <--> dBt/dn
-         // normal component of B is zero <--> Bn=0
-         // By and Bz just outside equal By and Bz just inside.
-        
-         // for Bx^(p,d)
-         for (unsigned int i=0 ; i<n_p[0]; i++) {
-         (*Bx2D)(i,0) = (*Bx2D)(i,1);
-         }
-        
-         // for Bz^(d,d)
-         for (unsigned int i=0 ; i<n_d[0] ; i++) {
-         (*Bz2D)(i,0) = (*Bz2D)(i,1);
-         }
-         */
-        
     } else if( i_boundary_ == 3 && patch->isYmax() ) {
     
-        /*const Field  *B[3]{ EMfields->Bx_, EMfields->By_, EMfields->Bz_ };
-        double *const __restrict__ Bx2D = B[0]->data_;
-        double *const __restrict__ Bz2D = B[2]->data_;
-#ifdef SMILEI_ACCELERATOR_GPU_OACC
-        const int sizeofB0 = B[0]->number_of_points_;
-        const int sizeofB2 = B[2]->number_of_points_;
-#endif*/
         const unsigned int nxp   = n_p[0];
         const unsigned int nxd   = n_d[0]; 
         const unsigned int nyp   = n_p[1];
         const unsigned int nyd   = n_d[1]; 
-        // Static cast of the fields
-        //Field2D *Bx2D = static_cast<Field2D *>( EMfields->Bx_ );
-        //Field2D *Bz2D = static_cast<Field2D *>( EMfields->Bz_ );
         
         // FORCE CONSTANT MAGNETIC FIELDS
         
         // for Bx^(p,d)
 #ifdef SMILEI_ACCELERATOR_GPU_OACC
-        //#pragma acc parallel present(Bx2D[0:sizeofB0],)
         #pragma acc parallel deviceptr(Bx2D)
         #pragma acc loop gang
 #elif defined( SMILEI_ACCELERATOR_GPU_OMP )
@@ -382,7 +243,6 @@ void ElectroMagnBC2D_refl::apply( ElectroMagn *EMfields, double, Patch *patch )
         
         // for Bz^(d,d)
 #ifdef SMILEI_ACCELERATOR_GPU_OACC
-        //#pragma acc parallel present(Bz2D[0:sizeofB2],)
         #pragma acc parallel deviceptr(Bz2D)
         #pragma acc loop gang
 #elif defined( SMILEI_ACCELERATOR_GPU_OMP )
@@ -398,52 +258,6 @@ void ElectroMagnBC2D_refl::apply( ElectroMagn *EMfields, double, Patch *patch )
                 Bz2D[i*nyd + j] = Bz2D[i*nyd + j-1];
             }
         }
-        
-        //        // FORCE ZERO ELECTRIC FIELDS
-        //
-        //        // for Ex^(d,p)
-        //        for (unsigned int i=0; i<n_d[0]; i++) {
-        //            for (unsigned int j=n_p[1]-oversize_ ; j<n_p[1] ; j++) {
-        //                (*Ex2D)(i,j) = 0.0;
-        //            }//j
-        //        }//i
-        //
-        //        // for Ey^(p,d)
-        //        for (unsigned int i=0; i<n_p[0]; i++) {
-        //            for (unsigned int j=n_d[1]-oversize_ ; j<n_d[1] ; j++) {
-        //                (*Ey2D)(i,j) = 0.0;
-        //            }//j
-        //        }//i
-        //
-        //        // for Ez^(p,p)
-        //        for (unsigned int i=0; i<n_p[0]; i++) {
-        //            for (unsigned int j=n_p[1]-oversize_ ; j<n_p[1] ; j++) {
-        //                (*Ez2D)(i,j) = 0.0;
-        //            }
-        //        }
-        
-        
-        /* DEFINITION BY NICO
-         // Static cast of the fields
-         // The other fields are already defined, so no need for boundary conditions.
-         Field2D* Bx2D = static_cast<Field2D*>(EMfields->Bx_);
-         Field2D* Bz2D = static_cast<Field2D*>(EMfields->Bz_);
-        
-         // perfect conducting wall (no flux through it)
-         // normal derivative of tangential B = 0 <--> dBt/dn
-         // normal component of B is zero <--> Bn=0
-         // By and Bz just outside equal By and Bz just inside.
-        
-         // for Bx^(p,d)
-         for (unsigned int i=0 ; i<n_p[0] ; i++) {
-         (*Bx2D)(i,n_d[1]-1) = (*Bx2D)(i,n_d[1]-2);
-         }//i
-        
-         // for Bz^(d,d)
-         for (unsigned int i=0 ; i<n_d[0] ; i++) {
-         (*Bz2D)(i,n_d[1]-1) = (*Bz2D)(i,n_d[1]-2);
-         }//i
-         */
         
     }
 }
