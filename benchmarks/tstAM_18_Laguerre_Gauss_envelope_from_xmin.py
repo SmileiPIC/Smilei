@@ -80,8 +80,6 @@ Main(
     print_every                    = 100,
 
     reference_angular_frequency_SI = omega0,
-
-    random_seed                    = smilei_mpi_rank
 )
 
 ######################### Define the laser pulse
