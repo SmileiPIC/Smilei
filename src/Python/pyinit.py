@@ -383,6 +383,8 @@ class Species(SmileiComponent):
     name = None
     position_initialization = None
     momentum_initialization = ""
+    kappa = None
+    kappa_gamma_max = 20.
     particles_per_cell = None
     regular_number = []
     c_part_max = 1.0

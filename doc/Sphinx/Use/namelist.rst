@@ -909,12 +909,13 @@ Each species has to be defined in a ``Species`` block::
   The method for initialization of particle momenta. Options are:
 
   * ``"maxwell-juettner"`` for a relativistic maxwellian (see :doc:`how it is done<maxwell-juttner>`)
+  * ``"kappa-nr"`` for an isotropic, non-relativistic, :math:`\kappa`-distribution (requires to define a :py:data:`kappa` parameter, see :doc:`how it is done<kappa-nr>`)
   * ``"rectangular"`` for a rectangular distribution
   * ``"cold"`` for zero temperature
   * A *numpy* array or an *HDF5* file defining all the momenta of the particles.
     See :doc:`particle_initialization`.
 
-  The first 2 distributions depend on the parameter :py:data:`temperature` explained below.
+  The first 3 distributions depend on the parameter :py:data:`temperature` explained below.
 
 .. py:data:: particles_per_cell
 
@@ -986,6 +987,15 @@ Each species has to be defined in a ``Species`` block::
 
   The initial temperature of the particles, in units of :math:`m_ec^2`.
 
+.. py:data:: kappa
+
+  :type: a float that defines the power-tail of the :math:`\kappa`-distribution (must be > 3/2).
+  :default: ``0.``
+
+.. py:data:: kappa_gamma_max
+
+  :type: a float that defines a hard-cut Lorentz factor to prevent superluminal particles when using a :math:`\kappa`-distribution.
+  :default: ``20.``
 
 .. py:data:: boundary_conditions
 

@@ -47,6 +47,8 @@ using namespace std;
 // input: simulation parameters & Species index
 // ---------------------------------------------------------------------------------------------------------------------
 Species::Species( Params &params, Patch *patch ) :
+    kappa_( 0. ),
+    kappa_gamma_max_( 20. ),
     c_part_max_( 1 ),
     ionization_rate_( Py_None ),
     pusher_name_( "boris" ),

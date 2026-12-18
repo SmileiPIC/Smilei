@@ -485,6 +485,16 @@ public:
                 || this_species->momentum_initialization_=="maxj" ) {
                 this_species->momentum_initialization_="maxwell-juettner";
             }
+            // Safeguard: `kappa` defined but not used
+            double kappa_tmp;
+            if( this_species->momentum_initialization_!="kappa-nr"
+                && PyTools::extractOrNone( "kappa", kappa_tmp, "Species", ispec ) ) {
+                ERROR_NAMELIST(
+                    "For species '" << species_name << "', `kappa` is defined but momentum_initialization='"
+                    << this_species->momentum_initialization_ << "'. Did you mean momentum_initialization='kappa-nr'?",
+                    LINK_NAMELIST + std::string("#species")
+                );
+            }
             // Cold or rectangular
             if(    this_species->momentum_initialization_=="cold"
                 || this_species->momentum_initialization_=="rectangular" ) {
@@ -495,6 +505,40 @@ public:
                     ERROR_NAMELIST(
                         "For photon species '" << species_name
                         << "' momentum_initialization cannot be maxwell-juettner",
+                        LINK_NAMELIST + std::string("#species")
+                    );
+                }
+            // Kappa-nr (non-relativistic & isotropic)
+            } else if( this_species->momentum_initialization_=="kappa-nr" ) {
+                if( this_species->mass_ == 0 ) {
+                    ERROR_NAMELIST(
+                        "For photon species '" << species_name
+                        << "' momentum_initialization cannot be kappa-nr",
+                        LINK_NAMELIST + std::string("#species")
+                    );
+                }
+                if( ! PyTools::extractOrNone( "kappa", this_species->kappa_, "Species", ispec ) ) {
+                    ERROR_NAMELIST(
+                        "For species '" << species_name
+                        << "' parameter `kappa` is required when momentum_initialization='kappa-nr'",
+                        LINK_NAMELIST + std::string("#species")
+                    );
+                }
+                // kappa > 3/2 is required for a non-relativistic kappa-distribution
+                // condition is kappa > 3/2 + 1e-2 for safety
+                if( this_species->kappa_ <= 1.5 + 1.e-2 ) {
+                    ERROR_NAMELIST(
+                        "For species '" << species_name
+                        << "' kappa must be > 3/2 (got " << this_species->kappa_
+                        << "); the energy density diverges at and below 3/2",
+                        LINK_NAMELIST + std::string("#species")
+                    );
+                }
+                PyTools::extract( "kappa_gamma_max", this_species->kappa_gamma_max_, "Species", ispec );
+                if( (this_species->kappa_gamma_max_ <= 1.) || (this_species->kappa_gamma_max_ > 1.e6) ) {
+                    ERROR_NAMELIST(
+                        "For species '" << species_name
+                        << "' kappa_gamma_max must be >1 and <=10^6",
                         LINK_NAMELIST + std::string("#species")
                     );
                 }
@@ -932,7 +976,53 @@ public:
                 this_species->temperature_profile_[0] = new Profile( prof[0], params.nDim_field, Tools::merge( "temperature[0] ", species_name ), params, true, true );
                 this_species->temperature_profile_[1] = new Profile( prof[1], params.nDim_field, Tools::merge( "temperature[1] ", species_name ), params, true, true );
                 this_species->temperature_profile_[2] = new Profile( prof[2], params.nDim_field, Tools::merge( "temperature[2] ", species_name ), params, true, true );
-            }
+
+                // kappa-nr distributions put some limits on the temperatures
+                if( this_species->momentum_initialization_=="kappa-nr" ) {
+
+                    // 1. temperatures have to be isotropic, here testing at the center of the box
+                    std::vector<double> center( params.nDim_field );
+                    for( unsigned int i=0; i<params.nDim_field; i++ ) {
+                        center[i] = 0.5*params.grid_length[i];
+                    }
+                    double T0 = this_species->temperature_profile_[0]->valueAt( center );
+                    double T1 = this_species->temperature_profile_[1]->valueAt( center );
+                    double T2 = this_species->temperature_profile_[2]->valueAt( center );
+                    if( T0 != T1 || T0 != T2 ) {
+                        ERROR_NAMELIST(
+                            "For species '" << species_name
+                            << "' momentum_initialization='kappa-nr' requires an isotropic temperature",                
+                            LINK_NAMELIST + std::string("#species")
+                        );
+                    }
+
+                    // 2. safeguard: estimates the energy loss at gamma > kappa_gamma_max,
+                    //               - returns an ERROR if more than 10% of the energy is lost,
+                    //               - returns a WARNING if more than 0.1% (but less than 10%) of the energy is lost.
+                    double fN, fE;
+                    ParticleCreator::kappaLostFractions( this_species->kappa_,
+                                                        T0/this_species->mass_,
+                                                        this_species->kappa_gamma_max_, fN, fE );
+                    MESSAGE( 1, "Species '" << species_name << "': kappa=" << this_species->kappa_
+                            << ", tail truncated at gamma=" << this_species->kappa_gamma_max_ << " -> "
+                            << fN << " of the particles and " << fE
+                            << " of the kinetic energy discarded" );
+                    MESSAGE( 2, "effective temperature is " << (1.-fE)<< " x the requested value" );
+                    if( fE > 0.1 ) {
+                        ERROR_NAMELIST(
+                            "For species '" << species_name << "' the kappa tail above gamma="
+                            << this_species->kappa_gamma_max_ << " carries " << 100.*fE
+                            << "% of the kinetic energy. The non-relativistic kappa distribution "
+                            << "is not applicable for this (kappa, temperature); lower the "
+                            << "temperature, raise kappa, or use a relativistic/regularized form (not yet available)",
+                            LINK_NAMELIST + std::string("#species")
+                        );
+                    } else if( fE > 1.e-3 ) {
+                        WARNING("For species '" << species_name << "' the truncated kappa tail "
+                                << "carries " << 100.*fE << "% of the kinetic energy" );
+                    }                
+                } // closes the `if kappa-nr` block
+            } // closes the `if temperature` block
         } else {
             ok1 = PyTools::extract_1orNProfiles( 3, "mean_velocity", "Species", ispec, prof ) ;
             ok2 = PyTools::extract_1orNProfiles( 3, "temperature", "Species", ispec, prof ) ;
@@ -1034,6 +1124,8 @@ public:
         new_species->n_numpy_particles_                        = species->n_numpy_particles_;
         new_species->momentum_initialization_                  = species->momentum_initialization_;
         new_species->momentum_initialization_array_            = species->momentum_initialization_array_;
+        new_species->kappa_                                    = species->kappa_;
+        new_species->kappa_gamma_max_                          = species->kappa_gamma_max_;
         new_species->c_part_max_                               = species->c_part_max_;
         new_species->mass_                                     = species->mass_;
         new_species->time_frozen_                              = species->time_frozen_;
