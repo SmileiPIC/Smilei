@@ -45,7 +45,6 @@ install_cpu:
   stage: install
   only:
     - develop
-    - non-relativistic-isotropic-kappa-distribution
     - explicit_device_pointers
   script:
     # Force workdir cleaning in case of retried
@@ -64,7 +63,6 @@ compile_default:
   stage: compile_default
   only:
     - develop
-    - non-relativistic-isotropic-kappa-distribution
     - explicit_device_pointers
   script:
     # Move in test dir
@@ -76,7 +74,6 @@ runQuick:
   stage: run_quick
   only:
     - develop
-    - non-relativistic-isotropic-kappa-distribution
     - explicit_device_pointers
   script:
     # Move in test dir
@@ -88,7 +85,6 @@ run1D:
   stage: run_default
   only:
     - develop
-    - non-relativistic-isotropic-kappa-distribution
     - explicit_device_pointers
   script:
     # Move in test dir
@@ -101,7 +97,6 @@ run2D:
   stage: run_default
   only:
     - develop
-    - non-relativistic-isotropic-kappa-distribution
     - explicit_device_pointers
   script:
     # Move in test dir
@@ -116,7 +111,6 @@ run3D:
   stage: run_default
   only:
     - develop
-    - non-relativistic-isotropic-kappa-distribution
     - explicit_device_pointers
   script:
     # Move in test dir
@@ -132,7 +126,6 @@ runAM:
   stage: run_default
   only:
     - develop
-    - non-relativistic-isotropic-kappa-distribution
     - explicit_device_pointers
   script:
     # Move in test dir
@@ -145,7 +138,6 @@ runCollisions:
   stage: run_default
   only:
     - develop
-    - non-relativistic-isotropic-kappa-distribution
     - explicit_device_pointers
   script:
     # Move in test dir
@@ -157,7 +149,6 @@ compile_picsar:
   stage: compile_picsar
   only:
     - develop
-    - non-relativistic-isotropic-kappa-distribution
   script:
     - cd /sps3/gitlab-runner/$CI_PIPELINE_ID/smilei
     - make clean
@@ -167,7 +158,6 @@ run_picsar:
   stage: run_picsar
   only:
     - develop
-    - non-relativistic-isotropic-kappa-distribution
   script:
     - cd /sps3/gitlab-runner/$CI_PIPELINE_ID/smilei/validation
     - python validation.py -k picsar -b "tstAM_picsar_04_laser_wake.py" -m 4 -o 4 -n 1 -v
@@ -176,7 +166,6 @@ compile_debug:
   stage: compile_debug
   only:
     - develop
-    - non-relativistic-isotropic-kappa-distribution
   script:
     - cd /sps3/gitlab-runner/$CI_PIPELINE_ID/smilei
     - make clean
@@ -186,7 +175,6 @@ compile_no_mpi_threadmultiple:
   stage: compile_no_mpi_threadmultiple
   only:
     - develop
-    - non-relativistic-isotropic-kappa-distribution
   script:
     - cd /sps3/gitlab-runner/$CI_PIPELINE_ID/smilei
     - make clean
@@ -196,7 +184,6 @@ compile_no_openmp:
   stage: compile_no_openmp
   only:
     - develop
-    - non-relativistic-isotropic-kappa-distribution
   script:
     - cd /sps3/gitlab-runner/$CI_PIPELINE_ID/smilei
     - make clean
