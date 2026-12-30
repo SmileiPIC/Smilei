@@ -23,6 +23,14 @@ You can find older, `unsupported versions here <https://github.com/SmileiPIC/Smi
 Changes made in the repository (not released)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+...
+
+
+----
+
+Release 5.2
+^^^^^^^^^^^^^^^^^^^^^
+
 * **Ported to GPU**:
 
   * Collisions (without ionization or nuclear reaction)
@@ -82,22 +90,6 @@ Changes made in the repository (not released)
 * **Experimental**
 
   * LaserEnvelope model: now the laser pulse can be initialized either inside the window (default mode) or from the ``xmin`` border setting the ``box_side`` variable and using a ``Profile`` with transverse coordinates and time.
-
-----
-
-Ongoing projects
-^^^^^^^^^^^^^^^^
-
-* Already available, but experimental:
-
-  * Particle merging
-  * Nuclear reactions
-  * Perfectly Matched Layers
-
-* In preparation:
-
-  * Spectral solvers
-
 
 ----
 
