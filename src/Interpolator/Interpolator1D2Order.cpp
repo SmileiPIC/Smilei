@@ -166,63 +166,40 @@ void Interpolator1D2Order::fieldsWrapper( ElectroMagn *EMfields,
                                           Particles &particles, SmileiMPI *smpi,
                                           int *istart, int *iend, int ithread, unsigned int, int )
 {
-    double *const __restrict__ ELoc = smpi->dynamics_Epart[ithread].data();
-    double *const __restrict__ BLoc = smpi->dynamics_Bpart[ithread].data();
+    double *const __restrict__ ELoc  = smpi->dynamics_Epart_device[ithread] != nullptr ? smpi->dynamics_Epart_device[ithread] : smpi->dynamics_Epart[ithread].data();
+    double *const __restrict__ BLoc  = smpi->dynamics_Bpart_device[ithread] != nullptr ? smpi->dynamics_Bpart_device[ithread] : smpi->dynamics_Bpart[ithread].data() ;
 
-    int    *const __restrict__ iold  = smpi->dynamics_iold[ithread].data();
-    double *const __restrict__ delta = smpi->dynamics_deltaold[ithread].data();
+    int    *const __restrict__ iold  = smpi->dynamics_iold_device[ithread]     != nullptr ? smpi->dynamics_iold_device[ithread]     : smpi->dynamics_iold[ithread].data();
+    double *const __restrict__ delta = smpi->dynamics_deltaold_device[ithread] != nullptr ? smpi->dynamics_deltaold_device[ithread] : smpi->dynamics_deltaold[ithread].data();
 
     const double *const __restrict__ position_x = particles.getPtrPosition( 0 );
 
-    // Static cast of the electromagnetic fields
-    const double *const __restrict__ Ex1D = static_cast<Field1D *>( EMfields->Ex_ )->data();
-    const double *const __restrict__ Ey1D = static_cast<Field1D *>( EMfields->Ey_ )->data();
-    const double *const __restrict__ Ez1D = static_cast<Field1D *>( EMfields->Ez_ )->data();
-    const double *const __restrict__ Bx1D = static_cast<Field1D *>( EMfields->Bx_m )->data();
-    const double *const __restrict__ By1D = static_cast<Field1D *>( EMfields->By_m )->data();
-    const double *const __restrict__ Bz1D = static_cast<Field1D *>( EMfields->Bz_m )->data();
-
-#if defined(SMILEI_ACCELERATOR_GPU_OACC)
-    const int sizeofEx = EMfields->Ex_->size();
-    const int sizeofEy = EMfields->Ey_->size();
-    const int sizeofEz = EMfields->Ez_->size();
-    const int sizeofBx = EMfields->Bx_m->size();
-    const int sizeofBy = EMfields->By_m->size();
-    const int sizeofBz = EMfields->Bz_m->size();
-#endif
+    const bool is_on_device = static_cast<Field1D *>( EMfields->Ex_ )->data_device_ != nullptr;
+    const double *const __restrict__ Ex1D = is_on_device ? static_cast<Field1D *>( EMfields->Ex_ )->data_device_ : static_cast<Field1D *>( EMfields->Ex_ )->data();
+    const double *const __restrict__ Ey1D = is_on_device ? static_cast<Field1D *>( EMfields->Ey_ )->data_device_ : static_cast<Field1D *>( EMfields->Ey_ )->data();
+    const double *const __restrict__ Ez1D = is_on_device ? static_cast<Field1D *>( EMfields->Ez_ )->data_device_ : static_cast<Field1D *>( EMfields->Ez_ )->data();
+    const double *const __restrict__ Bx1D = is_on_device ? static_cast<Field1D *>( EMfields->Bx_m )->data_device_ : static_cast<Field1D *>( EMfields->Bx_m )->data();
+    const double *const __restrict__ By1D = is_on_device ? static_cast<Field1D *>( EMfields->By_m )->data_device_ : static_cast<Field1D *>( EMfields->By_m )->data();
+    const double *const __restrict__ Bz1D = is_on_device ? static_cast<Field1D *>( EMfields->Bz_m )->data_device_ : static_cast<Field1D *>( EMfields->Bz_m )->data();
 
     //Loop on bin particles
     const int nparts = particles.numberOfParticles();
     const int first_index = *istart;
     const int last_index  = *iend;
-    double accdx_inv[2];
-    accdx_inv[0]= dx_inv_;
-
+    const double accdx_inv = dx_inv_;//[2];
+    //accdx_inv[0]= dx_inv_;
+    
     if (!smpi->use_BTIS3){
 #if defined( SMILEI_ACCELERATOR_GPU_OMP )
     #pragma omp target map( to : i_domain_begin_) is_device_ptr (position_x)
     #pragma omp teams distribute parallel for
 #elif defined(SMILEI_ACCELERATOR_GPU_OACC)
-    #pragma acc enter data create(this)
-    #pragma acc update device(this)
-    size_t interpolation_range_size = ( last_index + 0 * nparts ) - first_index;
-    #pragma acc parallel present(ELoc [first_index:interpolation_range_size],\
-                                 BLoc [first_index:interpolation_range_size],\
-                                 iold  [first_index:interpolation_range_size],\
-                                 delta [first_index:interpolation_range_size],\
-                                 Ex1D [0:sizeofEx],\
-                                 Ey1D [0:sizeofEy],\
-                                 Ez1D [0:sizeofEz],\
-                                 Bx1D [0:sizeofBx],\
-                                 By1D [0:sizeofBy],\
-                                 Bz1D [0:sizeofBz])\
-    deviceptr(position_x)              \
-    copyin(accdx_inv[0:2]) //copyin(dx_inv_[:1])     //copyin(dx_inv_)
+    #pragma acc parallel deviceptr(position_x, ELoc, BLoc, iold, delta, Ex1D, Ey1D, Ez1D, Bx1D, By1D, Bz1D) 
     #pragma acc loop gang worker vector
 #endif
     for( int ipart = first_index; ipart < last_index; ipart++ ) {
             // Normalized particle position
-            const double xpn = position_x[ipart] *  accdx_inv[0];
+            const double xpn = position_x[ipart] *  accdx_inv;//[0];
             // Calculate coeffs
             int idx_p[1], idx_d[1];
             double delta_p[1];
@@ -452,9 +429,9 @@ void Interpolator1D2Order::fieldsAndEnvelope( ElectroMagn *EMfields, Particles &
             // Interpolation of Bz^(d)
             *( Bpart+2*nparts+ipart ) = compute( coeffxd, Bz1D, idx_d[0] );
             // Interpolation of ByBTIS3^(p)
-            *( BypartBTIS3+0*nparts) = compute( coeffxp, By1D_mBTIS3, idx_p[0] );
+            *( BypartBTIS3+0*nparts+ipart ) = compute( coeffxp, By1D_mBTIS3, idx_p[0] );
             // Interpolation of BzBTIS3^(p)
-            *( BzpartBTIS3+0*nparts) = compute( coeffxp, Bz1D_mBTIS3, idx_p[0] );
+            *( BzpartBTIS3+0*nparts+ipart ) = compute( coeffxp, Bz1D_mBTIS3, idx_p[0] );
             // Interpolation of Phi^(p)
             *( PHIpart+0*nparts+ipart )     = compute( coeffxp, Phi1D, idx_p[0] );
             // Interpolation of GradPhix^(p)

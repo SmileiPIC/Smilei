@@ -4,6 +4,9 @@
 #include <cstdlib>
 #include <cstring>
 #include <type_traits>
+#if defined( SMILEI_ACCELERATOR_GPU_OACC )
+#include <cuda.h>
+#endif
 
 #include "Tools.h"
 
@@ -151,34 +154,34 @@ namespace smilei {
             {
             public:
                 template <typename T>
-                static void DeviceAllocate( const T* a_host_pointer, std::size_t a_count );
-                template <typename Container>
-                static void DeviceAllocate( const Container& a_vector );
+                static void DeviceAllocate( const T* a_host_pointer, std::size_t a_count, T*& a_device_pointer );
+                template <typename Container, typename T>
+                static void DeviceAllocate( const Container& a_vector, T*& a_device_pointer );
 
                 template <typename T>
-                static void DeviceAllocateAndCopyHostToDevice( const T* a_host_pointer, std::size_t a_count );
-                template <typename Container>
-                static void DeviceAllocateAndCopyHostToDevice( const Container& a_vector );
+                static void DeviceAllocateAndCopyHostToDevice( T* a_host_pointer, std::size_t a_count, T*& a_device_pointer );
+                template <typename Container, typename T>
+                static void DeviceAllocateAndCopyHostToDevice( Container& a_vector, T*& a_device_pointer );
 
                 template <typename T>
-                static void CopyHostToDevice( const T* a_host_pointer, std::size_t a_count );
-                template <typename Container>
-                static void CopyHostToDevice( const Container& a_vector );
+                static void CopyHostToDevice( T* a_host_pointer, std::size_t a_count, T* a_device_pointer );
+                template <typename Container, typename T>
+                static void CopyHostToDevice( Container& a_vector, T* a_device_pointer );
 
                 template <typename T>
-                static void CopyDeviceToHost( T* a_host_pointer, std::size_t a_count );
-                template <typename Container>
-                static void CopyDeviceToHost( Container& a_vector );
+                static void CopyDeviceToHost( T* a_host_pointer, std::size_t a_count, T* a_device_pointer );
+                template <typename Container, typename T>
+                static void CopyDeviceToHost( Container& a_vector, T* a_device_pointer );
 
                 template <typename T>
-                static void CopyDeviceToHostAndDeviceFree( T* a_host_pointer, std::size_t a_count );
-                template <typename Container>
-                static void CopyDeviceToHostAndDeviceFree( Container& a_vector );
+                static void CopyDeviceToHostAndDeviceFree( T* a_host_pointer, std::size_t a_count, T*& a_device_pointer );
+                template <typename Container, typename T>
+                static void CopyDeviceToHostAndDeviceFree( Container& a_vector, T*& a_device_pointer );
 
                 template <typename T>
-                static void DeviceFree( T* a_host_pointer, std::size_t a_count );
-                template <typename Container>
-                static void DeviceFree( Container& a_vector );
+                static void DeviceFree( T*& a_device_pointer );//, std::size_t a_count );
+                /*template <typename Container>
+                static void DeviceFree( Container& a_vector );*/
 
                 /// If OpenMP or OpenACC are enabled and if a_host_pointer is mapped, returns the pointer on the device.
                 ///                                      else return nullptr
@@ -193,8 +196,8 @@ namespace smilei {
                 ///     https://forums.developer.nvidia.com/t/nvc-v21-3-omp-target-is-present-crashes-the-program/215585
                 /// #else
                 ///
-                template <typename T>
-                static T* GetDevicePointer( T* a_host_pointer );
+                /*template <typename T>
+                static T* GetDevicePointer( T* a_host_pointer );*/
 
                 /// Smilei's code does a lot of runtime checking to know if we are using GPU or CPU data.
                 /// Sometimes, we just want to get the GPU pointer if it exist, or the host pointer if no GPU equivalent
@@ -202,11 +205,11 @@ namespace smilei {
                 /// the contract that the data will be exchanged will be from the GPU if it exists there, or else, on
                 /// from the CPU.
                 ///
-                template <typename T>
-                static T* GetDeviceOrHostPointer( T* a_host_pointer );
+                /*template <typename T>
+                static T* GetDeviceOrHostPointer( T* a_host_pointer );*/
 
-                template <typename T>
-                static bool IsHostPointerMappedOnDevice( const T* a_host_pointer );
+                /*template <typename T>
+                static bool IsHostPointerMappedOnDevice( const T* a_host_pointer );*/
 
                 /// Expects host pointers passed through GetDevicePointer. a_count T's are copied (dont specify the byte
                 /// count only object count).
@@ -218,14 +221,14 @@ namespace smilei {
                 static void DeviceMemoryCopy( T* a_destination, const T* a_source, std::size_t a_count );
 
             protected:
-                static void  DoDeviceAllocate( const void* a_host_pointer, std::size_t a_count, std::size_t an_object_size );
-                static void  DoDeviceAllocateAndCopyHostToDevice( const void* a_host_pointer, std::size_t a_count, std::size_t an_object_size );
-                static void  DoCopyHostToDevice( const void* a_host_pointer, std::size_t a_count, std::size_t an_object_size );
-                static void  DoCopyDeviceToHost( void* a_host_pointer, std::size_t a_count, std::size_t an_object_size );
-                static void  DoCopyDeviceToHostAndDeviceFree( void* a_host_pointer, std::size_t a_count, std::size_t an_object_size );
-                static void  DoDeviceFree( void* a_host_pointer, std::size_t a_count, std::size_t an_object_size );
-                static void* DoGetDevicePointer( const void* a_host_pointer );
+                static void  DoDeviceAllocate( std::size_t a_count, std::size_t an_object_size, void*& a_device_pointer );
+                static void  DoDeviceAllocateAndCopyHostToDevice( void* a_host_pointer, std::size_t a_count, std::size_t an_object_size, void*& a_device_pointer );
+                static void  DoCopyHostToDevice( void* a_host_pointer, std::size_t a_count, std::size_t an_object_size, void* a_device_pointer );
+                static void  DoCopyDeviceToHost( void* a_host_pointer, std::size_t a_count, std::size_t an_object_size, void* a_device_pointer  );
+                static void  DoCopyDeviceToHostAndDeviceFree( void* a_host_pointer, std::size_t a_count, std::size_t an_object_size, void*& a_device_pointer );
+                static void  DoDeviceFree( void*& a_device_pointer );//, std::size_t a_count, std::size_t an_object_size );
                 static void  DoDeviceMemoryCopy( void* a_destination, const void* a_source, std::size_t a_count, std::size_t an_object_size );
+                static void  DoresizeDeviceBuffer( void*& a_device_ptr, std::size_t old_size, std::size_t new_size, std::size_t element_size );
             };
 
 
@@ -383,110 +386,93 @@ namespace smilei {
             // HostDeviceMemoryManagement methods definition
             ////////////////////////////////////////////////////////////////////////////////
 
+            // TODO : takes const T* a_host_pointer but never uses it -> to be removed
             template <typename T>
-            void HostDeviceMemoryManagement::DeviceAllocate( const T* a_host_pointer, std::size_t a_count )
+            void HostDeviceMemoryManagement::DeviceAllocate( const T* a_host_pointer, std::size_t a_count, T*& a_device_pointer )
             {
                 static_assert( std::is_pod<T>::value, "" );
-                DoDeviceAllocate( a_host_pointer, a_count, sizeof( T ) );
+                void* device_pointer = a_device_pointer;
+                DoDeviceAllocate( a_count, sizeof( T ), device_pointer );
+                a_device_pointer = static_cast<T*>( device_pointer );
             }
 
-            template <typename Container>
-            void HostDeviceMemoryManagement::DeviceAllocate( const Container& a_vector )
+            template <typename Container, typename T>
+            void HostDeviceMemoryManagement::DeviceAllocate( const Container& a_vector, T*& a_device_pointer  )
             {
                 // Dont use capacity(), because that does not play nice with 
                 // functions like DeviceAllocateAndCopyHostToDevice (copy
                 // uninitialized values).
-                DeviceAllocate( a_vector.data(), a_vector.size() );
+                DeviceAllocate( a_vector.data(), a_vector.size(), a_device_pointer );
             }
 
             template <typename T>
-            void HostDeviceMemoryManagement::DeviceAllocateAndCopyHostToDevice( const T* a_host_pointer, std::size_t a_count )
+            void HostDeviceMemoryManagement::DeviceAllocateAndCopyHostToDevice( T* a_host_pointer, std::size_t a_count, T*& a_device_pointer )
             {
                 static_assert( std::is_pod<T>::value, "" );
-                DoDeviceAllocateAndCopyHostToDevice( a_host_pointer, a_count, sizeof( T ) );
+
+                void* device_pointer = a_device_pointer;
+                DoDeviceAllocateAndCopyHostToDevice( a_host_pointer, a_count, sizeof( T ), device_pointer );
+                a_device_pointer = static_cast<T*>( device_pointer );
+
             }
 
-            template <typename Container>
-            void HostDeviceMemoryManagement::DeviceAllocateAndCopyHostToDevice( const Container& a_vector )
+            template <typename Container, typename T>
+            void HostDeviceMemoryManagement::DeviceAllocateAndCopyHostToDevice( Container& a_vector, T*& a_device_pointer )
             {
-                DeviceAllocateAndCopyHostToDevice( a_vector.data(), a_vector.size() );
+                DeviceAllocateAndCopyHostToDevice( a_vector.data(), a_vector.size(), a_device_pointer );
             }
 
             template <typename T>
-            void HostDeviceMemoryManagement::CopyHostToDevice( const T* a_host_pointer, std::size_t a_count )
+            void HostDeviceMemoryManagement::CopyHostToDevice( T* a_host_pointer, std::size_t a_count, T* a_device_pointer )
             {
                 static_assert( std::is_pod<T>::value, "" );
-                DoCopyHostToDevice( a_host_pointer, a_count, sizeof( T ) );
+                DoCopyHostToDevice( a_host_pointer, a_count, sizeof( T ), a_device_pointer );
             }
 
-            template <typename Container>
-            void HostDeviceMemoryManagement::CopyHostToDevice( const Container& a_vector )
+            template <typename Container, typename T>
+            void HostDeviceMemoryManagement::CopyHostToDevice( Container& a_vector, T* a_device_pointer )
             {
-                CopyHostToDevice( a_vector.data(), a_vector.size() );
+                CopyHostToDevice( a_vector.data(), a_vector.size(), a_device_pointer );
             }
 
             template <typename T>
-            void HostDeviceMemoryManagement::CopyDeviceToHost( T* a_host_pointer, std::size_t a_count )
+            void HostDeviceMemoryManagement::CopyDeviceToHost( T* a_host_pointer, std::size_t a_count, T* a_device_pointer  )
             {
                 static_assert( !std::is_const<T>::value, "" );
                 static_assert( std::is_pod<T>::value, "" );
-                DoCopyDeviceToHost( a_host_pointer, a_count, sizeof( T ) );
+                DoCopyDeviceToHost( a_host_pointer, a_count, sizeof( T ), a_device_pointer );
             }
 
-            template <typename Container>
-            void HostDeviceMemoryManagement::CopyDeviceToHost( Container& a_vector )
+            template <typename Container, typename T>
+            void HostDeviceMemoryManagement::CopyDeviceToHost( Container& a_vector, T* a_device_pointer )
             {
-                CopyDeviceToHost( a_vector.data(), a_vector.size() );
+                CopyDeviceToHost( a_vector.data(), a_vector.size(), a_device_pointer );
             }
 
             template <typename T>
-            void HostDeviceMemoryManagement::CopyDeviceToHostAndDeviceFree( T* a_host_pointer, std::size_t a_count )
+            void HostDeviceMemoryManagement::CopyDeviceToHostAndDeviceFree( T* a_host_pointer, std::size_t a_count, T*& a_device_pointer )
             {
                 static_assert( !std::is_const<T>::value, "" );
                 static_assert( std::is_pod<T>::value, "" );
-                DoCopyDeviceToHostAndDeviceFree( a_host_pointer, a_count, sizeof( T ) );
+                void* device_pointer = a_device_pointer;
+                DoCopyDeviceToHostAndDeviceFree( a_host_pointer, a_count, sizeof( T ), device_pointer );
+                a_device_pointer = static_cast<T*>( device_pointer );
             }
 
-            template <typename Container>
-            void HostDeviceMemoryManagement::CopyDeviceToHostAndDeviceFree( Container& a_vector )
+            template <typename Container, typename T>
+            void HostDeviceMemoryManagement::CopyDeviceToHostAndDeviceFree( Container& a_vector, T*& a_device_pointer )
             {
-                CopyDeviceToHostAndDeviceFree( a_vector.data(), a_vector.size() );
+                CopyDeviceToHostAndDeviceFree( a_vector.data(), a_vector.size(), a_device_pointer );
             }
 
             template <typename T>
-            void HostDeviceMemoryManagement::DeviceFree( T* a_host_pointer, std::size_t a_count )
+            void HostDeviceMemoryManagement::DeviceFree( T*& a_device_pointer )
             {
                 static_assert( !std::is_const<T>::value, "" );
                 static_assert( std::is_pod<T>::value, "" );
-                DoDeviceFree( a_host_pointer, a_count, sizeof( T ) );
-            }
-
-            template <typename Container>
-            void HostDeviceMemoryManagement::DeviceFree( Container& a_vector )
-            {
-                DeviceFree( a_vector.data(), a_vector.size() );
-            }
-
-            template <typename T>
-            T* HostDeviceMemoryManagement::GetDevicePointer( T* a_host_pointer )
-            {
-                return static_cast<T*>( DoGetDevicePointer( static_cast<const void*>( a_host_pointer ) ) );
-            }
-
-            template <typename T>
-            T* HostDeviceMemoryManagement::GetDeviceOrHostPointer( T* a_host_pointer )
-            {
-                T* const a_device_pointer = GetDevicePointer( a_host_pointer );
-                return a_device_pointer == nullptr ?
-                           a_host_pointer : // Not mapped to the GPU
-                           a_device_pointer;
-            }
-
-            template <typename T>
-            bool HostDeviceMemoryManagement::IsHostPointerMappedOnDevice( const T* a_host_pointer )
-            {
-                // We could optimize the omp version by only using ::omp_target_is_present()
-                return GetDevicePointer( a_host_pointer ) != nullptr;
+                void* device_pointer = a_device_pointer;
+                DoDeviceFree( device_pointer);
+                a_device_pointer = static_cast<T*>( device_pointer );
             }
 
             template <typename T>

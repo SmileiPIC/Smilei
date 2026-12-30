@@ -745,13 +745,98 @@ void ParticleCreator::createPosition( std::string position_initialization,
             }
     }
 }
+ 
+// ---------------------------------------------------------------------------------------------------------------------
+//! Regularised incomplete beta function I_x(p,q), for x small and any p>0, q>1.
+//! Used for the kappa-distribution, evaluated once per species at setup.
+// ---------------------------------------------------------------------------------------------------------------------
+double ParticleCreator::regIncompleteBeta( double x, double p, double q )
+{
+    if( x <= 0. ) {
+        return 0.;
+    }
+    const unsigned int n = 1000;                 // must be even
+    const double umax = pow( x, p );
+    const double h = umax / (double)n;
+    double sum = 0.;
+    for( unsigned int i=0; i<=n; i++ ) {
+        const double f = pow( 1. - pow( i*h, 1./p ), q-1. );
+        const double w = ( i==0 || i==n ) ? 1. : ( ( i%2 ) ? 4. : 2. );
+        sum += w*f;
+    }
+    sum *= h/( 3.*p );
+    return sum * exp( lgamma( p+q ) - lgamma( p ) - lgamma( q ) );
+}
 
+// ---------------------------------------------------------------------------------------------------------------------
+//! Fractions of the particle number (fN) and of the kinetic energy (fE) of an isotropic kappa
+//! distribution that lie above the truncation energy m_s c^2 gamma_max.
+//!    theta = T_s/(m_s c^2),  a^2 = (2 kappa - 3) theta,
+//!    vmax^2 = 1 - 1/gamma_max^2,      y = a^2/(a^2 + vmax^2)
+//!    fN = I_y( kappa-1/2, 3/2 )        fE = I_y( kappa-3/2, 5/2 )
+//! Used for the kappa-distribution, evaluated once per species at setup.
+// ---------------------------------------------------------------------------------------------------------------------
+void ParticleCreator::kappaLostFractions( double kappa, double theta, double gamma_max,
+                                          double &fN, double &fE )
+{
+    const double a2    = ( 2.*kappa - 3. ) * theta;
+    const double vmax2 = 1. - 1./( gamma_max*gamma_max );
+    const double y     = a2 / ( a2 + vmax2 );
+    fN = regIncompleteBeta( y, kappa-0.5, 1.5 );
+    fE = regIncompleteBeta( y, kappa-1.5, 2.5 );
+}
 
+// ---------------------------------------------------------------------------------------------------------------------
+//! Two independent standard normal variates (Marsaglia polar method). Both values are returned.
+//! Used for the kappa-distribution.
+// ---------------------------------------------------------------------------------------------------------------------
+static inline void normalPair( Random *rand, double &n1, double &n2 )
+{
+    double u, v, s;
+    do {
+        u = rand->uniform2();
+        v = rand->uniform2();
+        s = u*u + v*v;
+    } while( s >= 1. || s == 0. );
+    s = sqrt( -2.*log( s )/s );
+    n1 = u*s;
+    n2 = v*s;
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+//! Gamma(shape,1) variate -- Marsaglia & Tsang, ACM TOMS 26, 363 (2000).
+//! Valid for shape >= 1. Here shape = kappa-1/2, and shape > 1 as kappa > 3/2.
+//! Acceptance rate is 96-99%.
+//! Used for the kappa-distribution.
+// ---------------------------------------------------------------------------------------------------------------------
+static inline double gammaVariate( double shape, Random *rand )
+{
+    const double d = shape - 1./3.;
+    const double c = 1./sqrt( 9.*d );
+    double x, w, u, spare;
+    while( true ) {
+        do {
+            normalPair( rand, x, spare );
+            w = 1. + c*x;
+        } while( w <= 0. );
+        w = w*w*w;
+        u = rand->uniform();
+        if( u < 1. - 0.0331*x*x*x*x ) {
+            return d*w;
+        }
+        if( log( u ) < 0.5*x*x + d*( 1. - w + log( w ) ) ) {
+            return d*w;
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
 //! Adds a velocity to particles with indices from start to stop
 //! v2 should be equal to vx^2 + vy^2 + vz^2
 //! g should be equal to 1 / sqrt(1-v2)
         // Also relies on the method proposed in Zenitani, Phys. Plasmas 22, 042116 (2015)
         // to ensure the correct properties of a boosted distribution function
+// ---------------------------------------------------------------------------------------------------------------------
 void boostParticles( double vx, double vy, double vz, double v2, double g, Particles *p, size_t start, size_t stop, Random * rand )
 {
     const double gm1 = g - 1.;
@@ -823,8 +908,8 @@ void ParticleCreator::createMomentum( std::string momentum_initialization,
     // Particles
     // -------------------------------------------------------------------------
     if( species->mass_ > 0 ) {
-
         // Cold distribution
+        // --------------------------------------------------------
         if( momentum_initialization == "cold" ) {
 
             for( unsigned int p=iPart; p<iPart+nPart; p++ ) {
@@ -834,6 +919,7 @@ void ParticleCreator::createMomentum( std::string momentum_initialization,
             }
 
             // Maxwell-Juttner distribution
+            // --------------------------------------------------------
         } else if( momentum_initialization == "maxwell-juettner" ) {
 
             // Sample the energies in the MJ distribution
@@ -860,6 +946,7 @@ void ParticleCreator::createMomentum( std::string momentum_initialization,
             }
 
             // Rectangular distribution
+            // --------------------------------------------------------
         } else if( momentum_initialization == "rectangular" ) {
 
             double t0 = sqrt( temp[0]/species->mass_ ), t1 = sqrt( temp[1]/species->mass_ ), t2 = sqrt( temp[2]/species->mass_ );
@@ -868,6 +955,43 @@ void ParticleCreator::createMomentum( std::string momentum_initialization,
                 particles->momentum( 1, p ) = rand->uniform2() * t1;
                 particles->momentum( 2, p ) = rand->uniform2() * t2;
             }
+
+            // Non-relativistic, isotropic, kappa-distribution
+            // --------------------------------------------------------
+        } else if( momentum_initialization == "kappa-nr" ) {
+
+            // temp[0]/mass_ is T_s/(m_s c^2) = (v_Ts/c)^2, and <E> = (3/2) T_s exactly, as for a Maxwellian of the same temperature.
+            const double kappa = species->kappa_;
+            const double a  = sqrt( ( 2.*kappa - 3. ) * temp[0]/species->mass_ );
+            const double gm = species->kappa_gamma_max_;
+            const double vmax2 = 1. - 1./( gm*gm );
+
+            for( unsigned int p=iPart; p<iPart+nPart; p++ ) {
+                double vx, vy, vz, v2;
+                // The isotropic kappa distribution is a Gaussian scale mixture [Abdul & Mace, Phys. Plasmas 22, 102107 (2015)]
+                //     v = a * g / sqrt(2 G),   g ~ N(0,I_3),  G ~ Gamma(kappa-1/2,1)
+                // equivalently E/E_kappa ~ beta'(3/2, kappa-1/2) with E_kappa=(kappa-3/2)T_s.
+                // This is exact (no tabulated CDF, no truncation of the power-law tail) and
+                // the direction comes out isotropic by construction, so no angles are drawn.
+                do {
+                    double n1, n2, n3, n4;
+                    normalPair( rand, n1, n2 );
+                    normalPair( rand, n3, n4 );
+                    const double s = a / sqrt( 2.*gammaVariate( kappa - 0.5, rand ) );
+                    vx = s*n1;
+                    vy = s*n2;
+                    vz = s*n3;
+                    v2 = vx*vx + vy*vy + vz*vz;
+                    // resample for particles with gamma > gamma_max equiv. v2 > vmax2
+                } while( v2 >= vmax2 );
+
+                const double g = 1./sqrt( 1. - v2 );   // Smilei stores p = gamma*v/c
+                particles->momentum( 0, p ) = g*vx;
+                particles->momentum( 1, p ) = g*vy;
+                particles->momentum( 2, p ) = g*vz;
+            }
+            // NB: no anisotropy "trick" here. Rescaling p_y,p_z by sqrt(T_i/T_0) does not produce a bi-kappa.
+            // SpeciesFactory rejects unequal temperature components.
         }
 
         // mean-velocity

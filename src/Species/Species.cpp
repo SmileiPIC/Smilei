@@ -47,6 +47,8 @@ using namespace std;
 // input: simulation parameters & Species index
 // ---------------------------------------------------------------------------------------------------------------------
 Species::Species( Params &params, Patch *patch ) :
+    kappa_( 0. ),
+    kappa_gamma_max_( 20. ),
     c_part_max_( 1 ),
     ionization_rate_( Py_None ),
     pusher_name_( "boris" ),
@@ -345,98 +347,39 @@ Species::~Species()
 
 #if defined( SMILEI_ACCELERATOR_GPU )
 //! Prepare the species Current and Rho grids on Device
-void
-Species::prepareSpeciesCurrentAndChargeOnDevice( 
+void Species::prepareSpeciesCurrentAndChargeOnDevice( 
     unsigned int ispec,
     ElectroMagn * EMfields)
 {
 
-    unsigned int Jx_size;
-    unsigned int Jy_size;
-    unsigned int Jz_size;
-    unsigned int rho_size;
-
-    double * __restrict__ Jx_s = nullptr;
-    double * __restrict__ Jy_s = nullptr;
-    double * __restrict__ Jz_s = nullptr;
-    double * __restrict__ rho_s = nullptr;
-
     if (EMfields->Jx_s[ispec]) {
-        Jx_size             = EMfields->Jx_s[ispec]->size();
-        Jx_s  = EMfields->Jx_s[ispec]->data() ;
-        smilei::tools::gpu::HostDeviceMemoryManagement::DeviceAllocate( Jx_s, Jx_size );
+        if ( EMfields->Jx_s[ispec]->data_device_==nullptr ){
+            smilei::tools::gpu::HostDeviceMemoryManagement::DeviceAllocate(
+                EMfields->Jx_s[ispec]->data(), EMfields->Jx_s[ispec]->size(), EMfields->Jx_s[ispec]->data_device_ );
+        }
+        EMfields->Jx_s[ispec]->put_to( 0. );
     }
     if (EMfields->Jy_s[ispec]) {
-        Jy_size             = EMfields->Jy_s[ispec]->size();
-        Jy_s  = EMfields->Jy_s[ispec]->data() ;
-        smilei::tools::gpu::HostDeviceMemoryManagement::DeviceAllocate( Jy_s, Jy_size );
+        if ( EMfields->Jy_s[ispec]->data_device_==nullptr ){
+            smilei::tools::gpu::HostDeviceMemoryManagement::DeviceAllocate(
+                EMfields->Jy_s[ispec]->data(), EMfields->Jy_s[ispec]->size(), EMfields->Jy_s[ispec]->data_device_ );
+        }
+        EMfields->Jy_s[ispec]->put_to( 0. );
     }
     if (EMfields->Jz_s[ispec]) {
-        Jz_size             = EMfields->Jz_s[ispec]->size();
-        Jz_s  = EMfields->Jz_s[ispec]->data() ;
-        smilei::tools::gpu::HostDeviceMemoryManagement::DeviceAllocate( Jz_s, Jz_size );
+        if ( EMfields->Jz_s[ispec]->data_device_==nullptr ){
+            smilei::tools::gpu::HostDeviceMemoryManagement::DeviceAllocate(
+                EMfields->Jz_s[ispec]->data(), EMfields->Jz_s[ispec]->size(), EMfields->Jz_s[ispec]->data_device_ );
+        }
+        EMfields->Jz_s[ispec]->put_to( 0. );
     }
     if (EMfields->rho_s[ispec]) {
-        rho_size             = EMfields->rho_s[ispec]->size();
-        rho_s  = EMfields->rho_s[ispec]->data() ;
-        smilei::tools::gpu::HostDeviceMemoryManagement::DeviceAllocate( rho_s, rho_size );
+        if ( EMfields->rho_s[ispec]->data_device_==nullptr ){
+            smilei::tools::gpu::HostDeviceMemoryManagement::DeviceAllocate(
+                EMfields->rho_s[ispec]->data(), EMfields->rho_s[ispec]->size(), EMfields->rho_s[ispec]->data_device_ );
+        }
+        EMfields->rho_s[ispec]->put_to( 0. );
     }
-
-
-#if defined( SMILEI_ACCELERATOR_GPU_OACC )
-        #pragma acc parallel present( Jx_s[0:Jx_size],     \
-                                        Jy_s[0:Jy_size], \
-                                        Jz_s[0:Jz_size],   \
-                                        rho_s[0:rho_size] )  
-        {
-#endif
-        if (Jx_s) {
-#if defined( SMILEI_ACCELERATOR_GPU_OMP )
-            #pragma omp target
-            #pragma omp teams distribute parallel for
-#elif defined( SMILEI_ACCELERATOR_GPU_OACC )
-            #pragma acc loop gang worker vector
-#endif
-            for( unsigned int i=0 ; i<Jx_size; i++ ) {
-                Jx_s[i] = 0;
-            }
-        }
-        if (Jy_s) {
-#if defined( SMILEI_ACCELERATOR_GPU_OMP )
-            #pragma omp target
-            #pragma omp teams distribute parallel for
-#elif defined( SMILEI_ACCELERATOR_GPU_OACC )
-            #pragma acc loop gang worker vector
-#endif
-            for( unsigned int i=0 ; i<Jy_size; i++ ) {
-                Jy_s[i] = 0;
-            }
-        }
-        if (Jz_s) {
-#if defined( SMILEI_ACCELERATOR_GPU_OMP )
-            #pragma omp target
-            #pragma omp teams distribute parallel for
-#elif defined( SMILEI_ACCELERATOR_GPU_OACC )
-            #pragma acc loop gang worker vector
-#endif
-            for( unsigned int i=0 ; i<Jz_size; i++ ) {
-                Jz_s[i] = 0;
-            }
-        }
-        if (rho_s) {
-#if defined( SMILEI_ACCELERATOR_GPU_OMP )
-            #pragma omp target
-            #pragma omp teams distribute parallel for
-#elif defined( SMILEI_ACCELERATOR_GPU_OACC )
-            #pragma acc loop gang worker vector
-#endif
-            for( unsigned int i=0 ; i<rho_size; i++ ) {
-                rho_s[i] = 0;
-            }
-        }
-#if defined( SMILEI_ACCELERATOR_GPU_OACC )  
-        } // end parallel region
-#endif
 }
 
 //! Deallocate species Current (J) and Charge (Rho) arrays on Device
@@ -445,29 +388,21 @@ Species::deleteSpeciesCurrentAndChargeOnDevice(
     unsigned int ispec,
     ElectroMagn * EMfields)
 {
-    if (EMfields->Jx_s[ispec]) {
-        // double *const __restrict__ pointer  = EMfields->Jx_s[ispec]->data() ;
-        // const int size                      = EMfields->Jx_s[ispec]->size();
-        // smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( pointer, size );
-        EMfields->Jx_s[ispec]->deleteOnDevice();
+    if( EMfields->Jx_s[ispec] && EMfields->Jx_s[ispec]->data_device_ != nullptr ) {
+        smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( EMfields->Jx_s[ispec]->data_device_);
+        EMfields->Jx_s[ispec] = nullptr;
     }
-    if (EMfields->Jy_s[ispec]) {
-        // double *const __restrict__ pointer  = EMfields->Jy_s[ispec]->data() ;
-        // const int size                      = EMfields->Jy_s[ispec]->size();
-        // smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( pointer, size );
-        EMfields->Jy_s[ispec]->deleteOnDevice();
+    if( EMfields->Jy_s[ispec] && EMfields->Jy_s[ispec]->data_device_ != nullptr ) {
+        smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( EMfields->Jy_s[ispec]->data_device_);
+        EMfields->Jy_s[ispec] = nullptr;
     }
-    if (EMfields->Jz_s[ispec]) {
-        // double *const __restrict__ pointer  = EMfields->Jz_s[ispec]->data() ;
-        // const int size                      = EMfields->Jz_s[ispec]->size();
-        // smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( pointer, size );
-        EMfields->Jz_s[ispec]->deleteOnDevice();
+    if( EMfields->Jz_s[ispec] && EMfields->Jz_s[ispec]->data_device_ != nullptr ) {
+        smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( EMfields->Jz_s[ispec]->data_device_);
+        EMfields->Jz_s[ispec] = nullptr;
     }
-    if (EMfields->rho_s[ispec]) {
-        // double *const __restrict__ pointer  = EMfields->rho_s[ispec]->data();
-        // const int size                      = EMfields->rho_s[ispec]->size();
-        // smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( pointer, size );
-        EMfields->rho_s[ispec]->deleteOnDevice();
+    if( EMfields->rho_s[ispec] && EMfields->rho_s[ispec]->data_device_ != nullptr ) {
+        smilei::tools::gpu::HostDeviceMemoryManagement::DeviceFree( EMfields->rho_s[ispec]->data_device_);
+        EMfields->rho_s[ispec] = nullptr;
     }
 }
 
@@ -551,7 +486,7 @@ void Species::dynamics( double time_dual,
 
         // Prepare temporary buffers for this iteration
 #if defined( SMILEI_ACCELERATOR_GPU )
-        smpi->resizeDeviceBuffers( ithread,
+    	smpi->resizeDeviceBuffers( ithread,
                                    nDim_field,
                                    particles->numberOfParticles() );
 #else
@@ -1469,18 +1404,11 @@ void Species::importParticles( Params &params, Patch *patch, Particles &source_p
 // ---------------------------------------------------------------------------------------------------------------------
 void Species::compress(SmileiMPI *smpi, int ithread, bool compute_cell_keys) {
 
-    // std::vector<double> *Epart = &( smpi->dynamics_Epart[ithread] );
-    // std::vector<double> *Bpart = &( smpi->dynamics_Bpart[ithread] );
-    //std::vector<double> *gamma = &( smpi->dynamics_invgf[ithread] );
-    //std::vector<int> *iold = &( smpi->dynamics_iold[ithread] );
-    // std::vector<double> *deltaold = &( smpi->dynamics_deltaold[ithread] );
-
-    // std::vector<std::complex<double>> *thetaold = NULL;
-    // if ( smpi->dynamics_eithetaold.size() )
-    //     thetaold = &( smpi->dynamics_eithetaold[ithread] );
-
     const int nparts = smpi->dynamics_Epart[ithread].size()/3;
 
+    const bool is_on_device = smpi->dynamics_Epart_device[ithread] != nullptr;
+
+    
 #ifdef SMILEI_ACCELERATOR_GPU_OACC
 
     double *const __restrict__ weight =  particles->getPtrWeight();
@@ -1499,38 +1427,32 @@ void Species::compress(SmileiMPI *smpi, int ithread, bool compute_cell_keys) {
     double *const __restrict__ tau = particles->getPtrTau();
 #endif
 
-    double *const __restrict__ Ex = &( ( smpi->dynamics_Epart[ithread] )[0*nparts] );
-    double *const __restrict__ Ey = &( ( smpi->dynamics_Epart[ithread] )[1*nparts] );
-    double *const __restrict__ Ez = &( ( smpi->dynamics_Epart[ithread] )[2*nparts] );
+    double *const __restrict__ Ex = is_on_device ? &( (smpi->dynamics_Epart_device[ithread] )[0*nparts] ) : &( ( smpi->dynamics_Epart[ithread] )[0*nparts] );
+    double *const __restrict__ Ey = is_on_device ? &( (smpi->dynamics_Epart_device[ithread] )[1*nparts] ) : &( ( smpi->dynamics_Epart[ithread] )[1*nparts] );
+    double *const __restrict__ Ez = is_on_device ? &( (smpi->dynamics_Epart_device[ithread] )[2*nparts] ) : &( ( smpi->dynamics_Epart[ithread] )[2*nparts] );
 
-    double *const __restrict__ Bx = &( ( smpi->dynamics_Bpart[ithread] )[0*nparts] );
-    double *const __restrict__ By = &( ( smpi->dynamics_Bpart[ithread] )[1*nparts] );
-    double *const __restrict__ Bz = &( ( smpi->dynamics_Bpart[ithread] )[2*nparts] );
+    double *const __restrict__ Bx = is_on_device ? &( (smpi->dynamics_Bpart_device[ithread] )[0*nparts] ) : &( ( smpi->dynamics_Bpart[ithread] )[0*nparts] );
+    double *const __restrict__ By = is_on_device ? &( (smpi->dynamics_Bpart_device[ithread] )[1*nparts] ) : &( ( smpi->dynamics_Bpart[ithread] )[1*nparts] );
+    double *const __restrict__ Bz = is_on_device ? &( (smpi->dynamics_Bpart_device[ithread] )[2*nparts] ) : &( ( smpi->dynamics_Bpart[ithread] )[2*nparts] );
 
-    double *const __restrict__ gamma    = &( smpi->dynamics_invgf[ithread][0] );
-    double *const __restrict__ deltaold = &( smpi->dynamics_deltaold[ithread][0] );
-    int    *const __restrict__ iold     = &( smpi->dynamics_iold[ithread][0] );
+    double *const __restrict__ gamma    = is_on_device ? smpi->dynamics_invgf_device[ithread] : &( smpi->dynamics_invgf[ithread][0] );
+    double *const __restrict__ deltaold = is_on_device ? smpi->dynamics_deltaold_device[ithread] : &( smpi->dynamics_deltaold[ithread][0] );
+    int    *const __restrict__ iold     = is_on_device ? smpi->dynamics_iold_device[ithread] : &( smpi->dynamics_iold[ithread][0] );
 
     std::complex<double> * __restrict__ thetaold = nullptr;
     if ( smpi->dynamics_eithetaold.size() ) {
         thetaold = &(smpi->dynamics_eithetaold[ithread][0]);
     }
 
-    // std::cerr << nparts << " " << Epart->size() << std::endl;
-
     const int nbin = particles->numberOfBins();
 
+// No openmp support? 
+
 #ifdef SMILEI_ACCELERATOR_GPU_OACC
-    #pragma acc parallel \
-    present(Ex[0:nparts],Ey[0:nparts],Ez[0:nparts], \
-    Bx[0:nparts], By[0:nparts], Bz[0:nparts], \
-    deltaold[0:3*nparts], \
-    iold[0:3*nparts], \
-    gamma[0:nparts]) \
-    deviceptr( \
-        position_x,position_y,position_z, \
-        momentum_x,momentum_y,momentum_z, \
-        charge,weight,tau,chi)
+    //#pragma acc parallel present(Ex[0:nparts],Ey[0:nparts],Ez[0:nparts], \
+    Bx[0:nparts], By[0:nparts], Bz[0:nparts], deltaold[0:3*nparts], iold[0:3*nparts], gamma[0:nparts]) \
+    deviceptr( position_x,position_y,position_z, momentum_x,momentum_y,momentum_z, charge,weight,tau,chi)
+    #pragma acc parallel deviceptr( Ex, Ey, Ez, Bx, By, Bz, deltaold, iold, gamma, position_x,position_y,position_z, momentum_x,momentum_y,momentum_z, charge,weight,tau,chi)
     {
     #pragma acc loop seq
 #endif
@@ -1672,16 +1594,16 @@ void Species::compress(SmileiMPI *smpi, int ithread, bool compute_cell_keys) {
 //! without changing the bin first index
 //! Bins are therefore potentially seperated by empty particle slots
 void Species::removeTaggedParticlesPerBin(
-    SmileiMPI *smpi,
-    int ithread,
-    bool compute_cell_keys)
+    SmileiMPI *smpi, int ithread, bool compute_cell_keys)
 {
+    const bool is_on_device = smpi->dynamics_Epart_device[ithread] != nullptr;
+
     // Buffers for particles
-    double *const __restrict__ Epart     = smpi->dynamics_Epart[ithread].data();
-    double *const __restrict__ Bpart     = smpi->dynamics_Bpart[ithread].data();
-    double *const __restrict__ gamma     = smpi->dynamics_invgf[ithread].data();
-    int *const __restrict__ iold         = smpi->dynamics_iold[ithread].data();
-    double *const __restrict__ deltaold  = smpi->dynamics_deltaold[ithread].data();
+    double *const __restrict__ Epart     = is_on_device ? smpi->dynamics_Epart_device[ithread] : smpi->dynamics_Epart[ithread].data();
+    double *const __restrict__ Bpart     = is_on_device ? smpi->dynamics_Bpart_device[ithread] : smpi->dynamics_Bpart[ithread].data();
+    double *const __restrict__ gamma    = is_on_device ? smpi->dynamics_invgf_device[ithread] : smpi->dynamics_invgf[ithread].data();
+    double *const __restrict__ deltaold = is_on_device ? smpi->dynamics_deltaold_device[ithread] : smpi->dynamics_deltaold[ithread].data();
+    int    *const __restrict__ iold     = is_on_device ? smpi->dynamics_iold_device[ithread] : smpi->dynamics_iold[ithread].data();
 
     std::complex<double> * __restrict__ thetaold = NULL;
     if ( smpi->dynamics_eithetaold.size() )
@@ -1709,18 +1631,12 @@ void Species::removeTaggedParticlesPerBin(
 
     // Total number of bins / cells
     const int nbin = particles->numberOfBins();
-
+//TODO + No openmp support?
 #ifdef SMILEI_ACCELERATOR_GPU_OACC
-    #pragma acc parallel  \
-    present(Epart[0:nparts*3],\
-    Bpart[0:nparts*3], \
-    gamma[0:nparts], \
-    iold[0:nparts*nDim_particle], \
-    deltaold[0:nparts*nDim_particle]) \
-    deviceptr( \
-        position_x,position_y,position_z, \
-        momentum_x,momentum_y,momentum_z, \
-        charge,weight,tau,chi)
+    //#pragma acc parallel present(Epart[0:nparts*3], Bpart[0:nparts*3], \
+    gamma[0:nparts], iold[0:nparts*nDim_particle], deltaold[0:nparts*nDim_particle]) \
+    deviceptr( position_x,position_y,position_z, momentum_x,momentum_y,momentum_z, charge,weight,tau,chi)
+    #pragma acc parallel deviceptr( Epart, Bpart, gamma, iold, deltaold, position_x,position_y,position_z, momentum_x,momentum_y,momentum_z, charge,weight,tau,chi)
     {
     #pragma acc loop gang worker
 #endif
@@ -1802,13 +1718,6 @@ void Species::removeTaggedParticlesPerBin(
             // We suppress the deleted photons
             if( last_photon_index + 1 < particles->last_index[ibin] ) {
                 particles->last_index[ibin] = last_photon_index+1;
-
-                // std::cerr
-                //         << " ibin: " << ibin
-                //         << " - first_index: " << first_index[ibin]
-                //         << " - last_index: " << last_index[ibin]
-                //         << " - nb_deleted_photon: " << nb_deleted_photon
-                //         << std::endl;
             }
         } // if last_index[ibin] > first_index[ibin]
     } // end loop over the bins
@@ -1833,11 +1742,14 @@ void Species::removeTaggedParticles(
     unsigned int nb_deleted  = 0;
 
     // Buffers for particles
-    double *const __restrict__ Epart     = smpi->dynamics_Epart[ithread].data();
-    double *const __restrict__ Bpart     = smpi->dynamics_Bpart[ithread].data();
-    double *const __restrict__ gamma     = smpi->dynamics_invgf[ithread].data();
-    int    *const __restrict__ iold      = smpi->dynamics_iold[ithread].data();
-    double *const __restrict__ deltaold  = smpi->dynamics_deltaold[ithread].data();
+
+    const bool is_on_device = smpi->dynamics_Epart_device[ithread] != nullptr;
+
+    double *const __restrict__ Epart     = is_on_device ? smpi->dynamics_Epart_device[ithread] : smpi->dynamics_Epart[ithread].data();
+    double *const __restrict__ Bpart     = is_on_device ? smpi->dynamics_Bpart_device[ithread] : smpi->dynamics_Bpart[ithread].data();
+    double *const __restrict__ gamma    = is_on_device ? smpi->dynamics_invgf_device[ithread] : smpi->dynamics_invgf[ithread].data();
+    double *const __restrict__ deltaold = is_on_device ? smpi->dynamics_deltaold_device[ithread] : smpi->dynamics_deltaold[ithread].data();
+    int    *const __restrict__ iold     = is_on_device ? smpi->dynamics_iold_device[ithread] : smpi->dynamics_iold[ithread].data();
 
     std::complex<double> * __restrict__ thetaold = NULL;
     if ( smpi->dynamics_eithetaold.size() )
@@ -1867,18 +1779,13 @@ void Species::removeTaggedParticles(
 
     int last_moving_index = *last_index-1; // Index of the last existing photon (weight > 0)
 
+    //TODO + No openmp support?
 //    #pragma acc kernels
-    #pragma acc serial  \
-    present(Epart[0:nparts*3],\
-    Bpart[0:nparts*3], \
-    gamma[0:nparts], \
-    iold[0:nparts*nDim_particle], \
-    deltaold[0:nparts*nDim_particle], \
-    thetaold[0:nparts_thetaold]) \
-    deviceptr( \
-        position_x,position_y,position_z, \
-        momentum_x,momentum_y,momentum_z, \
-        charge,weight,tau,chi)
+    //#pragma acc serial present(Epart[0:nparts*3],\
+    Bpart[0:nparts*3], gamma[0:nparts], iold[0:nparts*nDim_particle], \
+    deltaold[0:nparts*nDim_particle], thetaold[0:nparts_thetaold]) \
+    deviceptr( position_x, position_y, position_z, momentum_x, momentum_y, momentum_z, charge,weight, tau, chi)
+    #pragma acc serial deviceptr(Epart, Bpart, gamma, iold, deltaold, thetaold, position_x, position_y, position_z, momentum_x, momentum_y, momentum_z, charge,weight, tau, chi)
     {
         //int nb_deleted_photon;
 

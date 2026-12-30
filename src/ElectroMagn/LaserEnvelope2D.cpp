@@ -138,8 +138,8 @@ void LaserEnvelope2D::initEnvelopeInsideTheWindow( Patch *patch, ElectroMagn *EM
             // gradient in y direction
             ( *GradPhiy2D )( i, j ) = ( ( *Phi2D )( i, j+1 )-( *Phi2D )( i, j-1 ) ) * one_ov_2dy;
             ( *GradPhiy_m2D )( i, j ) = ( ( *Phi_m2D )( i, j+1 )-( *Phi_m2D )( i, j-1 ) ) * one_ov_2dy;
-            // |Ex envelope| = |-(dA/dy|
-            ( *Env_Exabs2D )( i, j ) = std::abs( ( ( *A2D )( i, j+1 )-( *A2D )( i, j-1 ) )*one_ov_2dy );
+            // |Ex envelope| = |-Ex_coefficient_of_dA_dy*dA/dy|
+            ( *Env_Exabs2D )( i, j ) = std::abs( Ex_coefficient_of_dA_dy*( ( *A2D )( i, j+1 )-( *A2D )( i, j-1 ) )*one_ov_2dy );
         } // end y loop
     } // end x loop
     
@@ -378,8 +378,8 @@ void LaserEnvelope2D::computePhiEnvAEnvE( ElectroMagn *EMfields )
             ( *Env_Aabs2D )( i, j )  = std::abs( ( *A2D )( i, j ) );
             // |E envelope| = |-(dA/dt-ik0cA)|, forward finite difference for the time derivative
             ( *Env_Eabs2D )( i, j )  = std::abs( ( ( *A2D )( i, j )-( *A02D )( i, j ) )/timestep - i1*omega*( *A2D )( i, j ) );
-            // |Ex envelope| = |-(dA/dy|, central finite difference for the space derivative
-            ( *Env_Exabs2D )( i, j ) = std::abs( ( ( *A2D )( i, j+1 )-( *A2D )( i, j-1 ) )*one_ov_2dy );      
+            // |Ex envelope| = |-Ex_coefficient_of_dA_dy*dA/dy|, central finite difference for the space derivative
+            ( *Env_Exabs2D )( i, j ) = std::abs( Ex_coefficient_of_dA_dy*( ( *A2D )( i, j+1 )-( *A2D )( i, j-1 ) )*one_ov_2dy );
         } // end y loop
     } // end x loop
     

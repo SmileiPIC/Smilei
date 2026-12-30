@@ -155,6 +155,8 @@ namespace cudahip1d {
                                          ComputeFloat dx_inv,
                                          ComputeFloat dx_ov_dt,
                                          int          i_domain_begin,
+                                         int          not_spectral_,
+                                         unsigned int oversize_,
                                          bool         cell_sorting )
         {
             const unsigned int workgroup_size = kWorkgroupSize; // blockDim.x;
@@ -262,7 +264,8 @@ namespace cudahip1d {
                 // This minus 2 come from the order 2 scheme, based on a 5 points stencil from -2 to +2.
                 const int ipo = iold[0 * particle_count] -
                                 2 /* Offset so we dont uses negative numbers in the loop */ -
-                                global_x_scratch_space_coordinate_offset /* Offset to get cluster relative coordinates */;
+                                global_x_scratch_space_coordinate_offset /* Offset to get cluster relative coordinates */ -
+                                (oversize_-2);
 
                 // Jx
                 ComputeFloat tmpJx = 0.0; 
@@ -298,7 +301,7 @@ namespace cudahip1d {
 
             for( unsigned int field_index = thread_index_offset; field_index < kFieldScratchSpaceSize; field_index += workgroup_size ) {
                 const unsigned int local_x_scratch_space_coordinate = field_index % GPUClusterWithGCWidth; // /GPUClusterWithGCWidth
-                const unsigned int global_x_scratch_space_coordinate = global_x_scratch_space_coordinate_offset + local_x_scratch_space_coordinate;
+                const unsigned int global_x_scratch_space_coordinate = global_x_scratch_space_coordinate_offset + local_x_scratch_space_coordinate+(oversize_-2);
 
                 const unsigned int global_memory_index = global_x_scratch_space_coordinate;
                 const unsigned int scratch_space_index = field_index; // local_x_scratch_space_coordinate * GPUClusterWithGCWidth + local_y_scratch_space_coordinate;
@@ -337,6 +340,8 @@ namespace cudahip1d {
                                             ComputeFloat dx_inv,
                                             ComputeFloat dx_ov_dt,
                                             int          i_domain_begin,
+                                            int          not_spectral_,
+                                            unsigned int oversize_,
                                             bool         cell_sorting )
         {
             const unsigned int workgroup_size = kWorkgroupSize; // blockDim.x;
@@ -440,7 +445,8 @@ namespace cudahip1d {
                 // This minus 2 come from the order 2 scheme, based on a 5 points stencil from -2 to +2.
                 const int ipo = iold[0 * particle_count] -
                                 2 /* Offset so we dont uses negative numbers in the loop */ -
-                                global_x_scratch_space_coordinate_offset /* Offset to get cluster relative coordinates */;
+                                global_x_scratch_space_coordinate_offset /* Offset to get cluster relative coordinates */ -
+                                (oversize_-2);
 
                 // Jx
                 ComputeFloat tmpJx = 0.0; 
@@ -486,7 +492,7 @@ namespace cudahip1d {
                  field_index += workgroup_size ) {
 
                 const unsigned int local_x_scratch_space_coordinate = field_index % GPUClusterWithGCWidth;
-                const unsigned int global_x_scratch_space_coordinate = global_x_scratch_space_coordinate_offset + local_x_scratch_space_coordinate;
+                const unsigned int global_x_scratch_space_coordinate = global_x_scratch_space_coordinate_offset + local_x_scratch_space_coordinate+(oversize_-2);
 
                 const unsigned int global_memory_index = global_x_scratch_space_coordinate;
                 const unsigned int scratch_space_index = field_index;
@@ -504,9 +510,9 @@ namespace cudahip1d {
 
     //static inline
     void
-    currentDepositionKernel1D( double *__restrict__ host_Jx,
-                             double *__restrict__ host_Jy,
-                             double *__restrict__ host_Jz,
+    currentDepositionKernel1D( double *__restrict__ device_Jx,
+                             double *__restrict__ device_Jy,
+                             double *__restrict__ device_Jz,
                              int Jx_size,
                              int Jy_size,
                              int Jz_size,
@@ -515,15 +521,17 @@ namespace cudahip1d {
                              const double *__restrict__ device_particle_momentum_z,
                              const short *__restrict__ device_particle_charge,
                              const double *__restrict__ device_particle_weight,
-                             const int *__restrict__ host_bin_index,
+                             const int *__restrict__ device_bin_index,
                              unsigned int x_dimension_bin_count,
-                             const double *__restrict__ host_invgf_,
-                             const int *__restrict__ host_iold_,
-                             const double *__restrict__ host_deltaold_,
+                             const double *__restrict__ device_invgf_,
+                             const int *__restrict__ device_iold_,
+                             const double *__restrict__ device_deltaold_,
                              double inv_cell_volume,
                              double dx_inv,
                              double dx_ov_dt,
                              int    i_domain_begin,
+                             int    not_spectral_,
+                             unsigned int oversize_,
                              bool   cell_sorting )
     {
         SMILEI_ASSERT( Params::getGPUClusterWidth( 1 /* 1D */ ) != -1 &&
@@ -552,23 +560,25 @@ namespace cudahip1d {
                             0, // Shared memory
                             0, // Stream
                             // Kernel arguments
-                            smilei::tools::gpu::HostDeviceMemoryManagement::GetDevicePointer( host_Jx ),
-                            smilei::tools::gpu::HostDeviceMemoryManagement::GetDevicePointer( host_Jy ),
-                            smilei::tools::gpu::HostDeviceMemoryManagement::GetDevicePointer( host_Jz ),
+                            device_Jx,
+                            device_Jy,
+                            device_Jz,
                             Jx_size, Jy_size, Jz_size,
                             device_particle_position_x,
                             device_particle_momentum_y,
                             device_particle_momentum_z,
                             device_particle_charge,
                             device_particle_weight,
-                            smilei::tools::gpu::HostDeviceMemoryManagement::GetDevicePointer( host_bin_index ),
-                            smilei::tools::gpu::HostDeviceMemoryManagement::GetDevicePointer( host_invgf_ ),
-                            smilei::tools::gpu::HostDeviceMemoryManagement::GetDevicePointer( host_iold_ ),
-                            smilei::tools::gpu::HostDeviceMemoryManagement::GetDevicePointer( host_deltaold_ ),
+                            device_bin_index,
+                            device_invgf_,
+                            device_iold_,
+                            device_deltaold_,
                             inv_cell_volume,
                             dx_inv,
                             dx_ov_dt,
                             i_domain_begin,
+                            not_spectral_,
+                            oversize_,
                             cell_sorting );
 
         checkHIPErrors( ::hipDeviceSynchronize() );
@@ -580,23 +590,25 @@ namespace cudahip1d {
                             0 // Stream
                        >>>
                        (
-                            smilei::tools::gpu::HostDeviceMemoryManagement::GetDevicePointer( host_Jx ),
-                            smilei::tools::gpu::HostDeviceMemoryManagement::GetDevicePointer( host_Jy ),
-                            smilei::tools::gpu::HostDeviceMemoryManagement::GetDevicePointer( host_Jz ),
+                            device_Jx, // ACTUALLY DEVICE_JX  
+                            device_Jy,
+                            device_Jz,
                             Jx_size, Jy_size, Jz_size,
                             device_particle_position_x,
                             device_particle_momentum_y,
                             device_particle_momentum_z,
                             device_particle_charge,
                             device_particle_weight,
-                            smilei::tools::gpu::HostDeviceMemoryManagement::GetDevicePointer( host_bin_index ),
-                            smilei::tools::gpu::HostDeviceMemoryManagement::GetDevicePointer( host_invgf_ ),
-                            smilei::tools::gpu::HostDeviceMemoryManagement::GetDevicePointer( host_iold_ ),
-                            smilei::tools::gpu::HostDeviceMemoryManagement::GetDevicePointer( host_deltaold_ ),
+                            device_bin_index,
+                            device_invgf_,
+                            device_iold_,
+                            device_deltaold_,
                             inv_cell_volume,
                             dx_inv,
                             dx_ov_dt,
                             i_domain_begin,
+                            not_spectral_,
+                            oversize_,
                             cell_sorting
                        );
         checkHIPErrors( ::cudaDeviceSynchronize() );
@@ -605,10 +617,10 @@ namespace cudahip1d {
 
     //static inline 
     void
-    currentAndDensityDepositionKernel1D( double *__restrict__ host_Jx,
-                                       double *__restrict__ host_Jy,
-                                       double *__restrict__ host_Jz,
-                                       double *__restrict__ host_rho,
+    currentAndDensityDepositionKernel1D( double *__restrict__ device_Jx,
+                                       double *__restrict__ device_Jy,
+                                       double *__restrict__ device_Jz,
+                                       double *__restrict__ device_rho,
                                        int Jx_size,
                                        int Jy_size,
                                        int Jz_size,
@@ -618,15 +630,17 @@ namespace cudahip1d {
                                        const double *__restrict__ device_particle_momentum_z,
                                        const short *__restrict__ device_particle_charge,
                                        const double *__restrict__ device_particle_weight,
-                                       const int *__restrict__ host_bin_index,
+                                       const int *__restrict__ device_bin_index,
                                        unsigned int x_dimension_bin_count,
-                                       const double *__restrict__ host_invgf_,
-                                       const int *__restrict__ host_iold_,
-                                       const double *__restrict__ host_deltaold_,
+                                       const double *__restrict__ device_invgf_,
+                                       const int *__restrict__ device_iold_,
+                                       const double *__restrict__ device_deltaold_,
                                        double inv_cell_volume,
                                        double dx_inv,
                                        double dx_ov_dt,
                                        int    i_domain_begin,
+                                       int    not_spectral_,
+                                       unsigned int oversize_,
                                        bool cell_sorting )
     {
         // & because one  1D ; 2 because of 2nd order interpolation
@@ -648,24 +662,26 @@ namespace cudahip1d {
                             0, // Shared memory
                             0, // Stream
                             // Kernel arguments
-                            smilei::tools::gpu::HostDeviceMemoryManagement::GetDevicePointer( host_Jx ),
-                            smilei::tools::gpu::HostDeviceMemoryManagement::GetDevicePointer( host_Jy ),
-                            smilei::tools::gpu::HostDeviceMemoryManagement::GetDevicePointer( host_Jz ),
-                            smilei::tools::gpu::HostDeviceMemoryManagement::GetDevicePointer( host_rho ),
+                            device_Jx,
+                            device_Jy,
+                            device_Jz,
+                            device_rho,
                             Jx_size, Jy_size, Jz_size, rho_size,
                             device_particle_position_x,
                             device_particle_momentum_y,
                             device_particle_momentum_z,
                             device_particle_charge,
                             device_particle_weight,
-                            smilei::tools::gpu::HostDeviceMemoryManagement::GetDevicePointer( host_bin_index ),
-                            smilei::tools::gpu::HostDeviceMemoryManagement::GetDevicePointer( host_invgf_ ),
-                            smilei::tools::gpu::HostDeviceMemoryManagement::GetDevicePointer( host_iold_ ),
-                            smilei::tools::gpu::HostDeviceMemoryManagement::GetDevicePointer( host_deltaold_ ),
+                            device_bin_index,
+                            device_invgf_,
+                            device_iold_,
+                            device_deltaold_,
                             inv_cell_volume,
                             dx_inv,
                             dx_ov_dt,
                             i_domain_begin,
+                            not_spectral_,
+                            oversize_,
                             cell_sorting );
 
         checkHIPErrors( ::hipDeviceSynchronize() );
@@ -677,24 +693,26 @@ namespace cudahip1d {
                             0 // Stream
                        >>>
                        (
-                            smilei::tools::gpu::HostDeviceMemoryManagement::GetDevicePointer( host_Jx ),
-                            smilei::tools::gpu::HostDeviceMemoryManagement::GetDevicePointer( host_Jy ),
-                            smilei::tools::gpu::HostDeviceMemoryManagement::GetDevicePointer( host_Jz ),
-                            smilei::tools::gpu::HostDeviceMemoryManagement::GetDevicePointer( host_rho ),
+                            device_Jx, // ACTUALLY DEVICE_JX    
+                            device_Jy,
+                            device_Jz,
+                            device_rho,
                             Jx_size, Jy_size, Jz_size, rho_size,
                             device_particle_position_x,
                             device_particle_momentum_y,
                             device_particle_momentum_z,
                             device_particle_charge,
                             device_particle_weight,
-                            smilei::tools::gpu::HostDeviceMemoryManagement::GetDevicePointer( host_bin_index ),
-                            smilei::tools::gpu::HostDeviceMemoryManagement::GetDevicePointer( host_invgf_ ),
-                            smilei::tools::gpu::HostDeviceMemoryManagement::GetDevicePointer( host_iold_ ),
-                            smilei::tools::gpu::HostDeviceMemoryManagement::GetDevicePointer( host_deltaold_ ),
+                            device_bin_index ,
+                            device_invgf_ ,
+                            device_iold_ ,
+                            device_deltaold_ ,
                             inv_cell_volume,
                             dx_inv,
                             dx_ov_dt,
                             i_domain_begin,
+                            not_spectral_,
+                            oversize_,
                             cell_sorting
                        );
         checkHIPErrors( ::cudaDeviceSynchronize() );

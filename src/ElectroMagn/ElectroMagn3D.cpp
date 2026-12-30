@@ -479,7 +479,33 @@ void ElectroMagn3D::compute_Ap_relativistic_Poisson( Patch *patch, double gamma_
                                              -                   two_ov_dxgam2dy2dz2*( *p_ )( nx_p-1, ny_p-1, nz_p-1 );
     }
 
+    // Dirichlet border nodes are not unknowns (see zero_relativistic_Poisson_border_nodes)
+    zero_relativistic_Poisson_border_nodes( patch, Ap_ );
+
 } // compute_Ap_relativistic_Poisson
+
+void ElectroMagn3D::zero_relativistic_Poisson_border_nodes( Patch *patch, Field *field_to_zero )
+{
+    // phi = 0 on the transverse borders of the domain: the border nodes and the ghost nodes beyond them are not
+    // unknowns, their r, p and Ap are kept null. Otherwise they evolve with the iterations without being included in
+    // the scalar products, the operator seen by conjugate gradient is not symmetric and the iterations depend on the
+    // patch decomposition.
+    Field3D *field = static_cast<Field3D *>( field_to_zero );
+    const unsigned int nx_p = dimPrim[0];
+    const unsigned int ny_p = dimPrim[1];
+    const unsigned int nz_p = dimPrim[2];
+    for( unsigned int i=0; i<nx_p; i++ ) {
+        for( unsigned int j=0; j<ny_p; j++ ) {
+            for( unsigned int k=0; k<nz_p; k++ ) {
+                bool is_border_node = ( patch->isYmin() && j<=oversize[1] ) || ( patch->isYmax() && j>=ny_p-1-oversize[1] )
+                                   || ( patch->isZmin() && k<=oversize[2] ) || ( patch->isZmax() && k>=nz_p-1-oversize[2] );
+                if( is_border_node ) {
+                    ( *field )( i, j, k ) = 0.;
+                }
+            }
+        }
+    }
+}
 
 double ElectroMagn3D::compute_pAp()
 {
@@ -753,7 +779,8 @@ void ElectroMagn3D::initB_relativistic_Poisson( double gamma_mean )
     Field3D *By3D  = static_cast<Field3D *>( By_rel_ );
     Field3D *Bz3D  = static_cast<Field3D *>( Bz_rel_ );
 
-    double beta_mean = sqrt( 1.-1./gamma_mean/gamma_mean );
+    //The sign of gamma_mean here indicates the direction of propagation hence the sign of beta.
+    double beta_mean = copysign(sqrt( 1.-1./gamma_mean/gamma_mean ), gamma_mean);
 
     // ------------------------------------------
     // Compute the fields Ex and Ey
@@ -944,6 +971,29 @@ void ElectroMagn3D::sum_rel_fields_to_em_fields()
     }
 
 
+    // B-TIS3 fields: add the contribution of the relativistic fields, combining
+    // B at t+dt/2 (already added to B) and B at t-dt/2 (already added to B_m) as in centerMagneticFields
+    if( use_BTIS3 ) {
+        Field3D *By3D_BTIS3 = static_cast<Field3D *>( By_mBTIS3 );
+        Field3D *Bz3D_BTIS3 = static_cast<Field3D *>( Bz_mBTIS3 );
+        // By^(p,p,d) for B-TIS3 interpolation
+        for( unsigned int i=1 ; i<nx_p-1 ; i++ ) {
+            for( unsigned int j=0 ; j<ny_p ; j++ ) {
+                for( unsigned int k=1 ; k<nz_d-1 ; k++ ) {
+                    ( *By3D_BTIS3 )( i, j, k ) += 0.5 * ( ( *By_rel_t_plus_halfdt )( i+1, j, k ) + ( *By_rel_t_minus_halfdt )( i, j, k ) );
+                }
+            }
+        }
+        // Bz^(p,d,p) for B-TIS3 interpolation
+        for( unsigned int i=1 ; i<nx_p-1 ; i++ ) {
+            for( unsigned int j=1 ; j<ny_d-1 ; j++ ) {
+                for( unsigned int k=0 ; k<nz_p ; k++ ) {
+                    ( *Bz3D_BTIS3 )( i, j, k ) += 0.5 * ( ( *Bz_rel_t_plus_halfdt )( i+1, j, k ) + ( *Bz_rel_t_minus_halfdt )( i, j, k ) );
+                }
+            }
+        }
+    }
+
     // delete temporary fields used for relativistic initialization
     delete Ex_rel_;
     delete Ey_rel_;
@@ -1055,29 +1105,31 @@ void ElectroMagn3D::saveMagneticFields( bool is_spectral )
     const unsigned int nz_d = dimDual[2];
     // Static cast of the fields
     if( !is_spectral ) {
-        /* const */ double *const Bx3D   = Bx_->data();
-        /* const */ double *const By3D   = By_->data();
-        /* const */ double *const Bz3D   = Bz_->data();
+        /*double *const Bx3D   = Bx_->data();
+        double *const By3D   = By_->data();
+        double *const Bz3D   = Bz_->data();
         double *const             Bx3D_m = Bx_m->data();
         double *const             By3D_m = By_m->data();
-        double *const             Bz3D_m = Bz_m->data();
-
+        double *const             Bz3D_m = Bz_m->data();*/
+        double *const __restrict__ Bx3D   = Bx_->data_device_   != nullptr ? Bx_->data_device_   : Bx_->data();
+        double *const __restrict__ By3D   = By_->data_device_   != nullptr ? By_->data_device_   : By_->data();
+        double *const __restrict__ Bz3D   = Bz_->data_device_   != nullptr ? Bz_->data_device_   : Bz_->data();
+        double *const __restrict__ Bx3D_m = Bx_m->data_device_ != nullptr ? Bx_m->data_device_ : Bx_m->data();
+        double *const __restrict__ By3D_m = By_m->data_device_ != nullptr ? By_m->data_device_ : By_m->data();
+        double *const __restrict__ Bz3D_m = Bz_m->data_device_ != nullptr ? Bz_m->data_device_ : Bz_m->data();
+    
         // TODO(Etienne M): Can we somehow get CPU pointer when GPU mode is enabled ? If not, remove the
         // is_memory_on_device check.
-        const bool is_memory_on_device = smilei::tools::gpu::HostDeviceMemoryManagement::IsHostPointerMappedOnDevice( Bx3D );
+#ifndef SMILEI_ACCELERATOR_GPU
+        const bool is_memory_on_device = false;
+#else
+        const bool is_memory_on_device = Bx_->data_device_ != nullptr;
+#endif
 
         if( is_memory_on_device ) {
-            smilei::tools::gpu::HostDeviceMemoryManagement::DeviceMemoryCopy( smilei::tools::gpu::HostDeviceMemoryManagement::GetDevicePointer( Bx3D_m ),
-                                                                              smilei::tools::gpu::HostDeviceMemoryManagement::GetDevicePointer( Bx3D ),
-                                                                              nx_p * ny_d * nz_d );
-
-            smilei::tools::gpu::HostDeviceMemoryManagement::DeviceMemoryCopy( smilei::tools::gpu::HostDeviceMemoryManagement::GetDevicePointer( By3D_m ),
-                                                                              smilei::tools::gpu::HostDeviceMemoryManagement::GetDevicePointer( By3D ),
-                                                                              nx_d * ny_p * nz_d );
-
-            smilei::tools::gpu::HostDeviceMemoryManagement::DeviceMemoryCopy( smilei::tools::gpu::HostDeviceMemoryManagement::GetDevicePointer( Bz3D_m ),
-                                                                              smilei::tools::gpu::HostDeviceMemoryManagement::GetDevicePointer( Bz3D ),
-                                                                              nx_d * ny_d * nz_p );
+            smilei::tools::gpu::HostDeviceMemoryManagement::DeviceMemoryCopy( Bx3D_m, Bx3D, nx_p * ny_d * nz_d  );
+            smilei::tools::gpu::HostDeviceMemoryManagement::DeviceMemoryCopy( By3D_m, By3D, nx_d * ny_p * nz_d  );
+            smilei::tools::gpu::HostDeviceMemoryManagement::DeviceMemoryCopy( Bz3D_m, Bz3D, nx_d * ny_d * nz_p );
         } else {
             // Magnetic field Bx^(p,d,d)
             memcpy( Bx3D_m, Bx3D, nx_p*ny_d*nz_d*sizeof( double ) );
@@ -1117,52 +1169,6 @@ void ElectroMagn3D::saveMagneticFields( bool is_spectral )
     }
 } // END saveMagneticFields
 
-
-//// ---------------------------------------------------------------------------------------------------------------------
-//// Solve the Maxwell-Ampere equation
-//// ---------------------------------------------------------------------------------------------------------------------
-//void ElectroMagn3D::solveMaxwellAmpere()
-//{
-//    // Static-cast of the fields
-//    Field3D* Ex3D = static_cast<Field3D*>(Ex_);
-//    Field3D* Ey3D = static_cast<Field3D*>(Ey_);
-//    Field3D* Ez3D = static_cast<Field3D*>(Ez_);
-//    Field3D* Bx3D = static_cast<Field3D*>(Bx_);
-//    Field3D* By3D = static_cast<Field3D*>(By_);
-//    Field3D* Bz3D = static_cast<Field3D*>(Bz_);
-//    Field3D* Jx3D = static_cast<Field3D*>(Jx_);
-//    Field3D* Jy3D = static_cast<Field3D*>(Jy_);
-//    Field3D* Jz3D = static_cast<Field3D*>(Jz_);
-//    // Electric field Ex^(d,p,p)
-//    for (unsigned int i=0 ; i<nx_d ; i++) {
-//        for (unsigned int j=0 ; j<ny_p ; j++) {
-//            for (unsigned int k=0 ; k<nz_p ; k++) {
-//                (*Ex3D)(i,j,k) += -timestep*(*Jx3D)(i,j,k) + dt_ov_dy * ( (*Bz3D)(i,j+1,k) - (*Bz3D)(i,j,k) ) - dt_ov_dz * ( (*By3D)(i,j,k+1) - (*By3D)(i,j,k) );
-//            }
-//        }
-//    }
-//
-//    // Electric field Ey^(p,d,p)
-//    for (unsigned int i=0 ; i<nx_p ; i++) {
-//        for (unsigned int j=0 ; j<ny_d ; j++) {
-//            for (unsigned int k=0 ; k<nz_p ; k++) {
-//                (*Ey3D)(i,j,k) += -timestep*(*Jy3D)(i,j,k) - dt_ov_dx * ( (*Bz3D)(i+1,j,k) - (*Bz3D)(i,j,k) ) + dt_ov_dz * ( (*Bx3D)(i,j,k+1) - (*Bx3D)(i,j,k) );
-//            }
-//        }
-//    }
-//
-//    // Electric field Ez^(p,p,d)
-//    for (unsigned int i=0 ;  i<nx_p ; i++) {
-//        for (unsigned int j=0 ; j<ny_p ; j++) {
-//            for (unsigned int k=0 ; k<nz_d ; k++) {
-//                (*Ez3D)(i,j,k) += -timestep*(*Jz3D)(i,j,k) + dt_ov_dx * ( (*By3D)(i+1,j,k) - (*By3D)(i,j,k) ) - dt_ov_dy * ( (*Bx3D)(i,j+1,k) - (*Bx3D)(i,j,k) );
-//            }
-//        }
-//    }
-//
-//}//END solveMaxwellAmpere
-
-
 // Create a new field
 Field *ElectroMagn3D::createField( string fieldname, Params& params )
 {
@@ -1199,12 +1205,20 @@ void ElectroMagn3D::centerMagneticFields()
     const unsigned int nz_d = dimDual[2];
     // Static cast of the fields
 
-    const double *const __restrict__ Bx3D = Bx_->data();
+    /*const double *const __restrict__ Bx3D = Bx_->data();
     const double *const __restrict__ By3D = By_->data();
     const double *const __restrict__ Bz3D = Bz_->data();
     double *const __restrict__ Bx3D_m     = Bx_m->data();
     double *const __restrict__ By3D_m     = By_m->data();
-    double *const __restrict__ Bz3D_m     = Bz_m->data();
+    double *const __restrict__ Bz3D_m     = Bz_m->data();*/
+
+    double *const __restrict__ Bx3D   = Bx_->data_device_   != nullptr ? Bx_->data_device_   : Bx_->data();
+    double *const __restrict__ By3D   = By_->data_device_   != nullptr ? By_->data_device_   : By_->data();
+    double *const __restrict__ Bz3D   = Bz_->data_device_   != nullptr ? Bz_->data_device_   : Bz_->data();
+    double *const __restrict__ Bx3D_m = Bx_m->data_device_ != nullptr ? Bx_m->data_device_ : Bx_m->data();
+    double *const __restrict__ By3D_m = By_m->data_device_ != nullptr ? By_m->data_device_ : By_m->data();
+    double *const __restrict__ Bz3D_m = Bz_m->data_device_ != nullptr ? Bz_m->data_device_ : Bz_m->data();
+
 
     // Magnetic field Bx^(p,d,d)
 #if defined( SMILEI_ACCELERATOR_GPU_OACC )
@@ -1212,10 +1226,10 @@ void ElectroMagn3D::centerMagneticFields()
     const int sizeofBy = By_->size();
     const int sizeofBz = Bz_->size();
 
-    #pragma acc parallel present(Bx3D[0:sizeofBx],Bx3D_m[0:sizeofBx])
+    #pragma acc parallel deviceptr(Bx3D, Bx3D_m)
     #pragma acc loop gang
 #elif defined( SMILEI_ACCELERATOR_GPU_OMP )
-    #pragma omp target
+    #pragma omp target is_device_ptr(Bx3D, Bx3D_m)
     #pragma omp teams distribute parallel for collapse( 3 )
 #endif
     for( unsigned int i=0 ; i<nx_p ; i++ ) {
@@ -1241,10 +1255,10 @@ void ElectroMagn3D::centerMagneticFields()
 
     // Magnetic field By^(d,p,d)
 #if defined( SMILEI_ACCELERATOR_GPU_OACC )
-    #pragma acc parallel present(By3D[0:sizeofBy],By3D_m[0:sizeofBy])
+    #pragma acc parallel deviceptr(By3D, By3D_m)
     #pragma acc loop gang
 #elif defined( SMILEI_ACCELERATOR_GPU_OMP )
-    #pragma omp target
+    #pragma omp target is_device_ptr(By3D, By3D_m)
     #pragma omp teams distribute parallel for collapse( 3 )
 #endif
     for( unsigned int i=0 ; i<nx_d ; i++ ) {
@@ -1268,10 +1282,10 @@ void ElectroMagn3D::centerMagneticFields()
 
     // Magnetic field Bz^(d,d,p)
 #if defined( SMILEI_ACCELERATOR_GPU_OACC )
-    #pragma acc parallel present(Bz3D[0:sizeofBz],Bz3D_m[0:sizeofBz])
+    #pragma acc parallel deviceptr(Bz3D, Bz3D_m)
     #pragma acc loop gang
 #elif defined( SMILEI_ACCELERATOR_GPU_OMP )
-    #pragma omp target
+    #pragma omp target is_device_ptr(Bz3D, Bz3D_m)
     #pragma omp teams distribute parallel for collapse( 3 )
 #endif
     for( unsigned int i=0 ; i<nx_d ; i++ ) {
@@ -1294,14 +1308,17 @@ void ElectroMagn3D::centerMagneticFields()
     
     if (use_BTIS3){
         // Static-cast of the fields
-        double *const __restrict__ BymBTIS3 = By_mBTIS3->data();
-        double *const __restrict__ BzmBTIS3 = Bz_mBTIS3->data();
+        //double *const __restrict__ BymBTIS3 = By_mBTIS3->data();
+        //double *const __restrict__ BzmBTIS3 = Bz_mBTIS3->data();
+        double *const __restrict__ BymBTIS3 = By_mBTIS3->data_device_ != nullptr ? By_mBTIS3->data_device_ : By_mBTIS3->data();
+        double *const __restrict__ BzmBTIS3 = Bz_mBTIS3->data_device_ != nullptr ? Bz_mBTIS3->data_device_ : Bz_mBTIS3->data();
+
 #if defined( SMILEI_ACCELERATOR_GPU_OACC )
     const int sizeofByBTIS3 = By_mBTIS3->size();
-    #pragma acc parallel present(By3D[0:sizeofBy],BymBTIS3[0:sizeofByBTIS3])
+    #pragma acc parallel deviceptr(By3D, BymBTIS3)
     #pragma acc loop gang
 #elif defined( SMILEI_ACCELERATOR_GPU_OMP )
-    #pragma omp target
+    #pragma omp target is_device_ptr(By3D, BymBTIS3)
     #pragma omp teams distribute parallel for collapse( 3 )
 #endif
         for( unsigned int i=0 ; i<nx_p-1 ; i++ ) {
@@ -1325,10 +1342,10 @@ void ElectroMagn3D::centerMagneticFields()
          }
 #if defined( SMILEI_ACCELERATOR_GPU_OACC )
     const int sizeofBzBTIS3 = Bz_mBTIS3->size();
-    #pragma acc parallel present(Bz3D[0:sizeofBz],BzmBTIS3[0:sizeofBzBTIS3])
+    #pragma acc parallel deviceptr(Bz3D, BzmBTIS3)
     #pragma acc loop gang
 #elif defined( SMILEI_ACCELERATOR_GPU_OMP )
-    #pragma omp target
+    #pragma omp target is_device_ptr(Bz3D, BzmBTIS3)
     #pragma omp teams distribute parallel for collapse( 3 )
 #endif
         for( unsigned int i=0 ; i<nx_p-1 ; i++ ) {
@@ -1683,6 +1700,64 @@ void ElectroMagn3D::customFIRCurrentFilter(unsigned int ipass, std::vector<unsig
     }
 
 }//END customFIRCurrentFilter
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Apply the compensation pass after the passes of the binomial filter on currents
+// ---------------------------------------------------------------------------------------------------------------------
+void ElectroMagn3D::binomialCurrentFilterCompensation( std::vector<unsigned int> passes, std::vector<bool> compensation )
+{
+    // after N binomial passes along a direction: f_i <- f_i - (N/4) ( f_{i-1} - 2 f_i + f_{i+1} ),
+    // i.e. the weights (-N/4, 1+N/2, -N/4); external points are treated by exchange
+    Field3D *currents[3] = { static_cast<Field3D *>( Jx_ ), static_cast<Field3D *>( Jy_ ), static_cast<Field3D *>( Jz_ ) };
+    for( unsigned int icomponent=0; icomponent<3; icomponent++ ) {
+        Field3D *J = currents[icomponent];
+        const unsigned int nx = J->dims_[0];
+        const unsigned int ny = J->dims_[1];
+        const unsigned int nz = J->dims_[2];
+        // values before the compensation pass
+        Field3D *J_before = new Field3D( J->dims_ );
+
+        // along X
+        if( compensation[0] ) {
+            const double compensation_weight = 0.25*passes[0];
+            J_before->copyFrom( J );
+            for( unsigned int i=1; i<nx-1; i++ ) {
+                for( unsigned int j=0; j<ny; j++ ) {
+                    for( unsigned int k=0; k<nz; k++ ) {
+                        ( *J )( i, j, k ) = ( *J_before )( i, j, k ) - compensation_weight*( ( *J_before )( i-1, j, k ) - 2.*( *J_before )( i, j, k ) + ( *J_before )( i+1, j, k ) );
+                    }
+                }
+            }
+        }
+
+        // along Y
+        if( compensation[1] ) {
+            const double compensation_weight = 0.25*passes[1];
+            J_before->copyFrom( J );
+            for( unsigned int i=0; i<nx; i++ ) {
+                for( unsigned int j=1; j<ny-1; j++ ) {
+                    for( unsigned int k=0; k<nz; k++ ) {
+                        ( *J )( i, j, k ) = ( *J_before )( i, j, k ) - compensation_weight*( ( *J_before )( i, j-1, k ) - 2.*( *J_before )( i, j, k ) + ( *J_before )( i, j+1, k ) );
+                    }
+                }
+            }
+        }
+
+        // along Z
+        if( compensation[2] ) {
+            const double compensation_weight = 0.25*passes[2];
+            J_before->copyFrom( J );
+            for( unsigned int i=0; i<nx; i++ ) {
+                for( unsigned int j=0; j<ny; j++ ) {
+                    for( unsigned int k=1; k<nz-1; k++ ) {
+                        ( *J )( i, j, k ) = ( *J_before )( i, j, k ) - compensation_weight*( ( *J_before )( i, j, k-1 ) - 2.*( *J_before )( i, j, k ) + ( *J_before )( i, j, k+1 ) );
+                    }
+                }
+            }
+        }
+        delete J_before;
+    }
+}
 
 void ElectroMagn3D::center_fields_from_relativistic_Poisson()
 {

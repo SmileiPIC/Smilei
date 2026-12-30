@@ -40,6 +40,7 @@ public:
     Field()
     {
         data_ = NULL;
+        data_device_ = NULL;
         number_of_points_ = 0;
     };
 
@@ -47,23 +48,27 @@ public:
     Field( std::vector<unsigned int> )
     {
         data_ = NULL;
+        data_device_ = NULL;
     };
     //! Constructor, isPrimal define if mainDim is Primal or Dual
     Field( std::vector<unsigned int>, unsigned int, bool )
     {
         data_ = NULL;
+        data_device_ = NULL;
     };
 
     //! Constructor for Field: with the Field dimensions and dump file name as input argument
     Field( std::vector<unsigned int>, std::string name_in ) : name( name_in )
     {
         data_ = NULL;
+        data_device_ = NULL;
     };
 
     //! Constructor for Field: isPrimal define if mainDim is Primal or Dual
     Field( std::vector<unsigned int>, unsigned int, bool, std::string name_in ) : name( name_in )
     {
         data_ = NULL;
+        data_device_ = NULL;
     };
 
     //! Destructor for Field
@@ -109,8 +114,10 @@ public:
     //! All arrays may be viewed as a 1D array
     //! Linearized diags
     unsigned int number_of_points_;
-    //! pointer to the linearized array
+    //! pointer to the linearized array on the host
     double *data_;
+    //! pointer to the linearized array on the device
+    double *data_device_;
 
     //! Return the size of the linearized array
     inline unsigned int __attribute__((always_inline)) size() {
@@ -121,6 +128,11 @@ public:
     inline double * __attribute__((always_inline)) data()
     {
         return data_;
+    }
+    //! Return the pointer to the raw data on device
+    double * __attribute__((always_inline)) data_device()
+    {
+        return data_device_;
     }
 
     //! reference access to the linearized array (with check in DEBUG mode)
@@ -239,14 +251,14 @@ public:
     inline double __attribute__((always_inline)) normOnDevice()
     {
         double sum = 0.;
-        const double *const __restrict__ field = data();
+        //const double *const __restrict__ field = data();
+        const double *const __restrict__ field = data_device_;
 
 #if defined( SMILEI_ACCELERATOR_GPU_OMP )
-    #pragma omp target teams distribute parallel for \
-		      map(tofrom: sum)  map(to: number_of_points_) \
-		      reduction(+:sum) 
+    #pragma omp target teams distribute parallel for is_device_ptr( field ) reduction(+:sum) 
+            //map(tofrom: sum)  map(to: number_of_points_)
 #elif defined( SMILEI_ACCELERATOR_GPU_OACC )
-    #pragma acc parallel present(field) //deviceptr( data_ )
+    #pragma acc parallel deviceptr( field ) //present(field) //deviceptr( field )
     #pragma acc loop gang worker vector reduction(+:sum)
 #endif
 

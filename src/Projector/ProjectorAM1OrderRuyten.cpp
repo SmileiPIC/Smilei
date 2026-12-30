@@ -77,7 +77,7 @@ void ProjectorAM1OrderRuyten::currents(   ElectroMagnAM *emAM,
     // arrays used for the Esirkepov projection method
     double  Sl0[5], Sl1[5], Sr0[4], Sr1[4], DSl[5], DSr[4];
     complex<double>  Jl_p[5], Jr_p[4];
-    complex<double> e_delta, e_delta_m1, e_bar, e_bar_m1, C_m = 1.; //, C_m_old;
+    complex<double> e_delta, e_delta_conj, e_delta_m1, e_bar, e_bar_m1, C_m = 1.; //, C_m_old;
     complex<double> *Jl, *Jr, *Jt, *rho;
 
     for( unsigned int i=0; i<5; i++ ) {
@@ -188,7 +188,9 @@ void ProjectorAM1OrderRuyten::currents(   ElectroMagnAM *emAM,
         Jr_p[j] =  Jr_p[j+1] * Vd[j] + tmpJr[j];
     }
 
+    //temporary values used for mode 0 only
     e_delta = 0.5;
+    e_delta_conj = 1.5;
 
     //Compute division by R in advance for Jt and rho evaluation.
     for( unsigned int j=0 ; j<4 ; j++ ) {
@@ -200,6 +202,7 @@ void ProjectorAM1OrderRuyten::currents(   ElectroMagnAM *emAM,
 
         if (imode > 0){
             e_delta *= e_delta_m1;
+            e_delta_conj = std::conj(e_delta);
             e_bar *= e_bar_m1;
             C_m = 2. * e_bar ; //multiply modes > 0 by 2 and C_m = 1 otherwise.
             crt_p = charge_weight*Icpx*e_bar / ( dt*( double )imode )*2.*r_bar;
@@ -251,7 +254,7 @@ void ProjectorAM1OrderRuyten::currents(   ElectroMagnAM *emAM,
             iloc = ( i+ipo )*nprimr_ + jpo;
             for( unsigned int j=0 ; j<4 ; j++ ) {
                 linindex = iloc+j;
-                Jt [linindex] -= crt_p*(Sr1[j]*Sl1[i]*( e_delta-1. ) - Sr0[j]*Sl0[i]*(std::conj(e_delta) - 1.));
+                Jt [linindex] -= crt_p*(Sr1[j]*Sl1[i]*( e_delta-1. ) - Sr0[j]*Sl0[i]*(e_delta_conj - 1.));
             }
         }
 
@@ -318,35 +321,38 @@ void ProjectorAM1OrderRuyten::basicForComplex( complex<double> *rhoj, Particles 
     Sl1[1] = 0.5 * ( delta2-delta+0.25 );
     Sl1[2] = 0.75-delta2;
     Sl1[3] = 0.5 * ( delta2+delta+0.25 );
+    // Ruyten scheme along r, with the same weights as in currents() and in InterpolatorAM1OrderRuyten::coeffs:
+    // Sr1[0] = (1-delta)*(5*x_n + 2 - ypn)/(4*x_n + 2) for the lower node x_n of the cell, Sr1[1] for the upper node
     ypn = r * dr_inv_ ;
-    int jp = round( ypn + 0.5*( type==2 ) );
-    delta  = ypn - ( double )jp;
-    delta2 = delta*delta;
-    Sr1[1] = 0.5 * ( delta2-delta+0.25 );
-    Sr1[2] = 0.75-delta2;
-    Sr1[3] = 0.5 * ( delta2+delta+0.25 );
+    int jp;
+    if( type != 2 ) {
+        // primal radial grid, x_n = jp
+        jp         = floor( ypn );
+        delta      = ypn - ( double )jp;
+        double x_n = jp;
+        Sr1[0]     = ( 1. - delta )*( 5*x_n + 2 - ypn )/( 4.*x_n + 2. );
+    } else {
+        // dual radial grid (Jr), x_n = jp - 0.5, so 4*x_n + 2 = 4*jp and 5*x_n + 2 - ypn = 4*jp - delta.
+        // Axis cell (jp = 0, lower node = ghost at -dr/2): linear weights, as in the interpolator
+        jp         = floor( ypn + 0.5 );
+        delta      = ypn - ( double )jp + 0.5;
+        Sr1[0]     = ( jp > 0 ) ? ( 1. - delta )*( 1. - delta/( 4.*( double )jp ) ) : 1. - delta;
+    }
+    Sr1[1] = 1. - Sr1[0]; // charge conservation
 
     // ---------------------------
     // Calculate the total charge
     // ---------------------------
     ip -= i_domain_begin_ + 2;
-    jp -= j_domain_begin_ + 2;
+    jp -= j_domain_begin_;
 
-    if( type != 2 ) {
-        for( unsigned int i=1 ; i<4 ; i++ ) {
-            iloc = ( i+ip )*nr+jp;
-            for( unsigned int j=1 ; j<4 ; j++ ) {
-                rhoj [iloc+j] += C_m*charge_weight* Sl1[i]*Sr1[j] * invR_[j+jp];
-            }
-        }//i
-    } else {
-        for( unsigned int i=1 ; i<4 ; i++ ) {
-            iloc = ( i+ip )*nr+jp;
-            for( unsigned int j=1 ; j<4 ; j++ ) {
-                rhoj [iloc+j] += C_m*charge_weight* Sl1[i]*Sr1[j] * invRd_[j+jp];
-            }
-        }//i
-    }
+    double *inv_r = ( type != 2 ) ? invR_ : invRd_;
+    for( unsigned int i=1 ; i<4 ; i++ ) {
+        iloc = ( i+ip )*nr+jp;
+        for( unsigned int j=0 ; j<2 ; j++ ) {
+            rhoj [iloc+j] += C_m*charge_weight* Sl1[i]*Sr1[j] * inv_r[j+jp];
+        }
+    }//i
 } // END Project for diags local current densities
 
 // Apply boundary conditions on axis for currents and densities
@@ -643,6 +649,20 @@ void ProjectorAM1OrderRuyten::susceptibility( ElectroMagn *EMfields, Particles &
 
 void ProjectorAM1OrderRuyten::axisBCEnvChi( double *EnvChi )
 {
+
+    double sign = 1.;
+    int imode = 0;
+    for (int i=0; i< imode; i++) sign *= -1;
+    if (EnvChi) {
+        for( unsigned int i=2 ; i<npriml_*nprimr_+2; i+=nprimr_ ) {
+            //Fold EnvChi
+            EnvChi[i]   = EnvChi[i+1];
+            for( unsigned int j=1 ; j<3; j++ ) {
+                EnvChi[i-j]  = sign * EnvChi[i+j];
+            }
+
+        }
+    }
 
 return;
 }

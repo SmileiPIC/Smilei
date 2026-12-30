@@ -105,7 +105,8 @@ public:
                    LINK_NAMELIST + std::string("#pusher") );
             }
         }
-        if (params.use_BTIS3){
+        // photons are pushed ballistically, B-TIS3 is not used for them
+        if( params.use_BTIS3 && species->mass_ > 0 ){
             if( !params.Laser_Envelope_model && species->pusher_name_ != "borisBTIS3" ) {
                 ERROR_NAMELIST( "For species " << species->name_ 
                 << " the only pusher available with BTIS3 interpolation scheme is borisBTIS3",

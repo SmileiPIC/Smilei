@@ -200,6 +200,7 @@ public:
     //! Deallocate fields on device
     void deleteFieldsOnDevice();
 
+    void transferDeviceFieldsFromAnotherPatch(Patch* PatchOfOrigin);
     //! Reset fields on device
     //Not used for the moment
     //void ResetFieldsOnDevice();

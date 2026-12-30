@@ -370,6 +370,7 @@ class CurrentFilter(SmileiSingleton):
     """Current filtering parameters"""
     model = "binomial"
     passes = [0]
+    compensation = [False]
     kernelFIR = [0.25,0.5,0.25]
 
 class FieldFilter(SmileiSingleton):
@@ -382,6 +383,8 @@ class Species(SmileiComponent):
     name = None
     position_initialization = None
     momentum_initialization = ""
+    kappa = None
+    kappa_gamma_max = 20.
     particles_per_cell = None
     regular_number = []
     c_part_max = 1.0

@@ -180,6 +180,8 @@ public:
 
     //! Current spatial filter: number of binomial passes
     std::vector<unsigned int> currentFilter_passes;
+    // Whether a compensation pass follows the binomial passes, for each dimension
+    std::vector<bool> currentFilter_compensation;
     std::string currentFilter_model;
     std::vector<double> currentFilter_kernelFIR;
 
@@ -446,7 +448,7 @@ public:
     getGPUClusterGhostCellBorderWidth( int interpolation_order )
     {
     //#if defined( SMILEI_ACCELERATOR_GPU_OMP )
-        constexpr int kGPUClusterGhostCellCount[3]{ -1,
+        constexpr int kGPUClusterGhostCellCount[5]{ -1,
                                                     // Order 2 ghost cells on each "sides" of the dimension
                                                     2 * 2 +
                                                         // The std::round in the interpolator's coeffs function used to
@@ -459,6 +461,8 @@ public:
                                                         // NOTE: Instead we add a row and column in the cached field
                                                         // value.
                                                         1,
+                                                    -1,
+                                                    2 * 4 + 1,
                                                     -1 };
         return kGPUClusterGhostCellCount[interpolation_order - 1];
     //#else

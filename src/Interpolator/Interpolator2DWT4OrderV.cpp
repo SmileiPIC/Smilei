@@ -41,23 +41,6 @@ void Interpolator2DWT4OrderV::fieldsWrapper(  ElectroMagn *EMfields,
                                               unsigned int,
                                               int ipart_ref )
 {
-    // std::vector<double> *Epart = &( smpi->dynamics_Epart[ithread] );
-    // std::vector<double> *Bpart = &( smpi->dynamics_Bpart[ithread] );
-    // std::vector<int> *iold = &( smpi->dynamics_iold[ithread] );
-    // std::vector<double> *delta = &( smpi->dynamics_deltaold[ithread] );
-    //
-    // //Loop on bin particles
-    // int nparts( particles.numberOfParticles() );
-    // for( int ipart=*istart ; ipart<*iend; ipart++ ) {
-    //     //Interpolation on current particle
-    //     fields( EMfields, particles, ipart, nparts, &( *Epart )[ipart], &( *Bpart )[ipart] );
-    //     //Buffering of iol and delta
-    //     ( *iold )[ipart+0*nparts]  = ip_;
-    //     ( *iold )[ipart+1*nparts]  = jp_;
-    //     ( *delta )[ipart+0*nparts] = deltax;
-    //     ( *delta )[ipart+1*nparts] = deltay;
-    // }
-
 
     // ---------------------------------------------
 

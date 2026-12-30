@@ -175,35 +175,23 @@ void Interpolator3D2Order::fieldsWrapper( ElectroMagn *EMfields, Particles &part
         return;
     }
 
-    SMILEI_ASSERT( !smpi->dynamics_Epart[ithread].empty() );
-    SMILEI_ASSERT( !smpi->dynamics_Bpart[ithread].empty() );
-    SMILEI_ASSERT( !smpi->dynamics_iold[ithread].empty() );
-    SMILEI_ASSERT( !smpi->dynamics_deltaold[ithread].empty() );
+    double *const __restrict__ ELoc  = smpi->dynamics_Epart_device[ithread] != nullptr ? smpi->dynamics_Epart_device[ithread] : smpi->dynamics_Epart[ithread].data();
+    double *const __restrict__ BLoc  = smpi->dynamics_Bpart_device[ithread] != nullptr ? smpi->dynamics_Bpart_device[ithread] : smpi->dynamics_Bpart[ithread].data() ;
 
-    double *const __restrict__ ELoc  = smpi->dynamics_Epart[ithread].data();
-    double *const __restrict__ BLoc  = smpi->dynamics_Bpart[ithread].data();
-    int *const __restrict__ iold     = smpi->dynamics_iold[ithread].data();
-    double *const __restrict__ delta = smpi->dynamics_deltaold[ithread].data();
+    int    *const __restrict__ iold  = smpi->dynamics_iold_device[ithread]     != nullptr ? smpi->dynamics_iold_device[ithread]     : smpi->dynamics_iold[ithread].data();
+    double *const __restrict__ delta = smpi->dynamics_deltaold_device[ithread] != nullptr ? smpi->dynamics_deltaold_device[ithread] : smpi->dynamics_deltaold[ithread].data();
 
     const double *const __restrict__ position_x = particles.getPtrPosition( 0 );
     const double *const __restrict__ position_y = particles.getPtrPosition( 1 );
     const double *const __restrict__ position_z = particles.getPtrPosition( 2 );
 
-    const double *const __restrict__ Ex3D = EMfields->Ex_->data_;
-    const double *const __restrict__ Ey3D = EMfields->Ey_->data_;
-    const double *const __restrict__ Ez3D = EMfields->Ez_->data_;
-    const double *const __restrict__ Bx3D = EMfields->Bx_m->data_;
-    const double *const __restrict__ By3D = EMfields->By_m->data_;
-    const double *const __restrict__ Bz3D = EMfields->Bz_m->data_;
-
-#if defined(SMILEI_ACCELERATOR_GPU_OACC)
-    const int sizeofEx = EMfields->Ex_->size();
-    const int sizeofEy = EMfields->Ey_->size();
-    const int sizeofEz = EMfields->Ez_->size();
-    const int sizeofBx = EMfields->Bx_m->size();
-    const int sizeofBy = EMfields->By_m->size();
-    const int sizeofBz = EMfields->Bz_m->size();
-#endif
+    const bool is_on_device = EMfields->Ex_->data_device_ != nullptr;
+    const double *const __restrict__ Ex3D = is_on_device ? EMfields->Ex_->data_device_ : EMfields->Ex_->data();
+    const double *const __restrict__ Ey3D = is_on_device ? EMfields->Ey_->data_device_ : EMfields->Ey_->data();
+    const double *const __restrict__ Ez3D = is_on_device ? EMfields->Ez_->data_device_ : EMfields->Ez_->data();
+    const double *const __restrict__ Bx3D = is_on_device ? EMfields->Bx_m->data_device_ : EMfields->Bx_m->data();
+    const double *const __restrict__ By3D = is_on_device ? EMfields->By_m->data_device_ : EMfields->By_m->data();
+    const double *const __restrict__ Bz3D = is_on_device ? EMfields->Bz_m->data_device_ : EMfields->Bz_m->data();
 
     const int nx_p = EMfields->Bx_m->dims_[0];
     const int ny_p = EMfields->By_m->dims_[1];
@@ -212,35 +200,16 @@ void Interpolator3D2Order::fieldsWrapper( ElectroMagn *EMfields, Particles &part
     const int ny_d = ny_p + 1;
     const int nz_d = nz_p + 1;
 
+    const double d_inv_x = d_inv_[0];
+    const double d_inv_y = d_inv_[1];
+    const double d_inv_z = d_inv_[2];
+
     if (!smpi->use_BTIS3){ // without B-TIS3 interpolation
 #if defined(SMILEI_ACCELERATOR_GPU_OMP)
-
-    #pragma omp target map( to                                                 \
-                            : i_domain_begin, j_domain_begin, k_domain_begin ) \
-        is_device_ptr( /* to: */                                               \
-                       position_x /* [first_index:npart_range_size] */,        \
-                       position_y /* [first_index:npart_range_size] */,        \
-                       position_z /* [first_index:npart_range_size] */ )
+    #pragma omp target is_device_ptr ( position_x, position_y, position_z, ELoc, BLoc, iold, delta, Ex3D, Ey3D, Ez3D, Bx3D, By3D, Bz3D)
     #pragma omp teams distribute parallel for
 #elif defined(SMILEI_ACCELERATOR_GPU_OACC)
-    #pragma acc enter data create(this)
-    #pragma acc update device(this)
-    size_t interpolation_range_size = ( last_index + 2 * nparts ) - first_index;
-    #pragma acc parallel present(ELoc [first_index:interpolation_range_size],  \
-                                 BLoc [first_index:interpolation_range_size],  \
-                                 iold [first_index:interpolation_range_size],  \
-                                delta [first_index:interpolation_range_size], \
-                                 Ex3D [0:sizeofEx],                            \
-                                 Ey3D [0:sizeofEy],                            \
-                                 Ez3D [0:sizeofEz],                            \
-                                 Bx3D [0:sizeofBx],                            \
-                                 By3D [0:sizeofBy],                            \
-                                 Bz3D [0:sizeofBz])                            \
-        deviceptr(position_x,                                                  \
-                  position_y,                                                  \
-                  position_z)                                                  \
-        copyin(d_inv_[0:3])
-
+    #pragma acc parallel deviceptr(position_x, position_y, position_z, ELoc, BLoc, iold, delta, Ex3D, Ey3D, Ez3D, Bx3D, By3D, Bz3D)
     #pragma acc loop gang worker vector
 #endif
         for( int ipart=first_index ; ipart<last_index; ipart++ ) {
@@ -248,9 +217,9 @@ void Interpolator3D2Order::fieldsWrapper( ElectroMagn *EMfields, Particles &part
             // Interpolation on current particle
 
             // Normalized particle position
-            const double xpn = position_x[ipart]*d_inv_[0];
-            const double ypn = position_y[ipart]*d_inv_[1];
-            const double zpn = position_z[ipart]*d_inv_[2];
+            const double xpn = position_x[ipart]*d_inv_x;//d_inv_[0];
+            const double ypn = position_y[ipart]*d_inv_y;//d_inv_[1];
+            const double zpn = position_z[ipart]*d_inv_z;//d_inv_[2];
 
             // Compute coeffs
             int    idx_p[3], idx_d[3];
@@ -280,9 +249,9 @@ void Interpolator3D2Order::fieldsWrapper( ElectroMagn *EMfields, Particles &part
             delta[1*nparts+ipart] = delta_p[1];
             delta[2*nparts+ipart] = delta_p[2];
         }
-        #if defined(SMILEI_ACCELERATOR_GPU_OACC)
+        /*#if defined(SMILEI_ACCELERATOR_GPU_OACC)
             #pragma acc exit data delete(this)
-        #endif
+        #endif*/
     } else { // with B-TIS3 interpolation
 
         const double *const __restrict__ By3DBTIS3 = EMfields->By_mBTIS3->data_;
@@ -301,9 +270,9 @@ void Interpolator3D2Order::fieldsWrapper( ElectroMagn *EMfields, Particles &part
                        position_z /* [first_index:npart_range_size] */ )
     #pragma omp teams distribute parallel for
 #elif defined(SMILEI_ACCELERATOR_GPU_OACC)
-    #pragma acc enter data create(this)
-    #pragma acc update device(this)
-    size_t interpolation_range_size = ( last_index + 2 * nparts ) - first_index;
+    //#pragma acc enter data create(this)
+    //#pragma acc update device(this)
+    /*size_t interpolation_range_size = ( last_index + 2 * nparts ) - first_index;
     #pragma acc parallel present(ELoc [first_index:interpolation_range_size],  \
                                  BLoc [first_index:interpolation_range_size],  \
                                  BLocyBTIS3 [first_index:interpolation_range_size],\
@@ -321,9 +290,10 @@ void Interpolator3D2Order::fieldsWrapper( ElectroMagn *EMfields, Particles &part
         deviceptr(position_x,                                                  \
                   position_y,                                                  \
                   position_z)                                                  \
-        copyin(d_inv_[0:3])
+        copyin(d_inv_[0:3])*/
 
-    #pragma acc loop gang worker vector
+    /*#pragma acc parallel deviceptr(position_x, position_y, position_z, ELoc, BLoc, iold, delta, Ex3D, Ey3D, Ez3D, Bx3D, By3D, Bz3D, By3DBTIS3, Bz3DBTIS3)
+    #pragma acc loop gang worker vector*/
 #endif
         for( int ipart=first_index ; ipart<last_index; ipart++ ) {
 
@@ -366,9 +336,9 @@ void Interpolator3D2Order::fieldsWrapper( ElectroMagn *EMfields, Particles &part
             delta[ipart+0*nparts] = delta_p[0];
             delta[ipart+1*nparts] = delta_p[1];
             delta[ipart+2*nparts] = delta_p[2];
-            #if defined(SMILEI_ACCELERATOR_GPU_OACC)
+            /*#if defined(SMILEI_ACCELERATOR_GPU_OACC)
                 #pragma acc exit data delete(this)
-            #endif
+            #endif*/
         } // end ipart loop
       
     } // end with B-TIS3 interpolation
@@ -538,7 +508,7 @@ void Interpolator3D2Order::fieldsAndEnvelope( ElectroMagn *EMfields, Particles &
             (*BypartBTIS3)[ipart+0*nparts] = compute( &coeffxp[1], &coeffyp[1], &coeffzd[1], By3DBTIS3, idx_p[0], idx_p[1], idx_d[2], nx_p, ny_p, nz_d );
             
             // Interpolation of BzBTIS3^(p,d,p)
-            (*BzpartBTIS3)[ipart+0*nparts] = compute( &coeffxp[1], &coeffyd[1], &coeffzp[1], Bz3DBTIS3, idx_p[0], idx_p[1], idx_d[2], nx_p, ny_p, nz_d);
+            (*BzpartBTIS3)[ipart+0*nparts] = compute( &coeffxp[1], &coeffyd[1], &coeffzp[1], Bz3DBTIS3, idx_p[0], idx_d[1], idx_p[2], nx_p, ny_d, nz_p );
 
 
             // -------------------------

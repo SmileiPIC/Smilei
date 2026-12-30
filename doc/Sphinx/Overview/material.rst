@@ -31,29 +31,461 @@ Papers involving Smilei
 ^^^^^^^^^^^^^^^^^^^^^^^^
 
 Only papers published in peer-reviewed journals are listed (for the complete list of citing papers see `Google Scholar <https://scholar.google.com/scholar?hl=fr&as_sdt=2005&sciodt=0,5&cites=17416460455672944837&scipsc=&q=&scisbd=1>`_).
-As of December 2025, at least 289 papers have been published covering a broad range of topics:
+As of December 2026, at least 360 papers have been published covering a broad range of topics:
 
-* laser-plasma interaction (LPI) / inertial fusion (FCI)
+* laser-plasma interaction (LPI), including inertial fusion (FCI)
 * ultra-high intensity (UHI) applications
 * quantum electrodynamics (QED) processes in plasmas
 * astrophysical and space plasmas
-* high-performance computing (HPC)
+* computer science, including high-performance computing (HPC)
 
-Following is the distribution of these topics in the listed publications up to November 2021:
+Following is the distribution of these topics in the listed publications up to December 2025:
 
 .. _fig_paper_topics:
 
-.. figure:: /_static/figures/paper_topics.png
-  :width: 50%
+.. figure:: /_static/figures/publications_per_application.png
+  :width: 100%
 
 .. READ THIS 
    There is now a utility to add new entries to this list.
    Use the python script doc/doi2publications.py to generate entries from a DOI number, and paste them here
-   You can count the number of papers in the list with the vim command :%s/.. \[//gn. 
+   You can count the number of papers in the list with the vim command :%s/.. \[//gn.
+
+.. [Cui2026]
+
+    Y. Cui, D. Xu, H. Zhang, S. Xu, Y. Dai, B. Zhang, L. Wang, K. Quan, L. Yu, Y. Xu, Y. Liu, Z. Zhang, X. Liu, Y. Leng, X. Liang, B. Shen, L. Ji, and R. Li,
+    `Relativistic-transparency-enhanced proton acceleration using circularly polarized femtosecond lasers obliquely irradiating nanometer-thick foils`,
+    `Laser and Particle Beams, 42, 2 (2026) <http://dx.doi.org/10.3788/LPB.2027.20002>`_
+
+.. [Iovanescu2026]
+
+    R. Iovǎnescu, and C. M. Ticoş,
+    `Derivation of the Courant–Friedrichs–Lewy stability condition in quasi-3D geometry`,
+    `Physica Scripta 101, 495206 (2026) <https://doi.org/10.1088/1402-4896/aec909>`_
+
+.. [Tamaki2026]
+
+    N. Tamaki, T. Minami, C. M. Chu, M. Grech, Y. Kuramitsu, 
+    `Monoenergetic ion acceleration by an ultra-intense laser irradiating Au-mounted large-area suspended graphene`,
+    `Physics of Plasmas 33, 123101 (2026) <https://doi.org/10.1063/5.0334070>`_
+
+.. [Bukharskii2026]
+
+    N. Bukharskii, P. Korneev, N. N. Demchenko, and S. Y. Gus'kov,
+    `Specifics of laser-plasma interaction in submicron films at moderate intensity`,
+    `Physical Review E 114, 065201 (2026) <https://doi.org/10.1103/3dkl-vphp>`_
+
+.. [Li2026b]
+
+    J. Li, Y. Ping, J. Yu, Q. Zhang, W. Meng, W. An, and J. Zhong,
+    `Turbulence‐Like Behavior in a Fragmented Current Sheet: A Particle‐In‐Cell Study of Magnetotail Reconnection`,
+    `Geophysical Research Letters, 53, e2026GL127148 (2026) <https://doi.org/10.1029/2026GL127148>`_
+
+.. [RezaeiPandari2026]
+
+    M. Rezaei-Pandari, M. Shayganmanesh, and M. H. Mahdieh,
+    `Enhanced laser-driven ion acceleration through electromagnetic energy coupling in annular sector targets`,
+    `Scientific Reports (2026) <https://doi.org/10.1038/s41598-026-79975-0>`_
+
+.. [Li2026a]
+
+    C. T. Li, W. Yan, Z. M. Chen, Y. L. Fang;  M. F. Huang, Y. T. Yan;  M. J. Wu, C. Lin, and X. Q. Yan, 
+    `Transverse beam modulation through duration-controlled pre-pulse in target-normal sheath acceleration`,
+    `Physics of Plasmas 33, 113103 (2026) <https://doi.org/10.1063/5.0346875>`_
+
+.. [Wang2026]
+
+    Z.-X. Wang, Qing Jia, Z.-M. Sheng, and J. Zheng,
+    `Forward Raman plasma holography for waveform encoding and density-uniformity diagnostics`,
+    `Matter and Radiation at Extremes 12, 017603 (2026) <https://doi.org/10.1063/5.0335778>`_
+
+.. [ArunKumar2026]
+
+    R. M. Arun Kumar, H. Habara, Y. Nakamura, B. Ramakrishna, 
+    `Laser-driven proton–boron fusion in a hollow spherical target`,
+    `Physics of Plasmas 33, 103104 (2026) <https://doi.org/10.1063/5.0349072>`_
+
+.. [Nikiforov2026]
+
+    N. N. Nikiforov, E. M. Starodubtseva, I. N. Tsymbalov, and A. B. Savel’ev , 
+    `Effect of the Number of Cylindrical Azimuthal Modes on Electron Energy and Angular Spectra in Simulations of Laser-Plasma Acceleration in Subcritical Plasma`,
+    `Bulletin of the Lebedev Physics Institute 53, S226–S234 (2026) <https://link.springer.com/article/10.3103/S1068335626600968>`_
+
+.. [Balabanski2026b]
+
+    D. L. Balabanski, A. S. Cucoaneș, V. Horný, J. F. Ong, S. Popa, V. A. Popescu, P. Tomassini, and D. Ursescu, 
+    `Laser-driven production of the medical radioisotope ⁠11C: Paving the route toward preclinical-dose generation`,
+    `Physics of Plasmas 33, 103102 (2026) <https://doi.org/10.1063/5.0336527>`_
+
+.. [Umlandt2026]
+
+    M. E. P. Umlandt, M. Vescovi, N. P. Dover, G. Casati, H. Kiriyama, T. Kluge, A. Kon, K. Kondo, C. Liu, J. Metzkes-Ng, Z. Najmudin, F. Paschke-Bruehl, Richard Pausch, T. Püschel, V. Rana, H. Sakaki, U. Schramm, P. Wang, Nuo Xu, T. Ziegler, M. Nishiuchi, and K. Zeil,
+    `Shot-resolved transmission gating reveals relativistic transparency onset in laser-driven proton acceleration`,
+    `Physical Review Research 8, 033368 (2026) <https://doi.org/10.1103/3cms-dn9p>`_
+
+.. [Vais2026]
+
+    O. E. Vais, M. A. Kalinichev, and V. Yu. Bychenkov,
+    `Spatiotemporal couplings under tight focusing of an ultrashort laser pulse by an off-axis parabolic mirror`,
+    `Physical Review A 114, 033527 (2026) <https://doi.org/10.1103/y1tj-8ksc>`_
+       
+.. [Liu2026]
+
+    Z. Liu, Z. Gao, C. Sun, L. Zhao, Z. Li, and X. Zhou
+    `Energy-Threshold and Preplasma Sensitivity of a Paired-Control PIC Suprathermal-Electron Number-Fraction Diagnostic`,
+    `Applied Sciences 6 (18), 9235 (2026) <https://doi.org/10.3390/app16189235>`_ 
+
+.. [Gelfer2026b]
+
+    E. G. Gelfer, A. M. Fedotov, M. P. Malakhov, Th. Benahmed, J. Custodio, O. Klimo, and S. Weber,
+    `Analytical theory of coherent radiation and radiation friction in laser-plasma collisions`,
+    `Physical Review E 114, 025209 (2026) <https://doi.org/10.1103/wv25-1w9h>`_
+
+.. [UlHaq2026]
+
+    R. Ul Haq, M. Rezaei-Pandari, E. A. Vishnyakov, X. Xie1, X. Liang, P. Zhu, N. A. M. Hafz, J. Zhu,
+    `Bubble merging in laser wakefield acceleration as a way towards high-charge 1-GeV class electron beams`,
+    `Plasma Physics and Controlled Fusion (2026) <https://doi.org/10.1088/1361-6587/aea2cb>`_
+
+.. [Balabanski2026a]
+
+    D. L. Balabanski, L. Crăciun, A. S. Cucoaneş, N. M. Florea, V. Horný, A. Kuşoğlu, R. Leonte, P. Mereuță, D. Niculae, J. F. Ong, A. Radu, P.-A. Söderström, and P. Tomassini,
+    `11C radioisotope production with high-power lasers: how to approach`,
+    `Journal of Radioanalytical and Nuclear Chemistry (2026) <https://doi.org/10.1007/s10967-026-11118-1>`_
+
+.. [Maity2026]
+
+    S. Maity, F. Massimo, A. Whitehead, P. Sasorov, and A. Molodozhentsev,
+    `Laser wakefield acceleration in a capillary gas cell to produce high-quality GeV-scale electron beams`,
+    `Physical Review Accelerators and Beams 29, 093601 (2026) <https://doi.org/10.1103/l8b2-j67x>`_
+
+.. [Chen2026]
+
+    S.-N. Chen, M.-Z. Zhang, D. Yang, and J. Fang,
+    `The Role of Upstream Magnetization in the Microstructure and Particle Energization of Relativistic Perpendicular Shocks`,
+    `Research in Astronomy and Astrophysics 26 125019 (2026) <https://doi.org/10.1088/1674-4527/ae7f85>`_
+
+.. [CaetanoDeSousa2026]
+
+    M. Caetano de Sousa, S. Marini, M. Grech, S. Brunner, C. Riconda, and M. Raynaud, 
+    `Electron injection and acceleration into laser-driven wakefield from a solid overdense plasma target`,
+    `Physics of Plasmas 33, 083103 (2026) <https://doi.org/10.1063/5.0346116>`_
+
+.. [Gelfer2026a]
+
+    E. G. Gelfer, A. M. Fedotov, M. P. Malakhov, O. Klimo, and S. Weber,
+    `Coherently Enhanced Radiation Friction in Laser-Plasma Collisions`,
+    `Physical Review Letters 137, 095001 (2026) <https://doi.org/10.1103/xsg5-1848>`_
+
+.. [Steyn2026]
+
+    T. L. Steyn, A. Panchal, O. Vasilovici, F. M. Herrmann, S. Schöbel, P. Ufer, O. Khomyshyn, Y.-Y. Chang, I. Moulanier, M. Masckala, M. Samir, C. Ballage, M. LaBerge, F. Massimo, P. Désesquelles, S. Dobosz Dufrénoy, U. Schramm, A. Irman, and B. Cros,
+    `Plasma dechirper and lens for electron beams from laser wakefield acceleration in a tailored density profile`,
+    `Physical Review Accelerators and Beams 29, L080501 (2026) <https://doi.org/10.1103/fdkn-8hpg>`_
+
+.. [Guo2026]
+
+    A. Guo, Q. Lu, S. Lu, S. Yao, and X. Gao
+    `Spiky bursts of energetic electron beams upstream of nonstationary quasi‐perpendicular shocks`,
+    `Geophysical Research Letters, 53, e2026GL125110 (2025) <https://doi.org/10.1029/2026GL125110>`_
+
+.. [Laishram2026b]
+
+    M. Laishram, and Y. D. Yoon,
+    `Canonical vorticity perspective on magnetogenesis: unifying Weibel, Biermann, and beyond`,
+    `Reviews of Modern Plasma Physics 10, 16 (2026) <https://doi.org/10.1007/s41614-026-00226-w>`_
+       
+.. [Qin2026]
+
+    C. Y. Qin, X. S. Geng, H. Zhang, L. H. Yu, L. G. Zhang, Y. Z. Dai, J. Wang, B. W. Zhang, X. J. Guo, D. R. Xu, S. Xu, C. L. Ding, Y. Xu, Y. Q. Liu, C. Wang, B. N. Shi, Z. X. Zhang, X. Y. Liu, Y. X. Leng, X. Y. Liang, B. F. Shen, L. L. Ji, and R. X. Li, 
+    `Transition Radiation Field Enhanced Laser Proton Acceleration Employing Near-Critical-Density Foam`,
+    `Nature Communications 17, 7540 (2026)  <https://doi.org/10.1038/s41467-026-74298-0>`_
+
+.. [Flores2026]
+
+    V. Flores, H. Allison, D. Attiyah, N. Beier, P. Efthimion, K. A. Flippo, L. Gao, S. Hakimi, K. Hill, R. Hollinger, M. Logantha, Y. Musthafa, R. Nedbailo, V. Senthilkumaran, R. Shepherd, V. N. Shlyaptsev, H. Song, S. Wang, J. J. Rocca, A. E. Hussein, and F. Dollar,
+    `High-order harmonic generation from ultrarelativistic s-polarized 400 nm laser-solid interactions`,
+    `Physical Review Research 8, L032019 (2026) <https://doi.org/10.1103/2vys-hgwm>`_
+
+.. [Peng2026]
+
+    H. Peng, T. W. Huang, C. N. Wu, K. Jiang, R. Li, C. Riconda, S. Weber, and C. T. Zhou,
+    `Coherent Attosecond Pulses Generated by a Relativistic Electron Beam Interacting with an Intense Laser at a Grazing Angle`,
+    `Physical Review Letters 137, 055101 (2026) <https://doi.org/10.1103/7hy5-kf31>`_
+
+.. [Batani2026]
+
+    D. Batani, A. Milani, G. Malka, D. Mancelli, H. Larreur, D. Molloy, K. Batani, B. Liu, D. Ao, W. Kang, S. Pikuz, A. Martynenko, A. Aliverdiev, T. Pikuz, N. Borisenko, G. Giuntelli, Y. Fukuda, T. Hayakawa, A. Yogo, Z. Lan, Y. Arikawa, and A. Morace,
+    `Experimental Investigation of laser driven proton bunching with plastic foil targets`,
+    `High Power Laser Science and Engineering (2026) <https://doi.org/10.1017/hpl.2026.10184>`_
+
+.. [Kang2026]
+
+    H. L. Kang, Y. D. Yoon, M.-H. Cho, and G. S. Yun,
+    `Firewall effect on electron acceleration by R-waves and parallel electric fields`,
+    `High Power Laser Science and Engineering 92, e101 (2026) <https://doi.org/10.1017/S0022377826101998>`_
+
+.. [Ngirmang2026]
+
+    G. K. Ngirmang, H. T. B. Do, G. Liu, M. Bosman, and L. Wu,
+    `Particle-in-cell simulations of quantum plasmas`,
+    `Computer Physics Communications 327, 110305 (2026) <https://doi.org/10.1016/j.cpc.2026.110305>`_
+
+.. [Lipkova2026]
+
+    E. Lipkova, J. W. Wang, D. V. Dylov, and S. G. Rykovanov,
+    `Dispersion limits for attosecond coherent synchrotron emission`,
+    `Applied Physics Letters 129, 021109 (2026) <https://doi.org/10.1063/5.0324448>`_
+       
+.. [Yang2026b]
+
+    Z. Yang, F. Sun, G. Fan, J. Zheng, H. Li, M. F. Ciappina, and Q. Liu,
+    `Visualization and Control of Quasi‐Monoenergetic Proton Shock Waves in a Single Nanoplasma`,
+    `Nanophotonics 15:e70198 (2026) <https://doi.org/10.1002/nap2.70198>`_
+
+.. [Huault2026]
+
+    M. Huault, D. Raffestin, Y. Arikawa  M. Bardon, E. D'Humieres, H. Larreur, D. Molloy, A. Morace, D. Singappuli, V. T. Tikhonchuk, and Ph. Nicolaï,
+    `Numerical investigation of laser-driven proton bunching with multi-species CH targets using high-energy, long-pulse lasers`,
+    `Physics of Plasmas 33, 073101 (2026) <https://doi.org/10.1063/5.0339317>`_
+
+.. [Ivanov2026]
+
+    K. A. Ivanov, S. A. Shulyapov, D. A. Gorlova, I. P. Tsygvintsev, I. N. Tsymbalov, A. Yu. Zavorotny, R. V. Volkov, and A. B. Savel’ev,
+    `Terawatt-laser-driven electron bunch with energies up to 25 MeV using robust fast self-replenishing liquid jet target`,
+    `Physical Review Accelerators and Beams 29, 061301 (2026) <https://doi.org/10.1103/ccf6-tyr4>`_
+       
+.. [Starodubtseva2026]
+
+    E. M. Starodubtseva, I. N. Tsymbalov, D. A. Gorlova, K. A. Ivanov, R. V. Volkov, and A. B. Savel'ev,
+    `Measurement of the laser pulse phase velocity in plasma channel for DLA optimization`,
+    `Applied Physics Letters 128, 251102 (2026) <https://doi.org/10.1063/5.0329373>`_
+
+.. [Ly2026]
+
+    M. N. Ly, Y. Inoue, Y. Sentoku, and T. Sano,
+    `Proton Acceleration by Collisionless Shocks in Supermassive Black Hole Coronae: Implications for High-energy Neutrinos`,
+    `The Astrophysical Journal 1004, 27 (2026) <https://doi.org/10.3847/1538-4357/ae61ab>`_
+
+.. [Si2026]
+
+    M. Si, L. Zhang, Y. Huang, B. Shen, Z. Xu, T. Yu, and Y. Chen ,
+    `Efficient cooling and pre-acceleration of positron beams via a surface-plasmon wakefield`,
+    `Communications Physics (2026) <https://doi.org/10.1038/s42005-026-02716-2>`_
+
+.. [Filippov2026]
+
+    E. Filippov, M. Ehret, I. M. Vladisavlevici, J. L. Henares, J. A. Pérez-Hernández, C. Salgado-López, J. I. Apiñaniz, E. García-García, R. Hernandez-Martin1, D. De Luis1, P. Puyuelo-Valdes, L. Volpe, and G. Gatti,
+    `Spectral and spatial ion beam parameter optimization at petawatt laser facilities`,
+    `High Power Laser Science and Engineering 14, e41 (2026) <http://dx.doi.org/10.1017/hpl.2026.10136>`_
+
+.. [Shrivastav2026]
+
+    V. Shrivastav, M. K. Chettri, H. D. Singh, B. Singha, and R. Mukherjee,
+    `Suppression of two-stream and Weibel instabilities in ultra-relativistic electron–positron plasma`,
+    `Journal of Subatomic Particles and Cosmology 6, 100421 (2026) <https://doi.org/10.1016/j.jspc.2026.100421>`_
+
+.. [Geng2026]
+
+    X. S. Geng, M. A. Serebryakov, E. N. Nerush, A. S. Samsonov, I. Y. Kostyukov, and L. L. Ji,
+    `Self-seeded single-laser quantum electrodynamics cascades with a curved plasma mirror`,
+    `Matter and Radiation at Extremes 11, 057202 (2026) <https://doi.org/10.1063/5.0296339>`_
+
+.. [Laishram2026a]
+
+    M. Laishram, S. Basnet, and Y. D. Yoon,
+    `Kineclinic magnetogenesis in relativistic collisionless plasmas`,
+    `Physical Review Research 8, 023210 (2026) <https://doi.org/10.1103/m1yq-q8xw>`_
+
+.. [Hong2026]
+
+    W. Hong, P. He, T.-J. Zhang, S.-Y. Li, and P. Wang,
+    `High-sensitivity Methodologies to Detect Radio-band Gravitational Waves`,
+    `The Astrophysical Journal Supplement Series 284, 51 (2026) <https://doi.org/10.3847/1538-4365/ae593d>`_
+
+.. [Su2026]
+
+    W.‑Q. Su, C.‑W. Ma, X.‑G. Cao, G.‑Q. Zhang, and Y.‑T. Wang,
+    `GeV‑level γ‑ray and positron beams produced by collisions of multi‑PW laser on high‑energy electron beam`,
+    `Nuclear Science and Techniques 37, 157 (2026) <https://doi.org/10.1007/s41365-026-01994-3>`_
+
+.. [Kane2026]
+
+    G. Kane, P. Drobniak, A. Beck, S. Kazamias, V. Kubytskyi, M. Lenivenko, B. Lucas, F. Massimo, J. Serhal, A. Specka, and K. Cassou
+    `Surrogate models study for laser-plasma accelerator electron source design through numerical optimisation`,
+    `Machine Learning: Science and Technology 7, 3, 030502 (2026) <https://doi.org/10.1088/2632-2153/ae6603>`_
+
+.. [Massimo2026]
+
+    F. Massimo, I. Moulanier, A. Guerente, O. Khomyshyn, M. Masckala, T. L. Steyn, U. Schramm, A. Irman, and B. Cros
+    `Laser field reconstruction for the modeling of laser-plasma interaction in cylindrical geometry`,
+    `Physical Review E 113, 055211 (2026) <https://doi.org/10.1103/m1lt-wz5h>`_
+
+.. [Polanco-Rodríguez2026]
+
+    F. J. Polanco-Rodríguez, C. Krafft, and P. Savoini,
+    `Evidence of Langmuir/Z-mode Wave Decay into Z-mode Electromagnetic Radiation in the Solar Wind`,
+    `The Astrophysical Journal 1002, L35 (2026) <https://doi.org/10.3847/2041-8213/ae626f>`_
+
+.. [Demidov2026]
+
+    I. Demidov, Y. Lyubarsky, and U. Keshet,
+    `Cavitation instability in unmagnetized relativistic pair shocks`,
+    `Physical Review D 113, 023006 (2026) <https://doi.org/10.1103/qqvy-v4x7>`_
+
+.. [Majorosia2026]
+
+    S. Majorosia, N. A. M. Hafz, and Z. Lécz,
+    `High-order exponential solver method for particle-in-cell simulations`,
+    `Computer Physics Communications 322, 110054 (2026) <https://doi.org/10.1016/j.cpc.2026.110054>`_
+
+.. [Cai2026]
+
+    W. Cai, L. Zhang, X. Geng, Y. Hu, X. Zhang, and L. Ji,
+    `Laser-driven x-ray radiation from nanoarray–gas hybrid plasma target`,
+    `Physics of Plasmas 33, 053101 (2026) <https://doi.org/10.1063/5.0316728>`_
+
+.. [Xu2026b]
+
+    L. Xu, G. Liao, T. Xi, X. Lu, X. Zhang, J. Ruan, and Y. Li,
+    `Anomalous spectral redshift of intense terahertz pulses propagating in weakly ionized gases`,
+    `Physics of Plasmas 33, 053302 (2026) <https://doi.org/10.1063/5.0310252>`_
+
+.. [Maslarova2026]
+
+    D. Maslarova, A. Hansson, M. Luo, V. Horný, J. Ferri, I. Pusztai, and T. Fülöp,
+    `Batch Bayesian optimization of attosecond betatron pulses from laser wakefield acceleration`,
+    `Communications Physics 9, 92 (2026) <https://doi.org/10.1038/s42005-026-02542-6>`_
+
+.. [Timmis2026]
+
+    R. J. L. Timmis, C. R. J. Fitzpatrick, J. P. Kennedy, H. M. Huddleston, E. Denis, A. James, C. Baird, D. Symes, D. McGonegle, E. Atonga, H. Martin, J. Rebenstock, J. Neely, J. Lee, J. Redfern, N. Bourgeois, O. Finlay, R. Ruskov, S. Astbury, S. Hawkes, Z. Zhang, M. Zepf, K. Krushelnick, E. Gumbrell, P. P. Rajeev, M. Yeung, B. Dromey, and P. Norreys,
+    `Efficiency-optimized relativistic plasma harmonics for extreme fields`,
+    `Nature (2026)  <https://doi.org/10.1038/s41586-026-10400-2>`_
+
+.. [Jirka2026]
+
+    M. Jirka, J. Vabek, and S. V. Bulanov,
+    `QED cascade in multiple radially polarized laser pulse collision`,
+    `Plasma Physics and Controlled Fusion 68 052501 (2026) <https://doi.org/10.1088/1361-6587/ae60a3>`_
+
+.. [Xu2026a]
+
+    L. Xu, G. Liao, X. Zhang, J. Ruan, T. Xi, X. Lu, and Y. Li,
+    `Anomalous collisionally induced transparency`,
+    `Physical Review E 113, 045213 (2026) <https://doi.org/10.1103/strm-xs84>`_
+
+.. [Gagarin2026]
+
+    Iu. Gagarin, and Ph. Korneev,
+    `Laser-driven autoresonant acceleration of thermal electrons in plasma solenoid`,
+    `Physical Review E 113, 045204 (2026) <https://doi.org/10.1103/pxvc-2dgb>`_
+
+.. [Wen2026]
+
+    C. H. Wen, H. Peng, T. W. Huang, and C. T. Zhou ,
+    `Far-field radiation from laser-driven plasmas and electron beams: a time-domain approach`,
+    `The European Physical Journal D 80, 32 (2026) <https://doi.org/10.1140/epjd/s10053-026-01142-x>`_
+
+.. [Jikei2026]
+
+    T. Jikei, D. Grošelj, and L. Sironi,
+    `Magnetic Field Amplification and Particle Acceleration in Weakly Magnetized Transrelativistic Electron–Ion Shocks`,
+    `The Astrophysical Journal 998, 149 (2026) <https://doi.org/10.3847/1538-4357/ae3723>`_
+
+.. [Luo2026]
+
+    M. Luo, C. Riconda, A. Grassi, N. Wang, J. S. Wurtele, I. Pusztai, and T. Fülöp,
+    `Long-lasting plasma density structures utilizing tailored density profiles`,
+    `Matter and Radiation at Extremes 10, 057204 (2025) <https://doi.org/10.1063/5.0312402>`_
+
+.. [Maffini2026]
+
+    A. Maffini, K. Ambrogioni, D. Dellasega, M. Galbiati, M. S. G. de Magistris, F. Gatti, M. Iaccarino, C. Mallimaci, F. Mirani, Davide Orecchia, V. Russo, D. Vavassori, and M. Passoni
+    `Nanofoam in action: a versatile tool for laser-plasma interaction experiments`,
+    `Plasma Physics and Controlled Fusion 68, 3 (2026) <https://doi.org/10.1088/1361-6587/ae44c8>`_
+
+.. [Charbonnet2026]
+
+    K. J. Charbonnet, E. C. Nelson, and C. P. J. Barty,
+    `Structured light for laser-plasma ion lensing`,
+    `Physics of Plasmas 33, 033106 (2026) <https://doi.org/10.1063/5.0313041>`_
+
+.. [Dong2026]
+
+    Q. Dong, C.-Z. Li, C. Xie, Z.-D. Chen, D.-B. Zou, W. Luo, and T.-P. Yu,
+    `Alternative pairwise nuclear fusion optimization algorithm in arbitrarily weighted particle-in-cell simulations`,
+    `Nuclear Science and Techniques 37, 103, (2026) <https://doi.org/10.1007/s41365-026-01952-z>`_
+
+.. [Drobniak2026]
+
+    P. Drobniak, J. Serhal, M. P. Anania, E. Baynard, A. Beck, C. Bruni, A. Cauchois, G. Costa, L. Crincoli, D. Douillet, J. Gautier, J.-P. Goddet, C. Guyot, G. Iaquaniello, G. Kane, S. Kazamias, O. Kononenko, V. Kubytskyi, B. Lucas, A. Mahjoub, A. Maitrallain, O. Neveu, Y. Peinaud, M. Pittman, P. Rousseau, J. S. Ramírez Amado, A. Specka, C. Thaury, and K. Cassou,
+    `Validation of a Compact and Tunable Continuous Gas-Flow Laser-Plasma Target for Electron Beam Production Above 150 MeV`,
+    `Applied Sciences 6 (5), 2312 (2026) <https://doi.org/10.3390/app16052312>`_ 
+
+.. [Lytova2026]
+
+    M. Lytova, F. Fillion-Gourdeau, S. Vallières, S. Fourmaux, S. Payeur, F. Légaré, and S. MacLean,
+    `Generation of directed electron beams by tight focusing of an ultrashort IR laser in a near-critical plasma`,
+    `Physics of Plasmas 33, 013103 (2026) <https://doi.org/10.1063/5.0304934>`_
+
+.. [Xiao2026]
+
+    P. Xiao, A. Mousavi, Z. Wu, K. Liu and Y. Wu,
+    `Simulation of Energy Transfer From Magnetosonic Waves to High-Frequency EMIC Waves via Low-Energy Protons`,
+    `Journal of Geophysical Research: Space Physics, 131, e2025JA034614 (2026) <https://doi.org/10.1029/2025JA034614>`_
+
+.. [Yang2026a]
+
+    Y. Yang, S. Lu, Q. Lu, A. Guo and W. Li,
+    `Electron Energization in the Evolution of the Kelvin–Helmholtz Instability`,
+    `The Astrophysical Journal 997, 71 (2026) <https://doi.org/10.3847/1538-4357/ae2b70>`_
+
+.. [Francois2026]
+
+    M. François, M. E. Dieckmann, X. Ribeyre and E. d'Humières,
+    `The structure of shocks and contact discontinuities in unmagnetized plasma as a function of the electron-to-proton temperature ratio`,
+    `Physics of Plasmas 33, 012105 (2026) <https://doi.org/10.1063/5.0293079>`_
+
+.. [Andronic2026]
+
+    M. Andronic, M. Parvu and V. Horný,
+    `Optimising secondary particles and radiation sources from a highly efficient laser wakefield accelerator`,
+    `Plasma Physics and Controlled Fusion 68, 1 (2026) <https://doi.org/10.1088/1361-6587/ae3342>`_
+
+.. [Bukharskii2025c]
+
+    N. D. Bukharskii and P. A. Korneev,
+    `Efficient Guiding of Laser-Driven Proton Beam with Azimuthal Magnetic Fields Induced by Relativistic Discharge Pulse in Micro-Wire`,
+    `Plasma Physics Reports 51, 941–952  (2025) <https://doi.org/10.1134/S1063780X2560330X>`_
+
+.. [Bukharskii2025b]
+
+    N. D. Bukharskii and P. A. Korneev,
+    `Conversion of Intense Laser Pulses to Electromagnetic Fields of Terahertz and Sub-Terahertz Ranges Using Extended Targets`,
+    `Radiophysics and Quantum Electronics 68, 218–230 (2025) <https://doi.org/10.1007/s11141-026-10453-3>`_
+
+.. [Dmitriev2025]
+
+    E. O. Dmitriev and P. A. Korneev,
+    `Transfer of Angular Orbital Momentum of a Structured Laser Pulse to an Ensemble of Charged Particles`,
+    `Radiophysics and Quantum Electronics 67, 799–813 (2025) <https://doi.org/10.1007/s11141-025-10419-x>`_
+
+.. [Spadova2025]
+
+    A. Špádová, P. Valenta, S. Lorenz, M. Nevrkla, J. Nejdl, G. M. Grittani and S. V. Bulanov,
+    `Toward controlling electron beam charge with nanoparticle-assisted laser wakefield accelerators`,
+    `Physics of Plasmas 32, 123104 (2025) <https://doi.org/10.1063/5.0295050>`_
+
+.. [Wang2025b]
+
+    P. Wang, J. Xu, G. Zhang, X. Deng, Y. Wang, Z. Ma, C. Fu, L. Fan, Q. Wang, T. Xu, L. Ji, R. Xu, J. Li, X. Lu, B. Shen, Y. Liu, W. Yin, X. Geng, H. Zhang, Y. Leng, R. Li and Y.-G. Ma,
+    `Proton–boron fusion in femtosecond-laser-irradiated nanowire array target`,
+    `Physics of Plasmas 32, 102702 (2025) <https://doi.org/10.1063/5.0284502>`_
 
 .. [Horny2025b]
 
-    V. Horný, V. and D. Doria,
+    V. Horný, and D. Doria,
     `Multi-PW laser–driven proton acceleration using a plasma-lens target`,
     `Scientific Reports (2025) <https://doi.org/10.1038/s41598-025-29793-7>`_
 
@@ -62,7 +494,7 @@ Following is the distribution of these topics in the listed publications up to N
     C. Caizergues, E. d'Humières, D. Raffestin, M. Tosca, L. Giuffrida, A. Morace, D. Batani and Ph. D. Nicolaï,
     `Enhanced proton–boron fusion yield with advanced target geometries under direct laser illumination`,
     `Physics of Plasmas 32, 123101 (2025) <https://doi.org/10.1063/5.0292198>`_
-       
+
 .. [Nelson2025]
 
     Eric C. Nelson, K. J. Charbonnet, T. Reutershan, H. H. Effarah and C. P. J. Barty,
@@ -74,25 +506,25 @@ Following is the distribution of these topics in the listed publications up to N
     R. Ul Haq, M. Rezaei-Pandari, X. Xie, X. Liang, M. Sun, P. Zhu, Z. Lu, G. Zhang, L. Li, H. Xue, N. A. M. Hafz and J. Zhu,
     `Multi-GeV electron beam generation via two-stage laser wakefield acceleration`,
     `Scientific Reports volume 15, 42290 (2025) <https://doi.org/10.1038/s41598-025-22766-w>`_
-       
+
 .. [Azizian2025]
 
     F. Azizian,  A. Hasanbeigi, M. J. Jafari and S. Rezaei,
     `Pre-plasma shaping via picosecond laser contrast: A hybrid simulation study of proton acceleration in TNSA`,
     `Physics of Plasmas 32, 113104 (2025) <https://doi.org/10.1063/5.0294627>`_
 
-.. [Shou2025]
+.. [Shou2025b]
 
     Y.Shou, Z. Gong, K. H. Pae, J. W. Yoon, J. H. Sung, S. K. Lee, S. Y. Kim, S. H. Kim, X. Wu, X. Yan, I. W. Choi and C. H. Nam,
     `Proton Acceleration Associated with Sheet Crossing in Petawatt-Laser-Irradiated Nanometer Foils`,
     `Physical Review Letters 135, 215002 (2025) <https://doi.org/10.1103/8lmb-x3ss>`_
-       
+
 .. [Lecz2025]
 
     Z. Lécz, S. Majorosi and N. A. M. Hafz,
     `Single-mode laser guiding in non-parabolic plasma channels for high-energy electron acceleration`,
     `Plasma Physics and Controlled Fusion 67, 115015 (2025) <https://doi.org/10.1088/1361-6587/ae1706>`_
-       
+
 .. [Guerroudj2025]
 
     D. Guerroudj, A. Debayle, A. Calisti, P.-E. Masson-Laborde, J. Rosato and S. Ferri,
@@ -109,13 +541,7 @@ Following is the distribution of these topics in the listed publications up to N
     H. Yu,  J. Fang,
     `Particle Acceleration along Magnetic Fields as the Origin of Ear-like Structures in Supernova Remnants`,
     `Monthly Notices of the Royal Astronomical Society staf1654 (2025) <https://doi.org/10.1093/mnras/staf1654>`_
-     
-.. [Wang2025]
 
-    P. Wang, J. Xu, G. Zhang, X. Deng, Y. Wang, Z. Ma, C. Fu, L. Fan, Q. Wang, T. Xu, L. Ji, R. Xu, J. Li, X. Lu, B. Shen, Y. Liu, W. Yin, X. Geng, H. Zhang, Y. Leng, R. Li and Y.-G. Ma,
-    `Proton–boron fusion in femtosecond-laser-irradiated nanowire array target`,
-    `Physics of Plasmas 32, 102702 (2025) <https://doi.org/10.1063/5.0284502>`_
-       
 .. [Korneev2025]
 
     Ph. Korneev, N. D. Bukharskii, I. V. Kochetkov, M. Ehret, Y. Abe, K. F. F. Law, S. Fujioka, G. Schaumann and B. Zielbauer,
@@ -127,31 +553,31 @@ Following is the distribution of these topics in the listed publications up to N
     C. Aparajit, A. Choudhary, A. Dulat, M. Grech, S. Marini, A. D. Lad, Y. M. Ved, M. Raynaud, C. Riconda and G. Ravindra Kumar,
     `Role of femtosecond prestructure of intense harmonic pulses in relativistic laser-solid interactions`,
     `Physical Review Letters 7, L032063 (2025) <https://doi.org/10.1103/PhysRevResearch.7.L032063>`_
-       
+
 .. [Mironov2025]
 
     A. A. Mironov, S. S. Bulanov, A. Di Piazza, M. Grech, L. Lancia, S. Meuren, J. Palastro, C. Riconda, H. G. Rinderknecht, P. Tzeferacos and G. Gregori,
     `Testing strong-field QED with the avalanche precursor`,
     `Physics of Plasmas 32, 093302 (2025) <https://doi.org/10.1063/5.0283438>`_
-       
+
 .. [Marques2025]
 
     J.-R. Marquès, F. Pérez, P. Loiseau, L. Lancia, C. Briand, S. Depierreux, M. Grech and C. Riconda,
     `Experimental Evidence of Stimulated Raman Rescattering in Laser-Plasma Interaction`,
     `Physical Review Letters 135, 105101 (2025) <https://doi.org/10.1103/r7th-rq38>`_
-       
+
 .. [Capdessus2025]
 
     R. Capdessus, C. Ruyer, A. Debayle, P. Loiseau and P. E. Masson-Laborde,
     `Influence of Collisional Effects on Ion-Acoustic Wave Properties in Non-Maxwellian Laser-Driven Plasmas`,
-    `Physical Review Letters 135, 125101 (2025) <https://doi.org/10.1103/yycm-f8l7>`_   
+    `Physical Review Letters 135, 125101 (2025) <https://doi.org/10.1103/yycm-f8l7>`_
 
 .. [Gebhard2025]
 
     J. Gebhard, P. Hilz, F. Balling, J. Kalis, M. Speicher, L. Doyle, A. Sävert, G. Schäfer, P. Khademi, B. Liu, M. Zepf and J. Schreiber,
     `Efficient laser-plasma acceleration of protons via near-critical mass limited targets`,
     `Physical Review E 112, 035204 (2025) <https://doi.org/10.1103/z7y1-1zbz>`_
-       
+
 .. [Rakeeb2025]
 
     S. Rakeeb, S. Dam, A. Parab, A. D. Lad, Y. M. Ved and G. R. Kumar,
@@ -175,13 +601,13 @@ Following is the distribution of these topics in the listed publications up to N
     P. Martin, M. Borghesi and S. Kar,
     `Characteristics of neutron beams from deuterated targets irradiated by intense sub-ps lasers`,
     `Physical Review Research 7, 033178 (2025) <https://doi.org/10.1063/5.0240578>`_
-    
+
 .. [Corobean2025a]
 
     B. Corobean, V. Horný, A. Pukhov, E. d’Humières, D. Doria, C. A. Ur, P. Tomassini,
     `Laser–plasma acceleration of quasi-monoenergetic carbon ion beams with the “peeler” scheme`,
     `Matter and Radiation at Extremes 10, 057204 (2025) <https://doi.org/10.1063/5.0273104>`_
-       
+
 .. [Krafft2025]
 
     C. Krafft, A. S. Volokitin, F. J. Polanco-Rodríguez and P. Savoini,
@@ -196,9 +622,9 @@ Following is the distribution of these topics in the listed publications up to N
 
 .. [Tosca2025]
 
-    M. Tosca, D. Batani, L. Giuffrida, P. Nicolai, C. Caizergues, D. Margarone, D. Raffestin, E. Filippov, S. Pikuz, K. L. Batani, Q. Cai, S. Mateti, Y. Chen, K. Yamanoi and A. Morace,
+    M. Tosca, D. Batani, L. Giuffrida, P. Nicolai, C. Caizergues, D. Margarone, D. Raffestin, E. Filippov, S. Pikuz, K. L. Batani, Q. Cai, S. Mateti, Y. Chen, K. Yamanoi, and A. Morace,
     `Hydrogen boron fusion in confined geometries`,
-    `High Power Laser Science and Engineering (2025) <https://doi.org/10.1017/hpl.2025.10055>`_
+    `High Power Laser Science and Engineering 13, e72(2025) <https://doi.org/10.1017/hpl.2025.10055>`_
 
 .. [Bouchard2025]
 
@@ -208,7 +634,7 @@ Following is the distribution of these topics in the listed publications up to N
 
 .. [Annenkov2025]
 
-    V. Annenkov, C. Krafft, A. Volokitin and P. Savoini, 
+    V. Annenkov, C. Krafft, A. Volokitin and P. Savoini,
     `Statistical properties of beam-driven upper-hybrid wave turbulence in the solar wind`,
     `Astronomy and Astrophysics 699, L6 (2025) <https://doi.org/10.1051/0004-6361/202555087>`_
 
@@ -223,7 +649,7 @@ Following is the distribution of these topics in the listed publications up to N
     M. J. Quin, A. Di Piazza, Ç. Erciyes, C. H. Keitel and M. Tamburini,
     `Broadband coherent XUV light from e−/e+ microbunching in an intense laser pulse`,
     `Communications Physics 8, 282 (2025) <https://doi.org/10.1038/s42005-025-02209-8>`_
-       
+
 .. [Liu2025b]
 
     R. Liu, C. Pan, S. Rykovanov, J. Bin and J. Wang,
@@ -240,7 +666,7 @@ Following is the distribution of these topics in the listed publications up to N
 
     M. Baraka, O. Le Contel, P. Canu, S. W. Alqeeq, J. Dargent, A. Beck, G. Cozzani, A. Retinò, T. Chust, L. Mirioni, S. Toledo-Redondo, M. Akhavan-Tafti, R. Bandyopadhyay, A. Chasapis, C. Norgren, Y. Khotyaintsev, N. Ahmadi, H. Y. Wei, D. Fischer, D. J. Gershman, J. L. Burch, R. B. Torbert, B. L. Giles, S. A. Fuselier, R. E. Ergun, P.-A. Lindqvist, C. T. Russell, R. J. Strangeway and K. R. Bromund,
     `MMS Analysis of a Dayside Compressed Magnetospheric Separatrix in the Presence of Cold Ions and a Moderate Guide Field`,
-    `Journal of Geophysical Research: Space Physics, 130, 4 (2025) <https://doi.org/10.1029/2024JA033234>`_
+    `Journal of Geophysical Research: Space Physics, 130, e2024JA033234 (2025) <https://doi.org/10.1029/2024JA033234>`_
 
 .. [Ye2025]
 
@@ -284,9 +710,9 @@ Following is the distribution of these topics in the listed publications up to N
     `Effect of Background Magnetic Field on Ion Weibel Instability With High-Intensity Short-Pulse Lasers`,
     `Contributions to Plasma Physics 0:e70017 (2025) <https://doi.org/10.1002/ctpp.70017>`_
 
-.. [Wang2025]
+.. [Wang2025a]
 
-    P.-T. Wang, X.-S. Geng, G.-Q. Zhang, L.-L. Ji and Y.-G. Ma ,
+    P.-T. Wang, X.-S. Geng, G.-Q. Zhang, L.-L. Ji and Y.-G. Ma,
     `Laser-driven micro-pinch: a pathway to ultra-intense neutrons`,
     `Nuclear Science and Techniques 36, 108, (2025) <https://link.springer.com/article/10.1007/s41365-025-01738-9>`_
 
@@ -301,7 +727,6 @@ Following is the distribution of these topics in the listed publications up to N
     T. V. Liseykina, E. E. Peganov and S. V. Popruzhenko
     `Probing the radiation-dominated regime of laser-plasma interaction in multibeam configurations of petawatt lasers`,
     `Physical Review E 111, 045212 (2025) <https://doi.org/10.1103/PhysRevE.111.045212>`_
-       
 
 .. [Takizawa2025]
 
@@ -338,7 +763,7 @@ Following is the distribution of these topics in the listed publications up to N
     K. J. Charbonnet, E. C. Nelson, T. Reutershan and C. P. J. Barty,
     `Computational methods for focused arbitrary laser fields in plasma simulations`,
     `Physics of Plasmas 32, 043901 (2025) <https://doi.org/10.1063/5.0250718>`_
-       
+
 .. [Do2025]
 
     H. T. B. Do, G. K. Ngirmang, L. Wu and M. Bosman,
@@ -375,7 +800,7 @@ Following is the distribution of these topics in the listed publications up to N
     `Generating high-current quasi-monoenergetic MeV ions via laser-driven TNSA-based dechirp`,
     `Physics of Plasmas 32, 033104 (2025) <https://doi.org/10.1063/5.0241345>`_
 
-.. [Bukharskii2025]
+.. [Bukharskii2025a]
 
     N. Bukharskii and Ph. Korneev,
     `Formation of propagating current pulses on extended surfaces under grazing irradiation with relativistically intense ultrashort laser pulses`,
@@ -383,13 +808,13 @@ Following is the distribution of these topics in the listed publications up to N
 
 .. [Guo2025]
 
-    A. Guo, Q. Lu, S. Lu, X. Gao and Z. Yang,
+    A. Guo, Q. Lu, S. Lu, X. Gao, and Z. Yang,
     `Electron Beams Generated by the Electron Kelvin‐Helmholtz Instability at a Quasi‐Perpendicular Shock`,
     `Geophysical Research Letters, 52, e2024GL114425 (2025) <https://doi.org/10.1029/2024GL114425>`_
 
 .. [Yu2025a]
 
-    Q. Yu, Y. Zhang, Q. Kong and S. Kawata, 
+    Q. Yu, Y. Zhang, Q. Kong, and S. Kawata, 
     `Step-like concave retroreflector for single pulse Compton backscattering`,
     `Optics Express 33, 5, 10660-10673 (2025) <https://doi.org/10.1364/OE.542382>`_
 
@@ -417,7 +842,7 @@ Following is the distribution of these topics in the listed publications up to N
     `Acceleration and focusing of multispecies ion beam using a converging laser-driven shock`,
     `Physical Review E 111, 025203 (2025) <https://doi.org/10.1103/PhysRevE.111.025203>`_
 
-.. [Shou2025]
+.. [Shou2025a]
 
     Y. Shou, X. Wu, K. H. Pae, G.-E. Ahn, S. Y. Kim, S. H. Kim, J. W. Yoon, J. H. Sung, S. K. Lee, Z. Gong, X. Yan, I. W. Choi and C. H. Nam, 
     `Laser-driven proton acceleration beyond 100 MeV by radiation pressure and Coulomb repulsion in a conduction-restricted plasma`,
@@ -427,7 +852,7 @@ Following is the distribution of these topics in the listed publications up to N
 
     K. L. Batani, M. R. D. Rodrigues, A. Bonasera, M. Cipriani, F. Consoli, F. Filippi, M. Scisciò, L. Giuffrida, V. Kantarelou, S. Stancek, R. Lera, J.A. Pérez-Hernández, L. Volpe, E. TurcuX, M. Passoni, D. Vavassori, D. Dellasega, A. Maffini, M. Huault, H. Larreur, L. Sayo, T. Carriere, P. Nicolai, D. Raffestin, D. Singappuli and D. Batani, 
     `Generation of radioisotopes for medical applications using high-repetition, high-intensity lasers`,
-    `High Power Laser Science and Engineering (2025)  <https://doi.org/10.1017/hpl.2024.92>`_
+    `High Power Laser Science and Engineering 13, e11 (2025)  <https://doi.org/10.1017/hpl.2024.92>`_
 
 .. [Vladisavlevici2025]
 
@@ -496,13 +921,13 @@ Following is the distribution of these topics in the listed publications up to N
     M. Pouyez, A. A. Mironov, T. Grismayer, A. Mercuri-Baron, F. Perez, M. Vranic, C. Riconda, and M. Grech,
     `Multiplicity of electron- and photon-seeded electromagnetic showers at multipetawatt laser facilities`,
     `Physical Review E 110, 065208, (2024) <https://doi.org/10.1103/PhysRevE.110.065208>`_
-    
+
 .. [Zhang2024]
 
     J.-Y. Zhang, D. Wu, H.-Y. Lan, H.-G. Lu, J.-X. Liu, J.-F. Lv, M.-Z. Wang, and X.-Q. Yan,
     `Generation of medical isotopes` :math:`~^{47}` `Sc,` :math:`^{67}` `Cu through laser-induced (` :math:`\gamma`, `p) reaction`,
     `Nuclear Science and Techniques 35, 206, (2024) <https://link.springer.com/article/10.1007/s41365-024-01550-x>`_
-       
+
 .. [Yoon2024b]
 
     Y. D. Yoon, T. E. Moore, D. E. Wendel , M. Laishram, and G. S. Yun,
@@ -539,7 +964,7 @@ Following is the distribution of these topics in the listed publications up to N
     `Laser polarization control of ionization-injected electron beams and x-ray radiation in laser wakefield accelerators`,
     `Plasma Physics and Controlled Fusion 66, 085001 (2024) <http://dx.doi.org/10.1088/1361-6587/ad5379>`_
 
-.. [Yao2024]
+.. [Yao2024b]
 
     W. Yao, R. Lelièvre, T. Waltenspiel, I. Cohen, A. Allaoua, P. Antici, A. Beck, E. Cohen, X. Davoine, E. d’Humières, Q. Ducasse, E. Filippov, C. Gautier, L. Gremillet, P. Koseoglou, D. Michaeli, D. Papadopoulos, S. Pikuz, I. Pomerantz, F. Trompier, Y. Yuan, F. Mathieu and Julien Fuchs,
     `Enhanced Energy, Conversion Efficiency and Collimation of Protons Driven by High-Contrast and Ultrashort Laser Pulses`,
@@ -551,7 +976,7 @@ Following is the distribution of these topics in the listed publications up to N
     `Angular momentum gain by electrons under the action of intense structured light`,
     `Physical Review A 110, 013514 (2024) <http://dx.doi.org/10.1103/PhysRevA.110.013514>`_
 
-.. [Yu2024]
+.. [Yu2024b]
 
     H. Yu, Q. Xia and Jun Fang,
     `Nonthermal Acceleration of Electrons, Positrons, and Protons at a Nonrelativistic Quasi-parallel Collisionless Shock`,
@@ -598,25 +1023,25 @@ Following is the distribution of these topics in the listed publications up to N
     H. L. Kang, Y. D. Yoon, M.-H. Cho and G. S. Yun,
     `Fast nonlinear scattering of runaway electron beams through resonant interactions with plasma waves`,
     `Nuclear Fusion 64, 10 (2024) <https://doi.org/10.1088/1741-4326/ad6ce6>`_
-       
+
 .. [Gonzalez-Izquierdo2024]
 
     B. Gonzalez-Izquierdo, P. Fischer, M. Touati, J. Hartmann, M. Speicher, V. Scutelnic, G. Bodini, A. Fazzini, M. M. Guenther, A. K. Haerle, K. Kenney, E. Schork, S. Bruce, M. Spinks, H. J. Quevedo, A. Helal, M. Medina, E. Gaul, H. Ruhl, M. Schollmeier, S. Steinke, and G. Korn,
     `Efficient laser-driven proton acceleration from a petawatt contrast-enhanced second harmonic mixed-glass laser system`,
     `Physics of Plasmas 31, 083105 (2024) <https://doi.org/10.1063/5.0191366>`_
-       
+
 .. [Ma2024]
 
     Z. Ma, Y. Wang, Y. Yang, Y. Wang, K. Zhao, Y. Li, C. Fu, W. He, Y. Ma,
     `Simulation of nuclear isomer production in laser-induced plasma`,
     `Matter and Radiation at Extremes 9, 055201 (2024) <https://doi.org/10.1063/5.0212163>`_
-       
+
 .. [Kleij2024]
 
     P. S. Kleij, S. Marini, M. Caetano de Sousa, M. Grech, C. Riconda, M. Raynaud,
     `Photon emission and radiation reaction effects in surface plasma waves in ultra-high intensities`,
     `Physics of Plasmas 31, 072111 (2024) <https://doi.org/10.1063/5.0209316>`_
-       
+
 .. [Ghizzo2024]
 
     A. Ghizzo, D. Del Sarto, H. Betar,
@@ -695,7 +1120,7 @@ Following is the distribution of these topics in the listed publications up to N
     `Electron acceleration and x-ray generation from near-critical-density carbon nanotube foams driven by moderately relativistic lasers`,
     `Physics of Plasmas 31, 043108 (2024) <https://doi.org/10.1063/5.0202843>`_
 
-.. [Yao2024]
+.. [Yao2024a]
 
     W. Yao, M. Nakatsutsumi, S. Buffechoux, P. Antici, M. Borghesi, A. Ciardi, S. N. Chen, E. d’Humières, L. Gremillet, R. Heathcote, V. Horný, P. McKenna, M. N. Quinn, L. Romagnani, R. Royle,  G. Sarri, Y. Sentoku, H.-P. Schlenvoigt, T. Toncian, O. Tresca, L. Vassura, O. Willi, J. Fuchs,
     `Optimizing laser coupling, matter heating, and particle acceleration from solids using multiplexed ultraintense lasers`,
@@ -713,7 +1138,7 @@ Following is the distribution of these topics in the listed publications up to N
     `Electrostatic Wave Decay in the Randomly Inhomogeneous Solar Wind`,
     `The Astrophysical Journal Letters, 964, L30 (2024) <https://doi.org/10.3847/2041-8213/ad3449>`_
 
-.. [Yu2024]
+.. [Yu2024a]
 
      J. Yu, J. Zhong, Y. Ping, and W. An, 
      `Numerical study of the suppression of magnetic reconnection onset with injected plasma`,
@@ -729,7 +1154,7 @@ Following is the distribution of these topics in the listed publications up to N
 
     M. Ehret, J. Cikhardt, P. Bradford, I.-M. Vladisavlevici, T. Burian, D. de Luis, J. L. Henares, R. H. Martín, J. I. Apinaniz, R. Lera, J. A. Pérez-Hernández, J. J. Santos, and G. Gatti, 
     `High-repetition-rate source of nanosecond duration kA-current pulses driven by relativistic laser pulses`,
-    `High Power Laser Science and Engineering (2024) <https://doi.org/10.1017/hpl.2024.14>`_
+    `High Power Laser Science and Engineering 12, e33 (2024) <https://doi.org/10.1017/hpl.2024.14>`_
        
 .. [Cai2024]
 
@@ -801,7 +1226,7 @@ Following is the distribution of these topics in the listed publications up to N
 
     S. Bhadoria, M. Marklund and C. H. Keitel,
     `Energy enhancement of laser-driven ions by radiation reaction and Breit-Wheeler pair production in the ultra-relativistic transparency regime`,
-    `High Power Laser Science and Engineering (2023) <https://www.cambridge.org/core/journals/high-power-laser-science-and-engineering/article/energy-enhancement-of-laserdriven-ions-by-radiation-reaction-and-breitwheeler-pair-production-in-the-ultrarelativistic-transparency-regime/EE3DB62B65E6AABFD1801875C20C2DFD>`_
+    `High Power Laser Science and Engineering 12, e7 (2023) <https://www.cambridge.org/core/journals/high-power-laser-science-and-engineering/article/energy-enhancement-of-laserdriven-ions-by-radiation-reaction-and-breitwheeler-pair-production-in-the-ultrarelativistic-transparency-regime/EE3DB62B65E6AABFD1801875C20C2DFD>`_
 
 .. [Diab2023]
 
@@ -843,7 +1268,7 @@ Following is the distribution of these topics in the listed publications up to N
 
     J. Cai, Y. Shou, Y. Geng, L. Han, X. Xu, S. Wen, B. Shen, J. Yu and X. Yan
     `Extremely powerful and frequency-tunable terahertz pulses from a table-top laser-plasma wiggler`,
-    `High Power Laser Science and Engineering (2023) <https://www.cambridge.org/core/journals/high-power-laser-science-and-engineering/article/extremely-powerful-and-frequencytunable-terahertz-pulses-from-a-tabletop-laserplasma-wiggler/4E93CDD2F494C44A799266AB3E62277F>`_
+    `High Power Laser Science and Engineering 11, e90 (2023) <https://www.cambridge.org/core/journals/high-power-laser-science-and-engineering/article/extremely-powerful-and-frequencytunable-terahertz-pulses-from-a-tabletop-laserplasma-wiggler/4E93CDD2F494C44A799266AB3E62277F>`_
        
 .. [Jirka2023]
 
@@ -856,13 +1281,13 @@ Following is the distribution of these topics in the listed publications up to N
     A. Guo, Q. Lu, S. Lu, S. Wang and R. Wang,
     `Properties of Electron-scale Magnetic Reconnection at a Quasi-perpendicular Shock`,
     `The Astrophysical Journal 955, 1 (2023) <https://doi.org/10.3847/1538-4357/acec48>`_
-       
+
 .. [Si2023]
 
     M. Si, Y. Huang, M. Ruan, B. Shen, Z. Xu, T. Yu, X. Wang and Y. Chen,
     `Relativistic-guided stable mode of few-cycle 20 micron level infrared radiation`,
     `Optics Express 31, 24, 40202-40209 (2023) <https://doi.org/10.1364/OE.503814>`_
-       
+
 .. [Vallieres2023]
 
     S. Vallières, J. Powell, T. Connell, M. Evans, M. Lytova, F. Fillion-Gourdeau, S. Fourmaux, S. Payeur, P. Lassonde, S. MacLean, and F. Légaré,
@@ -880,7 +1305,7 @@ Following is the distribution of these topics in the listed publications up to N
     A. Maffini, F. Mirani, M. Galbiati, K. Ambrogioni, F. Gatti, M. S. G. De Magistris, D. Vavassori, D. Orecchia, D. Dellasega, V. Russo, M. Zavelani-Rossi and M. Passoni,
     `Towards compact laser-driven accelerators: exploring the potential of advanced double-layer targets`,
     `EPJ Techniques and Instrumentation 10, 15 (2023) <https://doi.org/10.1140/epjti/s40485-023-00102-8>`_
-       
+
 .. [Guskov2023]
 
     S. Yu. Gus'kov, Ph. Korneev, and M. Murakami,
@@ -892,72 +1317,72 @@ Following is the distribution of these topics in the listed publications up to N
     M. Rezaei-Pandari, M. Mirzaie, C. I. Hojbota, T. G. Pak, S. B. Kim, G. W. Lee, R. Massudi, A. R. Niknam, S. K. Lee, K.-Y. Kim, and C. H. Nam,
     `Laser Wakefield Electron Acceleration with Polarization-Dependent Ionization Injection`,
     `Physical Review Applied 20, 034026 (2023) <http://dx.doi.org/10.1103/PhysRevApplied.20.034026>`_
-    
+
 .. [Jonnerby2023]
 
       J. Jonnerby, A. von Boetticher, J. Holloway, L. Corner, A. Picksley, A. J. Ross, R. J. Shalloo , C. Thornton, N. Bourgeois, R. Walczak, and S. M. Hooker,
       `Measurement of the decay of laser-driven linear plasma wakefields`,
       `Physical Review E 108, 055211  (2023) <https://link.aps.org/doi/10.1103/PhysRevE.108.055211>`_
-         
+
 .. [Drobniak2023]
 
       P. Drobniak, E. Baynard, C. Bruni, K. Cassou, C. Guyot, G. Kane, S. Kazamias, V. Kubytskyi, N. Lericheux, B. Lucas, M. Pittman, F. Massimo, A. Beck, A. Specka, P. Nghiem, and D. Minenna,
       `Random scan optimization of a laser-plasma electron injector based on fast particle-in-cell simulations`,
       `Physical Review Accelerators and Beams 26, 091302 (2023) <https://doi.org/10.1103/PhysRevAccelBeams.26.091302>`_
-      
+
 .. [Bukharskii2023]
 
        N. Bukharskii and Ph. Korneev,
        `Intense widely controlled terahertz radiation from laser-driven wires`,
        `Matter and Radiation at Extremes 8, 044401 (2023) <https://doi.org/10.1063/5.0142083>`_
-      
+
 .. [Schmitz2023]
 
      B. Schmitz, D. Kreuter, and O. Boine-Frankenheim,
      `Modeling of a Liquid Leaf Target TNSA Experiment Using Particle-In-Cell Simulations and Deep Learning`,
      `Laser and Particle Beams, 2868112 (2023) <https://doi.org/10.1155/2023/2868112>`_
-     
+
 .. [Paschke_Bruehl2023]
 
     F. Paschke-Bruehl, M. Banjafar, M. Garten, L. G. Huang, B. E. Marré, M. Nakatsutsumi, L. Randolph, T. E. Cowan, U. Schramm and T. Kluge,
     `Heating in multi-layer targets at ultra-high intensity laser irradiation and the impact of density oscillation`,
     `New Journal of Physics 25 (2023) <https://doi.org/10.1088/1367-2630/accdfa>`_
-    
+
 .. [Vladisavlevici2023]
 
     I. M. Vladisavlevici, D. Vizman and E. d'Humières,
     `Theoretical investigation of the interaction of ultra-high intensity laser pulses with near critical density plasmas`,
     `Plasma Physics and Controlled Fusion 65, 4 (2023) <https://doi.org/10.1088/1361-6587/acbe63>`_
-       
+
 .. [Gao2023]
 
     X. Gao,
     `Ionization dynamics of sub-micrometer-sized clusters in intense ultrafast laser pulses`,
     `Physics of Plasmas 30, 052102 (2023) <https://doi.org/10.1063/5.0143356>`_
-    
+
 .. [Krafft2023]
 
     C. Krafft and P. Savoini,
     `Dynamics of Two-dimensional Type III Electron Beams in Randomly Inhomogeneous Solar Wind Plasmas`,
     `The Astrophysical Journal 949,  1 (2023) <https://doi.org/10.3847/1538-4357/acc1e4>`_
-    
+
 .. [Hadjikyriacou2023]
 
      A. Hadjikyriacou, J. Psikal, L. Giuffrida and M. Kucharik,
      `Novel approach to TNSA enhancement using multi-layered targets—a numerical study`,
      `Plasma Physics and Controlled Fusion 65, 8 (2023) <https://doi.org/10.1088/1361-6587/acdc51>`_
-     
+
 .. [Ghizzo2023]
 
     A. Ghizzo, D. Del Sarto, and H. Betar,
     `Collisionless Heating Driven by Vlasov Filamentation in a Counterstreaming Beams Configuration`,
     `Physical Review Letters 131, 035101 (2023) <https://doi.org/10.1103/PhysRevLett.131.035101>`_
-     
+
 .. [Yang2023]
 
    T. Yang, Z. Guo, Y. Yan, M. Wu, Y. Xia, Q. He, H. Cheng, Y. Li, Y. Fang, Y. Zhao, X. Yan and C. Lin,
    `Measurements of Plasma Density Profile Evolutions with Channel-guided Laser`,
-   `High Power Laser Science and Engineering pp. 1-15 (2023) <https://doi.org/10.1017/hpl.2023.50>`_
+   `High Power Laser Science and Engineering 11, e85 (2023) <https://doi.org/10.1017/hpl.2023.50>`_
 
 .. [Yao2023]
 
@@ -1054,20 +1479,20 @@ Following is the distribution of these topics in the listed publications up to N
     M. Jirka, P. Sasorov and S. V. Bulanov,
     `New and old physics in the interaction of a radiating electron with the extreme electromagnetic field`,
     `Physical Review D 105, 113004 (2022) <https://doi.org/10.1103/PhysRevD.105.113004>`_
-        
+
 .. [Geng2022]
 
     X. Geng, L. Ji and B. Shen,
     `Quasimonochromatic Bright Gamma-ray Generation from Synchronized Compton Scattering via Azimuthal Spatial-Temporal Coupling`,
     `Physical Review Applied 17, 024055 (2022) <https://doi.org/10.1103/PhysRevApplied.17.024055>`_
-              
+
 .. [Yan2022]
 
     X. Yan, Y. Wu, X. Geng, H. Zhang, B. Shen and L. Ji,
     `Generation of polarized proton beams with gaseous targets from CO2-laser-driven collisionless shock acceleration`,
     `Physics of Plasmas 29, 053101 (2022) <https://doi.org/10.1063/5.0084870>`_
 
-.. [Chen2022]
+.. [Chen2022b]
 
     Q. Chen, D. Maslarova, J. Wang, S. X. Lee, V. Horný and D. Umstadter,
     `Transient Relativistic Plasma Grating to Tailor High-Power Laser Fields, Wakefield Plasma Waves, and Electron Injection`,
@@ -1078,7 +1503,7 @@ Following is the distribution of these topics in the listed publications up to N
      P. B. Glek and A. M. Zheltikov,
      `Enhanced coherent transition radiation from midinfrared‐laser‐driven microplasmas`,
      `Scientific Reports 12, 7660 (2022) <https://doi.org/10.1038/s41598-022-10614-0>`_
-               
+
 .. [Margarone2022]
 
      D. Margarone, J. Bonvalet, L. Giuffrida, A. Morace, V. Kantarelou, M. Tosca, D. Raffestin, P. Nicolai, A. Picciotto, Y. Abe, Y. Arikawa, S. Fujioka, Y. Fukuda, Y. Kuramitsu, H. Habara and D. Batani,
@@ -1097,7 +1522,7 @@ Following is the distribution of these topics in the listed publications up to N
      `Cross-beam energy transfer between spatially smoothed laser beams`,
      `Physics of Plasmas 29, 112112 (2022) <https://doi.org/10.1063/5.0109511>`_
           
-.. [Chen2022]
+.. [Chen2022a]
 
      Q. Chen, D. Maslarova, J. Wang, S. Li, and D. Umstadter,
      `Injection of electron beams into two laser wakefields and generation of electron rings`,
@@ -1151,7 +1576,6 @@ Following is the distribution of these topics in the listed publications up to N
     `Direct laser acceleration of electrons from a plasma mirror by an intense few-cycle Laguerre–Gaussian laser and its dependence on the carrier-envelope phase`,
     `Plasma Physics and Controlled Fusion 64, 055013 (2022) <http://dx.doi.org/10.1088/1361-6587/ac5a0a>`_
 
-      
 .. [Zhang2022a]
 
    C.-W. Zhang, Y.-X. Zhu, J.-F. Lu and B.-S. Xie,
@@ -1211,7 +1635,7 @@ Following is the distribution of these topics in the listed publications up to N
   C. Davidson, Z.-M. Sheng, T. Wilson and P. McKenna,
   `Theoretical and computational studies of the Weibel instability in several beam–plasma interaction configurations`,
   `Journal of Plasma Physics 88, 905880206 (2022) <http://dx.doi.org/10.1017/S0022377822000253>`_
-  
+
 .. [Glek2022]
 
   P. B. Glek and A. M. Zheltikov,
@@ -1261,13 +1685,13 @@ Following is the distribution of these topics in the listed publications up to N
   B. T. Spiers, R. Aboushelbaya, Q. Feng, M. W. Mayr, I. Ouatu, R. W. Paddock, R. Timmis, R. H.-W. Wang  and P. A. Norreys,
   `Methods for extremely sparse-angle proton tomography`,
   `Physical Review E 104, 045201 (2021) <https://doi.org/10.1103/PhysRevE.104.045201>`_
-      
+
 .. [Tomassini2021]
 
     P. Tomassini, F. Massimo, L. Labate and L. A. Gizzi,
     `Accurate electron beam phase-space theory for ionization-injection schemes driven by laser pulses`,
     `High Power Laser Science and Engineering 10, e15 (2021) <http://dx.doi.org/10.1017/hpl.2021.56>`_
-    
+
 .. [Meinhold2021]
 
   T. A. Meinhold and N. Kumar,
@@ -1294,7 +1718,7 @@ Following is the distribution of these topics in the listed publications up to N
 
 .. [Ghaith2021]
 
-  A. Ghaith, M.-E. Couprie, D. Oumbarek-Espinos, I.A. Andriyash, F. Massimo, J.A. Clarke, M. Courthold, V. Bayliss, A. Bernhard, M. Trunk, M. Valléau, O. Marcouillé, A. Chancé, S. Licciardi, V. Malka, F. Nguyen and G. Dattoli,
+  A. Ghaith, M.-E. Couprie, D. Oumbarek-Espinos, I.A. Andriyash, F. Massimo, J.A. Clarke, M. Courthold, V. Bayliss, A. Bernhard, M. Trunk, M. Valléau, O. Marcouillé, A. Chancé, S. Licciardi, V. Malka, F. Nguyen, and G. Dattoli,
   `Undulator design for a laser-plasma-based free-electron-laser`,
   `Physics Reports 937, 1-73 (2021) <http://dx.doi.org/10.1016/j.physrep.2021.09.001>`_
 
@@ -1312,61 +1736,61 @@ Following is the distribution of these topics in the listed publications up to N
 
 .. [Khalilzadeh2021c]
 
-  E. Khalilzadeh, M. J. Jafari and A. Chakhmachi,
+  E. Khalilzadeh, M. J. Jafari, and A. Chakhmachi,
   `Stochastic heating of electrons due to Raman backscatter radiations in interaction of intense laser pulse with nitrogen atoms`,
   `Physics of Plasmas 28, 072304 (2021) <http://dx.doi.org/10.1063/5.0055169>`_
 
 .. [Marini2021b]
 
-  S. Marini, P. S. Kleij, F. Amiranoff, M. Grech, C. Riconda and M. Raynaud,
+  S. Marini, P. S. Kleij, F. Amiranoff, M. Grech, C. Riconda, and M. Raynaud,
   `Key parameters for surface plasma wave excitation in the ultra-high intensity regime`,
   `Physics of Plasmas 28, 073104 (2021) <http://dx.doi.org/10.1063/5.0052599>`_
 
 .. [Sladkov2021]
 
-  A. Sladkov, R. Smets, N. Aunai and A. Korzhimanov,
+  A. Sladkov, R. Smets, N. Aunai, and A. Korzhimanov,
   `Numerical study of non-gyrotropic electron pressure effects in collisionless magnetic reconnection`,
   `Physics of Plasmas 28, 072108 (2021) <http://dx.doi.org/10.1063/5.0052003>`_
 
 .. [Shou2021]
 
-  Y. Shou, D. Wang, P. Wang, J. Liu, Z. Cao, Z. Mei, S. Xu, Z. Pan, D. Kong, G. Qi, Z. Liu, Y. Liang, Z. Peng, Y. Gao, S. Chen, J. Zhao, Y. Zhao, H. Xu, J. Zhao, Y. Wu, X. Yan and W. Ma,
+  Y. Shou, D. Wang, P. Wang, J. Liu, Z. Cao, Z. Mei, S. Xu, Z. Pan, D. Kong, G. Qi, Z. Liu, Y. Liang, Z. Peng, Y. Gao, S. Chen, J. Zhao, Y. Zhao, H. Xu, J. Zhao, Y. Wu, X. Yan, and W. Ma,
   `High-efficiency generation of narrowband soft x rays from carbon nanotube foams irradiated by relativistic femtosecond lasers`,
   `Optics Letters 46, 3969 (2021) <http://dx.doi.org/10.1364/OL.432817>`_
 
 .. [Khalilzadeh2021b]
 
-  E. Khalilzadeh, A. Chakhmachi, Z. Dehghani, S. Rezaei and M. J. Jafari,
+  E. Khalilzadeh, A. Chakhmachi, Z. Dehghani, S. Rezaei, and M. J. Jafari,
   `Electron energy spectrum in the field‐ionized plasma`,
   `Contributions to Plasma Physics 61, ctpp.202000219 (2021) <http://dx.doi.org/10.1002/ctpp.202000219>`_
 
 .. [Hosseinkhani2021]
 
-  H. Hosseinkhani, M. Pishdast, J. Yazdanpanah and S. A. Ghasemi,
+  H. Hosseinkhani, M. Pishdast, J. Yazdanpanah, and S. A. Ghasemi,
   `Investigation of the classical and quantum radiation reaction effect on interaction of ultra high power laser with near critical plasma`,
   `Journal of Nuclear Science, Engineering and Technology 42, 27-35 (2021) <http://dx.doi.org/10.24200/nst.2021.1197>`_
 
 .. [MercuriBaron2021]
 
-  A. Mercuri-Baron, M. Grech, F. Niel, A. Grassi, M. Lobet, A. Di Piazza and C. Riconda,
+  A. Mercuri-Baron, M. Grech, F. Niel, A. Grassi, M. Lobet, A. Di Piazza, and C. Riconda,
   `Impact of the laser spatio-temporal shape on Breit–Wheeler pair production`,
   `New Journal of Physics 23, 085006 (2021) <http://dx.doi.org/10.1088/1367-2630/ac1975>`_
 
 .. [Peng2021]
 
-  H. Peng, C. Riconda, S. Weber, C.T. Zhou and S.C. Ruan,
+  H. Peng, C. Riconda, S. Weber, C.T. Zhou, and S.C. Ruan,
   `Frequency Conversion of Lasers in a Dynamic Plasma Grating`,
   `Physical Review Applied 15, 054053 (2021) <http://dx.doi.org/10.1103/PhysRevApplied.15.054053>`_
 
 .. [Shi2021a]
 
-  Y. Shi, D. Blackman, D. Stutman and A. Arefiev,
+  Y. Shi, D. Blackman, D. Stutman, and A. Arefiev,
   `Generation of Ultrarelativistic Monoenergetic Electron Bunches via a Synergistic Interaction of Longitudinal Electric and Magnetic Fields of a Twisted Laser`,
   `Physical Review Letters 126, 234801 (2021) <http://dx.doi.org/10.1103/PhysRevLett.126.234801>`_
 
 .. [Bonvalet2021a]
 
-  J. Bonvalet, Ph. Nicolaï, D. Raffestin, E. D'humieres, D. Batani, V. Tikhonchuk, V. Kantarelou, L. Giuffrida, M. Tosca, G. Korn, A. Picciotto, A. Morace, Y. Abe, Y. Arikawa, S. Fujioka, Y. Fukuda, Y. Kuramitsu, H. Habara and D. Margarone,
+  J. Bonvalet, Ph. Nicolaï, D. Raffestin, E. D'humieres, D. Batani, V. Tikhonchuk, V. Kantarelou, L. Giuffrida, M. Tosca, G. Korn, A. Picciotto, A. Morace, Y. Abe, Y. Arikawa, S. Fujioka, Y. Fukuda, Y. Kuramitsu, H. Habara, and D. Margarone,
   `Energetic α-particle sources produced through proton-boron reactions by high-energy high-intensity laser beams`,
   `Physical Review E 103, 053202 (2021) <http://dx.doi.org/10.1103/PhysRevE.103.053202>`_
 
@@ -1384,43 +1808,43 @@ Following is the distribution of these topics in the listed publications up to N
 
 .. [Yoon2021b]
 
-  Y. D. Yoon, G. S. Yun, D. E. Wendel and J. L. Burch,
+  Y. D. Yoon, G. S. Yun, D. E. Wendel, and J. L. Burch,
   `Collisionless relaxation of a disequilibrated current sheet and implications for bifurcated structures`,
   `Nature Communications 12, 3774 (2021) <http://dx.doi.org/10.1038/s41467-021-24006-x>`_
 
 .. [Lavorenti2021]
 
-  F. Lavorenti, P. Henri, F. Califano, S. Aizawa and N. André,
+  F. Lavorenti, P. Henri, F. Califano, S. Aizawa, and N. André,
   `Electron acceleration driven by the lower-hybrid-drift instability. An extended quasilinear model`,
   `Astronomy & Astrophysics 652, 202141049 (2021) <http://dx.doi.org/10.1051/0004-6361/202141049>`_
 
 .. [Golovanov2021]
 
-  A. A. Golovanov, I. Y. Kostyukov, L. Reichwein, J. Thomas and A. Pukhov,
+  A. A. Golovanov, I. Y. Kostyukov, L. Reichwein, J. Thomas, and A. Pukhov,
   `Excitation of strongly nonlinear plasma wakefield by electron bunches`,
   `Plasma Physics and Controlled Fusion 63, 085004 (2021) <http://dx.doi.org/10.1088/1361-6587/ac0352>`_
 
 .. [Jirka2021]
 
-  M. Jirka, P. Sasorov, S. S. Bulanov, G. Korn, B. Rus and S. V. Bulanov,
+  M. Jirka, P. Sasorov, S. S. Bulanov, G. Korn, B. Rus, and S. V. Bulanov,
   `Reaching high laser intensity by a radiating electron`,
   `Physical Review A 103, 053114 (2021) <http://dx.doi.org/10.1103/PhysRevA.103.053114>`_
 
 .. [Marques2021]
 
-  J.-R. Marquès, P. Loiseau, J. Bonvalet, M. Tarisien, E. d'Humières, J. Domange, F. Hannachi, L. Lancia, O. Larroche, P. Nicolaï, P. Puyuelo-Valdes, L. Romagnani, J. J. Santos and V. Tikhonchuk,
+  J.-R. Marquès, P. Loiseau, J. Bonvalet, M. Tarisien, E. d'Humières, J. Domange, F. Hannachi, L. Lancia, O. Larroche, P. Nicolaï, P. Puyuelo-Valdes, L. Romagnani, J. J. Santos, and V. Tikhonchuk,
   `Over-critical sharp-gradient plasma slab produced by the collision of laser-induced blast-waves in a gas jet: Application to high-energy proton acceleration`,
   `Physics of Plasmas 28, 023103 (2021) <http://dx.doi.org/10.1063/5.0031313>`_
 
 .. [Do2021]
 
-  H. T. B. Do, D. W. Jun, Z. Mahfoud, W. Lin and M. Bosman,
+  H. T. B. Do, D. W. Jun, Z. Mahfoud, W. Lin, and M. Bosman,
   `Electron dynamics in plasmons`,
   `Nanoscale 13, 2801-2810 (2021) <http://dx.doi.org/10.1039/D0NR07025D>`_
 
 .. [Khalilzadeh2021a]
 
-  E. Khalilzadeh, M.J. Jafari, S. Rezaei and Z. Dehghani,
+  E. Khalilzadeh, M.J. Jafari, S. Rezaei, and Z. Dehghani,
   `The effect of the laser pulse shape on the wakefield generation in field-ionized plasma`,
   `Chinese Journal of Physics 71, 212-223 (2021) <http://dx.doi.org/10.1016/j.cjph.2021.02.010>`_
 
@@ -1432,13 +1856,13 @@ Following is the distribution of these topics in the listed publications up to N
 
 .. [Cantono2021]
 
-  G. Cantono, A. Permogorov, J. Ferri, E. Smetanina, A. Dmitriev, A. Persson, T. Fülöp and C.-G. Wahlström,
+  G. Cantono, A. Permogorov, J. Ferri, E. Smetanina, A. Dmitriev, A. Persson, T. Fülöp, and C.-G. Wahlström,
   `Laser-driven proton acceleration from ultrathin foils with nanoholes`,
   `Scientific Reports 11, 5006 (2021) <http://dx.doi.org/10.1038/s41598-021-84264-z>`_
 
 .. [Perez2021]
 
-  F. Pérez, F. Amiranoff, C. Briand, S. Depierreux, M. Grech, L. Lancia, P. Loiseau, J.-R. Marquès, C. Riconda and T. Vinci,
+  F. Pérez, F. Amiranoff, C. Briand, S. Depierreux, M. Grech, L. Lancia, P. Loiseau, J.-R. Marquès, C. Riconda, and T. Vinci,
   `Numerical study of Langmuir wave coalescence in laser-plasma interaction`,
   `Physics of Plasmas 28, 043102 (2021) <http://dx.doi.org/10.1063/5.0037028>`_
 
@@ -1450,81 +1874,81 @@ Following is the distribution of these topics in the listed publications up to N
 
 .. [Sampath2021]
 
-  A. Sampath, X. Davoine, S. Corde, L. Gremillet, M. Gilljohann, M. Sangal, C. H. Keitel, R. Ariniello, J. Cary, H. Ekerfelt, C. Emma, F. Fiuza, H. Fujii, M. Hogan, C. Joshi, A. Knetsch, O. Kononenko, V. Lee, M. Litos, K. Marsh, Z. Nie, B. O’Shea, J. R. Peterson, P. San Miguel Claveria, D. Storey, Y. Wu, X. Xu, C. Zhang and M. Tamburini,
+  A. Sampath, X. Davoine, S. Corde, L. Gremillet, M. Gilljohann, M. Sangal, C. H. Keitel, R. Ariniello, J. Cary, H. Ekerfelt, C. Emma, F. Fiuza, H. Fujii, M. Hogan, C. Joshi, A. Knetsch, O. Kononenko, V. Lee, M. Litos, K. Marsh, Z. Nie, B. O’Shea, J. R. Peterson, P. San Miguel Claveria, D. Storey, Y. Wu, X. Xu, C. Zhang, and M. Tamburini,
   `Extremely Dense Gamma-Ray Pulses in Electron Beam-Multifoil Collisions`,
   `Physical Review Letters 126, 064801 (2021) <http://dx.doi.org/10.1103/PhysRevLett.126.064801>`_
 
 .. [Marini2021a]
 
-  S. Marini, P. S. Kleij, F. Pisani, F. Amiranoff, M. Grech, A. Macchi, M. Raynaud and C. Riconda,
+  S. Marini, P. S. Kleij, F. Pisani, F. Amiranoff, M. Grech, A. Macchi, M. Raynaud, and C. Riconda,
   `Ultrashort high energy electron bunches from tunable surface plasma waves driven with laser wavefront rotation`,
   `Physical Review E 103, L021201 (2021) <http://dx.doi.org/10.1103/PhysRevE.103.L021201>`_
 
 .. [Yao2021]
 
-  W. Yao, A. Fazzini, S. N. Chen, K. Burdonov, P. Antici, J. Béard, S. Bolaños, A. Ciardi, R. Diab, E. D. Filippov, S. Kisyov, V. Lelasseux, M. Miceli, Q. Moreno, V. Nastasa, S. Orlando, S. Pikuz, D. C. Popescu, G. Revet, X. Ribeyre, E. d’Humières and J. Fuchs,
+  W. Yao, A. Fazzini, S. N. Chen, K. Burdonov, P. Antici, J. Béard, S. Bolaños, A. Ciardi, R. Diab, E. D. Filippov, S. Kisyov, V. Lelasseux, M. Miceli, Q. Moreno, V. Nastasa, S. Orlando, S. Pikuz, D. C. Popescu, G. Revet, X. Ribeyre, E. d’Humières, and J. Fuchs,
   `Laboratory evidence for proton energization by collisionless shock surfing`,
   `Nature Physics 17, 1177-1182 (2021) <http://dx.doi.org/10.1038/s41567-021-01325-w>`_
 
 .. [Gelfer2021]
 
-  E. G. Gelfer, A. M, Fedotov and S. Weber,
+  E. G. Gelfer, A. M, Fedotov, and S. Weber,
   `Radiation induced acceleration of ions in a laser irradiated transparent foil`,
   `New Journal of Physics 23, 095002 (2021) <http://dx.doi.org/10.1088/1367-2630/ac1a97>`_
   `arXiv:1907.02621 <https://arxiv.org/abs/1907.02621>`_
 
 .. [Siminos2021]
 
-  E. Siminos, I. Thiele and C. Olofsson,
+  E. Siminos, I. Thiele, and C. Olofsson,
   `Laser Wakefield Driven Generation of Isolated Carrier-Envelope-Phase Tunable Intense Subcycle Pulses`,
   `Physical Review Letters 126, 044801 (2021) <http://dx.doi.org/10.1103/PhysRevLett.126.044801>`_
   `arXiv:1902.05014 <https://arxiv.org/abs/1902.05014>`_
 
 .. [Budriga2020]
 
-  O. Budriga, L. E. Ionel, D. Tatomirescu and K. A. Tanaka,
+  O. Budriga, L. E. Ionel, D. Tatomirescu, and K. A. Tanaka,
   `Enhancement of laser-focused intensity greater than 10 times through a re-entrant cone in the petawatt regime`,
   `Optics Letters 45, 3454 (2020) <https://doi.org/10.1364/OL.395316>`_
 
 .. [Nghiem2020]
 
-  P. A. P. Nghiem, R. Assmann, A. Beck et al., 
+  P. A. P. Nghiem, R. Assmann, A. Beck, A. Chancé, E. Chiadroni, B. Cros, M. Ferrario, A. Ferran Pousa, A. Giribono, L. A. Gizzi, B. Hidding, P. Lee, X. Li, A. Marocchino, A. Martinez de la Ossa, F. Massimo, G. Maynard, A. Mosnier, S. Romeo, A. R. Rossi, T. Silva, E. Svystun, P. Tomassini, C. Vaccarezza, J. Vieira, and J. Zhu, 
   `Toward a plasma-based accelerator at high beam energy with high beam charge and high beam quality`,
   `Physical Review Accelerators and Beams 23, 031301 (2020) <https://doi.org/10.1103/PhysRevAccelBeams.23.031301>`_
 
 .. [Pisarczyk2020]
 
-  T. Pisarczyk, M. Kalal, S. Yu. Gus'kov et al.,
+  T. Pisarczyk, M. Kalal, S. Yu Gus’kov, D. Batani, O. Renner, J. Santos, R. Dudzak, A. Zaras-Szydłowska, T. Chodukowski, Z. Rusiniak, J. Dostal, J. Krasa, M. Krupka, Iu. Kochetkov, S. Singh, J. Cikhardt, T. Burian, M. Krus, M. Pfeifer, G. Cristoforetti, L. A. Gizzi, F. Baffigi, L. Antonelli, N. N. Demchenko, M. Rosinski, D. Terwińska, S. Borodziuk, P. Kubes, M. Ehret, L. Juha, J. Skala, and Ph. Korneev,
   `Hot electron retention in laser plasma created under terawatt subnanosecond irradiation of Cu targets`,
   `Plasma Physics and Controlled Fusion 62, 115020 (2020) <https://doi.org/10.1088/1361-6587/abb74b>`_
 
 .. [Pagano2020]
 
-  I. Pagano, J. Brooks, A. Bernstein, R. Zgadzaj, J. Leddy, J. Cary and M. C. Downer,
+  I. Pagano, J. Brooks, A. Bernstein, R. Zgadzaj, J. Leddy, J. Cary, and M. C. Downer,
   `Low Density Plasma Waveguides Driven by Ultrashort (30 fs) and Long (300 ps) Pulses for Laser Wakefield Acceleration`,
   `2018 IEEE Advanced Accelerator Concepts Workshop (AAC), 1 <https://doi.org/10.1109/AAC.2018.8659410>`_
 
 .. [Ruyer2020]
 
-  C. Ruyer, A. Debayle, P. Loiseau, M. Casanova and P. E. Masson-Laborde,
+  C. Ruyer, A. Debayle, P. Loiseau, M. Casanova, and P. E. Masson-Laborde,
   `Kinetic analytical modeling of Gaussian pulse beam-bending including the transient regime`,
   `Physics of Plasmas 27, 102105 (2020) <https://doi.org/10.1063/5.0016214>`_
 
 .. [Peng2020]
 
-  H. Peng, C. Riconda, M. Grech, C.-T. Zhou and S. Weber,
+  H. Peng, C. Riconda, M. Grech, C.-T. Zhou, and S. Weber,
   `Dynamical aspects of plasma gratings driven by a static ponderomotive potential`,
   `Plasma Physics and Controlled Fusion 62, 115015 (2020) <https://doi.org/10.1088/1361-6587/abb3aa>`_
 
 .. [Glek2020]
 
-  P. B. Glek, A. A. Voronin, V. Ya. Panchenko and A. M. Zheltikov,
+  P. B. Glek, A. A. Voronin, V. Ya. Panchenko, and A. M. Zheltikov,
   `Relativistic electron bunches locked to attosecond optical field waveforms: an attosecond light–matter bound state`,
   `Laser Physics Letters 17 055401 (2020) <https://doi.org/10.1088/1612-202X/ab7827>`_
 
 .. [Margarone2020]
 
-  D. Margarone, A. Morace, J. Bonvalet et al.,
+  D. Margarone, A. Morace, J. Bonvalet, Y. Abe, V. Kantarelou, D. Raffestin, L. Giuffrida, P. Nicolai, M. Tosca, A. Picciotto, G. Petringa, G. A. P. Cirrone, Y. Fukuda, Y. Kuramitsu, H. Habara, Y. Arikawa, S. Fujioka, E. D’Humieres, GeorgKorn, and D. Batani,
   `Generation of α-Particle Beams With a Multi-kJ, Peta-Watt Class Laser System`,
   `Frontiers in Physics 8, 343 (2020) <https://doi.org/10.3389/fphy.2020.00343>`_
 
@@ -1542,7 +1966,7 @@ Following is the distribution of these topics in the listed publications up to N
 
 .. [Spiers2020]
 
-  B. T. Spiers, M. P. Hill, C. Brown, L. Ceurvorst, N. Ratan, A. F. Savin, P. Allan, E. Floyd, J. Fyrth, L. Hobbs, S. James, J. Luis, M. Ramsay, N. Sircombe, J. Skidmore, R. Aboushelbaya, M. W. Mayr, R. Paddock, R. H. W. Wang and P. A. Norreys,
+  B. T. Spiers, M. P. Hill, C. Brown, L. Ceurvorst, N. Ratan, A. F. Savin, P. Allan, E. Floyd, J. Fyrth, L. Hobbs, S. James, J. Luis, M. Ramsay, N. Sircombe, J. Skidmore, R. Aboushelbaya, M. W. Mayr, R. Paddock, R. H. W. Wang, and P. A. Norreys,
   `Whole-beam self-focusing in fusion-relevant plasma`,
   `Philosophical Transactions of the Royal Society A379, 20200159 <https://doi.org/10.1098/rsta.2020.0159>`_
 
@@ -1555,61 +1979,61 @@ Following is the distribution of these topics in the listed publications up to N
 
 .. [Zemzemi2020]
 
-  I. Zemzemi, F. Massimo and A. Beck,
+  I. Zemzemi, F. Massimo, and A. Beck,
   `Azimuthal decomposition study of a realistic laser profile for efficient modeling of Laser WakeField Acceleration`,
   `Journal of Physics: Conference Series 1596, 012055 (2020) <https://doi.org/10.1088/1742-6596/1596/1/012054>`_
 
 .. [Massimo2020b]
 
-  F. Massimo, I. Zemzemi, A. Beck, J. Derouillat and A. Specka,
+  F. Massimo, I. Zemzemi, A. Beck, J. Derouillat, and A. Specka,
   `Efficient cylindrical envelope modeling for laser wakefield acceleration`,
   `Journal of Physics: Conference Series 1596, 012054 (2020) <http://dx.doi.org/10.1088/1742-6596/1596/1/012055>`_
   `arXiv:1912.04674 <https://arxiv.org/abs/1912.04674>`_
 
 .. [Massimo2020a]
 
-  F. Massimo, A. Beck, J. Derouillat, I. Zemzemi and A. Specka,
+  F. Massimo, A. Beck, J. Derouillat, I. Zemzemi, and A. Specka,
   `Numerical modeling of laser tunneling ionization in particle-in-cell codes with a laser envelope model`,
   `Physical Review E 102, 033204 (2020) <http://dx.doi.org/10.1103/PhysRevE.102.033204>`_
   `arXiv:2006.04433 <https://arxiv.org/abs/2006.04433>`_
 
 .. [Marcowith2020]
 
-  A. Marcowith, G. Ferrand, M. Grech, Z. Meliani, I. Plotnikov and R. Walder,
+  A. Marcowith, G. Ferrand, M. Grech, Z. Meliani, I. Plotnikov, and R. Walder,
   `Multi-scale simulations of particle acceleration in astrophysical systems`,
   `Living Reviews in Computational Astrophysics 6, 1 (2020) <http://dx.doi.org/10.1007/s41115-020-0007-6>`_
   `arXiv:2002.09411 <https://arxiv.org/abs/2002.09411>`_
 
 .. [Dargent2020]
 
-  J. Dargent, N. Aunai, B. Lavraud, S. Toledo‐Redondo and F. Califano,
+  J. Dargent, N. Aunai, B. Lavraud, S. Toledo‐Redondo, and F. Califano,
   `Simulation of Plasmaspheric Plume Impact on Dayside Magnetic Reconnection`,
   `Geophysical Research Letters 47, 2019GL086546 (2020) <http://dx.doi.org/10.1029/2019GL086546>`_
   `arXiv:2002.02243 <https://arxiv.org/abs/2002.02243>`_
 
 .. [Sundström2020b]
 
-  A. Sundström, L. Gremillet, E. Siminos and I. Pusztai,
+  A. Sundström, L. Gremillet, E. Siminos, and I. Pusztai,
   `Collisional effects on the electrostatic shock dynamics in thin-foil targets driven by an ultraintense short pulse laser`,
   `Plasma Physics and Controlled Fusion 62, 085015 (2020) <https://doi.org/10.1088/1361-6587/ab9a62>`_
 
 .. [Sundström2020a]
 
-  A. Sundström, L. Gremillet, E. Siminos and I. Pusztai,
+  A. Sundström, L. Gremillet, E. Siminos, and I. Pusztai,
   `Fast collisional electron heating and relaxation in thin foils driven by a circularly polarized ultraintense short-pulse laser`,
   `Journal of Plasma Physics 86, 755860201 (2020) <http://dx.doi.org/10.1017/S0022377820000264>`_
   `arXiv:1911.09562 <https://arxiv.org/abs/1911.09562>`_
 
 .. [Gelfer2020]
 
-  E. G. Gelfer, A. M. Fedotov, O. Klimo and S. Weber,
+  E. G. Gelfer, A. M. Fedotov, O. Klimo, and S. Weber,
   `Absorption and opacity threshold for a thin foil in a strong circularly polarized laser field`,
   `Physical Review E 101, 033204 (2020) <http://dx.doi.org/10.1103/PhysRevE.101.033204>`_
   `arXiv:1906.05902 <https://arxiv.org/abs/1906.05902>`_
 
 .. [Ferri2020]
 
-  J. Ferri, I. Thiele, E. Siminos, L. Gremillet, E. Smetanina, A. Dmitriev, G. Cantono, C.-G. Wahlström and T. Fülöp,
+  J. Ferri, I. Thiele, E. Siminos, L. Gremillet, E. Smetanina, A. Dmitriev, G. Cantono, C.-G. Wahlström, and T. Fülöp,
   `Enhancement of laser-driven ion acceleration in non-periodic nanostructured targets`,
   `Journal of Plasma Physics 86, 905860101 (2020) <http://dx.doi.org/10.1017/S0022377819000898>`_
   `arXiv:1905.11131 <https://arxiv.org/abs/1905.11131>`_
@@ -1627,19 +2051,19 @@ Following is the distribution of these topics in the listed publications up to N
 
 .. [Dargent2019b]
 
-  J. Dargent, N. Aunai, B. Lavraud, S. Toledo-Redondo and F. Califano,
+  J. Dargent, N. Aunai, B. Lavraud, S. Toledo-Redondo, and F. Califano,
   `Signatures of Cold Ions in a Kinetic Simulation of the Reconnecting Magnetopause`,
-  `Journal of Geophysical Research: Space Physics, 124, 2497 (2019) <https://doi.org/10.1029/2018JA026343>`_
+  `Journal of Geophysical Research: Space Physics, 124, 2497–2514 (2019) <https://doi.org/10.1029/2018JA026343>`_
 
 .. [Dargent2019a]
 
-  J. Dargent, F. Lavorenti, F. Califano, P. Henri, F. Pucci and S. S. Cerri,
+  J. Dargent, F. Lavorenti, F. Califano, P. Henri, F. Pucci, and S. S. Cerri,
   `Interplay between Kelvin–Helmholtz and lower-hybrid drift instabilities`, 
   `Journal of Plasma Physics 85, 805850601 <https://doi.org/10.1017/S0022377819000758>`_
 
 .. [Geng2019]
 
-  X. S. Geng, L. L. Ji, B. F. Shen et al.,
+  X. S. Geng, L. L. Ji, B. F. Shen, B. Feng, Z. Guo, Q. Yu, L. G. Zhang, and Z. Z. Xu 
   `Quantum reflection above the classical radiation-reaction barrier in the quantum electro-dynamics regime`,
   `Communications Physics 2, 66 (2019) <https://doi.org/10.1038/s42005-019-0164-2>`_  
 
@@ -1651,20 +2075,20 @@ Following is the distribution of these topics in the listed publications up to N
 
 .. [Malko2019]
 
-  S. Malko, X. Vaisseau, F. Perez, D. Batani, A. Curcio, M. Ehret, J. Honrubia, K. Jakubowska, A. Morace, J. J. Santos and L. Volpe, 
+  S. Malko, X. Vaisseau, F. Perez, D. Batani, A. Curcio, M. Ehret, J. Honrubia, K. Jakubowska, A. Morace, J. J. Santos, and L. Volpe, 
   `Enhanced relativistic-electron beam collimation using two consecutive laser pulses`, 
   `Scientific Reports 9, 14061 (2019) <https://doi.org/10.1038/s41598-019-50401-y>`_
 
 .. [Peng2019]
 
-  H. Peng, C. Riconda, M. Grech, J.-Q. Su and S. Weber,
+  H. Peng, C. Riconda, M. Grech, J.-Q. Su, and S. Weber,
   `Nonlinear dynamics of laser-generated ion-plasma gratings: A unified description`,
   `Physical Review E 100, 061201 (2019) <http://dx.doi.org/10.1103/PhysRevE.100.061201>`_
   `arXiv:1911.03440 <https://arxiv.org/abs/1911.03440>`_
 
 .. [Fang2019]
 
-  J. Fang, C.-Y. Lu, J.-W. Yan and H. Yu,
+  J. Fang, C.-Y. Lu, J.-W. Yan, and H. Yu,
   `Early acceleration of electrons and protons at the nonrelativistic quasiparallel shocks with different obliquity angles`,
   `Research in Astronomy and Astrophysics 19, 182 (2019) <http://dx.doi.org/10.1088/1674-4527/19/12/182>`_
   `arXiv:1908.08170 <https://arxiv.org/abs/1908.08170>`_
@@ -1683,14 +2107,14 @@ Following is the distribution of these topics in the listed publications up to N
 
 .. [Massimo2019]
 
-  F. Massimo, A. Beck, J. Derouillat, M. Grech, M. Lobet, F. Pérez, I. Zemzemi and A Specka,
+  F. Massimo, A. Beck, J. Derouillat, M. Grech, M. Lobet, F. Pérez, I. Zemzemi, and A Specka,
   `Efficient start-to-end 3D envelope modeling for two-stage laser wakefield acceleration experiments`,
   `Plasma Physics and Controlled Fusion 61, 124001 (2019) <http://dx.doi.org/10.1088/1361-6587/ab49cf>`_
   `arXiv:1912.04127 <https://arxiv.org/abs/1912.04127>`_
 
 .. [Beck2019]
 
-  A. Beck, J. Derouillat, M. Lobet, A. Farjallah, F. Massimo, I. Zemzemi, F. Perez, T. Vinci and M. Grech,
+  A. Beck, J. Derouillat, M. Lobet, A. Farjallah, F. Massimo, I. Zemzemi, F. Perez, T. Vinci, and M. Grech,
   `Adaptive SIMD optimizations in particle-in-cell codes with fine-grain particle sorting`,
   `Computer Physics Communications 244, 246-263 (2019) <http://dx.doi.org/10.1016/j.cpc.2019.05.001>`_
   `arXiv:1810.03949 <https://arxiv.org/abs/1810.03949>`_
@@ -1704,32 +2128,32 @@ Following is the distribution of these topics in the listed publications up to N
 
 .. [Thiele2019]
 
-  I. Thiele, E. Siminos and T. Fülöp,
+  I. Thiele, E. Siminos, and T. Fülöp,
   `Electron Beam Driven Generation of Frequency-Tunable Isolated Relativistic Subcycle Pulses`,
   `Physical Review Letters 122, 104803 (2019) <http://dx.doi.org/10.1103/PhysRevLett.122.104803>`_
   `arXiv:1806.04976 <https://arxiv.org/abs/1806.04976>`_
 
 .. [Golovanov2018]
 
-  A. A. Golovanov  and I. Yu. Kostyukov,
+  A. A. Golovanov, and I. Yu. Kostyukov,
   `Bubble regime of plasma wakefield in 2D and 3D geometries`,
   `Physics of Plasmas 25, 103107 (2018) <https://doi.org/10.1063/1.5047274>`_
 
 .. [ToledoRedondo2018]
 
-  S. Toledo-Redondo, J. Dargent, N. Aunai, B. Lavraud, M. André, W. Li, B. Giles, P.-A. Lindvist, R. E. Ergun, C. T. Russel and J. L. Burch,
+  S. Toledo-Redondo, J. Dargent, N. Aunai, B. Lavraud, M. André, W. Li, B. Giles, P.-A. Lindvist, R. E. Ergun, C. T. Russel, and J. L. Burch,
   `Perpendicular Current Reduction Caused by Cold Ions of Ionospheric Origin in Magnetic Reconnection at the Magnetopause: Particle-in-Cell Simulations and Spacecraft Observations`,
   `Geophysical Research Letters 45, 10,033 (2018)  <https://doi.org/10.1029/2018GL079051>`_
 
 .. [Gelfer2018]
 
-  E. Gelfer, N. Elkina and A. Fedotov,
+  E. Gelfer, N. Elkina, and A. Fedotov,
   `Unexpected impact of radiation friction: enhancing production of longitudinal plasma waves`,
   `Scientific Reports 8, 6478 (2018) <https://doi.org/10.1038/s41598-018-24930-x>`_
 
 .. [Niel2018b]
 
-  F. Niel, C. Riconda, F. Amiranoff, M. Lobet, J. Derouillat, F. Pérez, T. Vinci and M. Grech,
+  F. Niel, C. Riconda, F. Amiranoff, M. Lobet, J. Derouillat, F. Pérez, T. Vinci, and M. Grech,
   `From quantum to classical modeling of radiation reaction: a focus on the radiation spectrum`,
   `Plasma Physics and Controlled Fusion 60, 094002 (2018) <http://dx.doi.org/10.1088/1361-6587/aace22>`_
   `arXiv:1802.02927 <https://arxiv.org/abs/1802.02927>`_
@@ -1743,21 +2167,21 @@ Following is the distribution of these topics in the listed publications up to N
 
 .. [Niel2018a]
 
-  F. Niel, C. Riconda, F. Amiranoff, R. Duclous and M. Grech,
+  F. Niel, C. Riconda, F. Amiranoff, R. Duclous, and M. Grech,
   `From quantum to classical modeling of radiation reaction: A focus on stochasticity effects`,
   `Physical Review E 97, 043209 (2018) <http://dx.doi.org/10.1103/PhysRevE.97.043209>`_
   `arXiv:1707.02618 <https://arxiv.org/abs/1707.02618>`_
 
 .. [Grassi2017b]
 
-  A. Grassi, M. Grech, F. Amiranoff, A. Macchi and C. Riconda,
+  A. Grassi, M. Grech, F. Amiranoff, A. Macchi, and C. Riconda,
   `Radiation-pressure-driven ion Weibel instability and collisionless shocks`,
   `Physical Review E 96, 033204 (2017) <http://dx.doi.org/10.1103/PhysRevE.96.033204>`_
   `arXiv:1705.05402 <https://arxiv.org/abs/1705.05402>`_
 
 .. [Fedeli2017]
 
-  L. Fedeli, A. Formenti, L. Cialfi, A. Sgattoni, G. Cantono and M. Passoni,
+  L. Fedeli, A. Formenti, L. Cialfi, A. Sgattoni, G. Cantono, and M. Passoni,
   `Structured targets for advanced laser-driven sources`,
   `Plasma Physics and Controlled Fusion 60, 014013 (2017) <http://dx.doi.org/10.1088/1361-6587/aa8a54>`_
 
@@ -1769,36 +2193,36 @@ Following is the distribution of these topics in the listed publications up to N
 
 .. [Dargent2017]
 
-  J. Dargent, N. Aunai, B. Lavraud, S. Toledo-Redondo, M. A. Shay, P. A. Cassak and K. Malakit,
+  J. Dargent, N. Aunai, B. Lavraud, S. Toledo-Redondo, M. A. Shay, P. A. Cassak, and K. Malakit,
   `Kinetic simulation of asymmetric magnetic reconnection with cold ions`,
   `Journal of Geophysical Research: Space Physics 122, 5290-5306 (2017) <http://dx.doi.org/10.1002/2016JA023831>`_
 
 .. [Grassi2017a]
 
-  A. Grassi, M. Grech, F. Amiranoff, F. Pegoraro, A. Macchi and C. Riconda,
+  A. Grassi, M. Grech, F. Amiranoff, F. Pegoraro, A. Macchi, and C. Riconda,
   `Electron Weibel instability in relativistic counterstreaming plasmas with flow-aligned external magnetic fields`,
   `Physical Review E 95, 023203 (2017) <http://dx.doi.org/10.1103/PhysRevE.95.023203>`_
 
 .. [Dargent2016]
 
-  J. Dargent, N. Aunai, G. Belmont, N. Dorville, B. Lavraud and M. Hesse,
+  J. Dargent, N. Aunai, G. Belmont, N. Dorville, B. Lavraud, and M. Hesse,
   `Full particle-in-cell simulations of kinetic equilibria and the role of the initial current sheet on steady asymmetric magnetic reconnection`,
   `Journal of Plasma Physics 82, 905820305 (2016) <http://dx.doi.org/10.1017/S002237781600057X>`_
 
 .. [Chiaramello2016]
 
-  M. Chiaramello, C. Riconda, F. Amiranoff, J. Fuchs, M. Grech, L. Lancia, J.-R. Marquès, T. Vinci and S. Weber,
+  M. Chiaramello, C. Riconda, F. Amiranoff, J. Fuchs, M. Grech, L. Lancia, J.-R. Marquès, T. Vinci, and S. Weber,
   `Optimization of interaction conditions for efficient short laser pulse amplification by stimulated Brillouin scattering in the strongly coupled regime`,
   `Physics of Plasmas 23, 072103 (2016) <http://dx.doi.org/10.1063/1.4955322>`_
 
 .. [Beck2016]
 
-  A. Beck, J.T. Frederiksen and J. Dérouillat,
+  A. Beck, J.T. Frederiksen, and J. Dérouillat,
   `Load management strategy for Particle-In-Cell simulations in high energy particle acceleration`,
   `Nuclear Instuments and Methods in Physics Research A 829, 418-421 (2016) <http://dx.doi.org/10.1016/j.nima.2016.03.112>`_
 
 .. [Lancia2016]
 
-  L. Lancia, A. Giribono, L. Vassura, M. Chiaramello, C. Riconda, S. Weber, A. Castan, A. Chatelain, A. Frank, T. Gangolf, M. N. Quinn, J. Fuchs and J.-R. Marquès,
+  L. Lancia, A. Giribono, L. Vassura, M. Chiaramello, C. Riconda, S. Weber, A. Castan, A. Chatelain, A. Frank, T. Gangolf, M. N. Quinn, J. Fuchs, and J.-R. Marquès,
   `Signatures of the Self-Similar Regime of Strongly Coupled Stimulated Brillouin Scattering for Efficient Short Laser Pulse Amplification`,
   `Physical Review Letters 116, 075001 (2016) <http://dx.doi.org/10.1103/PhysRevLett.116.075001>`_

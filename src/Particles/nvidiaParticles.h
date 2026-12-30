@@ -100,7 +100,7 @@ public:
     };
     
     int * getPtrLastIndex() override {
-        return smilei::tools::gpu::HostDeviceMemoryManagement::GetDevicePointer( last_index.data() );
+        return last_index_device_;//smilei::tools::gpu::HostDeviceMemoryManagement::GetDevicePointer( last_index.data() );
     };
     int * getPtrCellLastIndex() override {
         return thrust::raw_pointer_cast( cell_last_index_.data() );
@@ -222,6 +222,11 @@ protected:
 
     //! cell_keys of the particle
     thrust::device_vector<int> nvidia_cell_keys_;
+
+    //! Persistent map used by `sortParticleByKey`
+    thrust::device_vector<int> nvidia_sort_map_;
+    //! Indices of selected particles in `copyParticlesByPredicate`
+    thrust::device_vector<int> nvidia_selection_indices_;
 
     //! Quantum parameter
     thrust::device_vector<double> nvidia_chi_;

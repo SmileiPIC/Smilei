@@ -527,6 +527,13 @@ Params::Params( SmileiMPI *smpi, std::vector<std::string> namelistsFiles ) :
             if( number_of_pml_cells[iDim].size() == 1 ) { // if just one type is specified, then take the same bc type in a given dimension
                 number_of_pml_cells[iDim].push_back( number_of_pml_cells[iDim][0] );
             }
+            // Set number of pml cells to zero if PML are not used
+            for (unsigned int side =0; side<2; side++){
+                if (EM_BCs[iDim][side] != "PML"){
+                    WARNING( "Number of PML cells set to zero along dimension " << iDim );
+                    number_of_pml_cells[iDim][side] = 0;
+                }
+            }
         }
     }
 
@@ -586,6 +593,31 @@ Params::Params( SmileiMPI *smpi, std::vector<std::string> namelistsFiles ) :
         } else if( currentFilter_passes.size() != nDim_field ) {
             ERROR_NAMELIST( "passes in block 'CurrentFilter' must be the same size as the number of field dimensions",  LINK_NAMELIST + std::string("#current-filtering") );
         }
+
+        // Read the booleans requesting a compensation pass after the binomial filter passes.
+        // If a single boolean is provided, it applies to all dimensions, otherwise one boolean per dimension is required.
+        // In any case, an error is thrown if a compensation pass is requested along a dimension with 0 binomial filter passes,
+        // or with the customFIR model.
+        std::vector<unsigned int> compensation_flags;
+        PyTools::extractV( "compensation", compensation_flags, "CurrentFilter", ifilt );
+        if( compensation_flags.size() == 1 ) {
+            compensation_flags.resize( nDim_field, compensation_flags[0] );
+        } else if( compensation_flags.size() != nDim_field ) {
+            ERROR_NAMELIST( "compensation in block 'CurrentFilter' must be of size 1 or the same size as the number of field dimensions",
+                            LINK_NAMELIST + std::string("#current-filtering") );
+        }
+        currentFilter_compensation.assign( nDim_field, false );
+        for( unsigned int idim=0; idim<nDim_field; idim++ ) {
+            currentFilter_compensation[idim] = ( compensation_flags[idim] > 0 );
+            if( currentFilter_compensation[idim] && currentFilter_passes[idim] == 0 ) {
+                ERROR_NAMELIST( "compensation in block 'CurrentFilter' is requested along dimension " << idim << " where passes is 0",
+                                LINK_NAMELIST + std::string("#current-filtering") );
+            }
+            if( currentFilter_compensation[idim] && currentFilter_model == "customFIR" ) {
+                ERROR_NAMELIST( "compensation in block 'CurrentFilter' is only available with the `binomial` model",
+                                LINK_NAMELIST + std::string("#current-filtering") );
+            }
+        }
     }
 
     // Field filter properties
@@ -605,9 +637,6 @@ Params::Params( SmileiMPI *smpi, std::vector<std::string> namelistsFiles ) :
         }
         if( ( Friedman_theta<0. ) || ( Friedman_theta>1. ) ) {
             ERROR_NAMELIST( "Friedman filter theta = " << Friedman_theta << " must be between 0 and 1",  LINK_NAMELIST + std::string("#field-filtering") );
-        }
-        if (geometry=="3Dcartesian"){
-            ERROR("Friedman filter is not yet supported for `3Dcartesian geometry`");
         }
     }
 
@@ -1170,6 +1199,9 @@ void Params::compute()
     n_cell_per_patch = 1;
 
     multiple_decomposition = PyTools::nComponents( "MultipleDecomposition" )>0;
+    if( use_BTIS3 && multiple_decomposition ) {
+        ERROR_NAMELIST( "B-TIS3 interpolation is not yet implemented with MultipleDecomposition", LINK_NAMELIST + std::string("#main-variables") );
+    }
 
     // compute number of cells & normalized lengths
     for( unsigned int i=0; i<nDim_field; i++ ) {
@@ -1196,6 +1228,15 @@ void Params::compute()
              ERROR_NAMELIST( "With `Bouchard` solver the oversize have to be greater than 4", LINK_NAMELIST + std::string("#main-variables") );
         }
         oversize[i]  = std::max( interpolation_order, custom_oversize ) + ( exchange_particles_each-1 );
+        // In AMcylindrical geometry, several functions assume the axis at the radial index 2 (i.e. 2 ghost cells along r).
+        // To avoid related issues, custom_oversize in this geometry only acts along the ongitudinal direction
+        if( geometry == "AMcylindrical" && !is_spectral && i == 1 ) {
+            unsigned int default_radial_oversize = std::max( interpolation_order, ( unsigned int )2 ) + ( exchange_particles_each-1 );
+            if( oversize[i] > default_radial_oversize ) {
+                WARNING( "In AMcylindrical geometry custom_oversize = " << custom_oversize << " is applied only along x; the number of ghost cells along r is kept to " << default_radial_oversize );
+            }
+        oversize[i]  = default_radial_oversize;
+        }
         if( currentFilter_model == "customFIR" && oversize[i] < (currentFilter_kernelFIR.size()-1)/2 ) {
             ERROR_NAMELIST( "With the `customFIR` current filter model, the ghost cell number (oversize) = " << oversize[i] << " have to be >= " << (currentFilter_kernelFIR.size()-1)/2 << ", the (kernelFIR size - 1)/2", LINK_NAMELIST + std::string("#current-filtering")  );
         }
@@ -1420,7 +1461,8 @@ void Params::print_init()
         if( *std::max_element(std::begin(currentFilter_passes), std::end(currentFilter_passes)) > 0 ) {
             for( unsigned int idim=0 ; idim < nDim_field ; idim++ ){
                 std::string strpass = (currentFilter_passes[idim] > 1 ? "passes" : "pass");
-                MESSAGE( 1, currentFilter_model << " current filtering: " << currentFilter_passes[idim] << " " << strpass << " along dimension " << idim );
+                std::string strcompensation = ( currentFilter_compensation[idim] ? ", with compensation" : "" );
+                MESSAGE( 1, currentFilter_model << " current filtering: " << currentFilter_passes[idim] << " " << strpass << " along dimension " << idim << strcompensation );
             }
         }
     }
@@ -1901,7 +1943,8 @@ int Params::getGPUClusterWidth() const
 int Params::getGPUClusterGhostCellBorderWidth() const
 {
     //It is assumed all oversize are equal
-    return 2*oversize[0]+1;
+    //return 2*oversize[0]+1;
+    return getGPUClusterGhostCellBorderWidth( interpolation_order );
 }
 
 int Params::getGPUClusterCellVolume() const

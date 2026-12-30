@@ -73,10 +73,6 @@ public :
                 if ( vecPatches( ipatch )->is_a_MPI_neighbor( 0, iNeighbor ) ) {
                     fields[ifield]->create_sub_fields ( 0, iNeighbor, 2*oversize[0]+1+fields[ifield]->isDual_[0] );
                     fields[ifield]->extract_fields_sum( 0, iNeighbor, oversize[0] );
-// #ifdef SMILEI_ACCELERATOR_GPU_OACC
-//                     double * pointer = fields[ifield]->sendFields_[iNeighbor]->data_;
-//                     int size = fields[ifield]->size();
-// #endif
                 }
             }
             if ( !dynamic_cast<cField*>( fields[ipatch] ) )
@@ -89,14 +85,8 @@ public :
 
 #if defined( SMILEI_ACCELERATOR_GPU )
     // At initialization, we may get a CPU buffer than needs to be handled on the host.
-        const bool is_memory_on_device = fields.size() > 0 &&
-                                     smilei::tools::gpu::HostDeviceMemoryManagement::IsHostPointerMappedOnDevice( fields[0]->data() );
+        const bool is_memory_on_device = fields.size() > 0 && fields[0]->data_device_ != nullptr ;
 
-        // std::cout << "fields size: " << fields.size() << std::endl;
-        // std::cout << "fields name: " << fields[0]->name << std::endl;
-        // for( unsigned int ifield = 0 ; ifield < fields.size() ; ifield++ ) {
-        //     std::cout << smilei::tools::gpu::HostDeviceMemoryManagement::IsHostPointerMappedOnDevice( fields[ifield]->data() ) << std::endl;
-        // }
 #endif
 
         for( unsigned int icomp=0 ; icomp<nComp ; icomp++ ) {
@@ -117,19 +107,17 @@ public :
                     //The patch to the west belongs to the same MPI process than I.
                     field1 = static_cast<F *>( fields[vecPatches( ipatch )->neighbor_[0][0]-h0+icomp*nPatches] );
                     field2 = static_cast<F *>( fields[ifield] );
-                    pt1 = &( *field1 )( size[0]*ny_*nz_ );
-                    pt2 = &( *field2 )( 0 );
+                    pt1 = field1->data_device() != nullptr ? &(field1->data_device()[size[0]*ny_*nz_]) : &( *field1 )( size[0]*ny_*nz_ );
+                    pt2 = field2->data_device() != nullptr ? &(field2->data_device()[0]) : &( *field2 )( 0 );
                     //Sum 2 ==> 1
 
                     const unsigned int last = gsp[0] * ny_ * nz_;
 
 #if defined( SMILEI_ACCELERATOR_GPU_OACC )
-                    int ptsize = fields[ifield]->size();
-                    int nspace0 = size[0];
-                    #pragma acc parallel if ( is_memory_on_device) present(pt1[0-nspace0*ny_*nz_:ptsize],pt2[0:ptsize])
+                    #pragma acc parallel if ( is_memory_on_device) deviceptr(pt1,pt2)
                     #pragma acc loop worker vector
 #elif defined( SMILEI_ACCELERATOR_GPU_OMP )
-                    #pragma omp target if( is_memory_on_device )
+                    #pragma omp target if( is_memory_on_device ) is_device_ptr(pt1,pt2)
                     #pragma omp teams distribute parallel for
 #endif
 
@@ -177,11 +165,6 @@ public :
                     if ( vecPatches( ipatch )->is_a_MPI_neighbor( 1, iNeighbor ) ) {
                         fields[ifield]->create_sub_fields ( 1, iNeighbor, 2*oversize[1]+1+fields[ifield]->isDual_[1] );
                         fields[ifield]->extract_fields_sum( 1, iNeighbor, oversize[1] );
-// #ifdef SMILEI_ACCELERATOR_GPU_OACC
-//                 double* pointer   = fields[ifield]->recvFields_[(iNeighbor+1)%2]->data_;
-//                 int size = fields[ifield]->recvFields_[(iNeighbor+1)%2]->size();
-//                 //#pragma acc update device( Jx[0:sizeofJx], Jy[0:sizeofJy], Jz[0:sizeofJz] )
-// #endif
                     }
                 }
                 if ( !dynamic_cast<cField*>( fields[ipatch] ) )
@@ -193,8 +176,7 @@ public :
             // iDim = 1, local
 
 #if defined( SMILEI_ACCELERATOR_GPU )
-            const bool is_memory_on_device = fields.size() > 0 &&
-                smilei::tools::gpu::HostDeviceMemoryManagement::IsHostPointerMappedOnDevice( fields[0]->data() );
+            const bool is_memory_on_device = fields.size() > 0 && fields[0]->data_device_ != nullptr ;
 #endif
 
             for( unsigned int icomp=0 ; icomp<nComp ; icomp++ ) {
@@ -217,20 +199,18 @@ public :
                         //The patch to the south belongs to the same MPI process than I.
                         field1 = static_cast<F *>( fields[vecPatches( ipatch )->neighbor_[1][0]-h0+icomp*nPatches] );
                         field2 = static_cast<F *>( fields[ifield] );
-                        pt1 = &( *field1 )( size[1]*nz_ );
-                        pt2 = &( *field2 )( 0 );
+                        pt1 = field1->data_device() != nullptr ? &(field1->data_device()[size[1]*nz_ ]) : &( *field1 )( size[1]*nz_ );
+                        pt2 = field2->data_device() != nullptr ? &(field2->data_device()[0]) : &( *field2 )( 0 );
 
                         const unsigned int outer_last   = nx_ * ny_ * nz_;
                         const unsigned int outer_stride = ny_ * nz_;
                         const unsigned int inner_last   = gsp[1] * nz_;
 
 #if defined( SMILEI_ACCELERATOR_GPU_OACC )
-                        int ptsize = fields[ifield]->size();
-                        int blabla = size[1];
-                        #pragma acc parallel if (is_memory_on_device) present(pt1[0-blabla*nz_:ptsize],pt2[0:ptsize])
+                        #pragma acc parallel if (is_memory_on_device) deviceptr(pt1,pt2)
                         #pragma acc loop worker vector
 #elif defined( SMILEI_ACCELERATOR_GPU_OMP )
-                        #pragma omp target if( is_memory_on_device )
+                        #pragma omp target if( is_memory_on_device ) is_device_ptr(pt1,pt2)
                         #pragma omp teams distribute parallel for collapse(2)
 #endif
 
@@ -240,9 +220,6 @@ public :
                                 pt2[i+j]  = pt1[i+j];
 
                             }
-                            // memcpy( pt2, pt1, gsp[1]*nz_*sizeof( T ) );
-                            // pt1 += ny_*nz_;
-                            // pt2 += ny_*nz_;
                         }
                     }
                 }
@@ -294,8 +271,9 @@ public :
                 // iDim = 2 local
 
 #if defined( SMILEI_ACCELERATOR_GPU )
-                const bool is_memory_on_device = fields.size() > 0 &&
-                                             smilei::tools::gpu::HostDeviceMemoryManagement::IsHostPointerMappedOnDevice( fields[0]->data() );
+                //const bool is_memory_on_device = fields.size() > 0 &&
+                //                             smilei::tools::gpu::HostDeviceMemoryManagement::IsHostPointerMappedOnDevice( fields[0]->data() );
+                const bool is_memory_on_device = fields.size() > 0 && fields[0]->data_device_ != nullptr ;
 #endif
 
                 for( unsigned int icomp=0 ; icomp<nComp ; icomp++ ) {
@@ -318,20 +296,18 @@ public :
                             //The patch below me belongs to the same MPI process than I.
                             field1 = static_cast<F *>( fields[vecPatches( ipatch )->neighbor_[2][0]-h0+icomp*nPatches] );
                             field2 = static_cast<F *>( fields[ifield] );
-                            pt1 = &( *field1 )( size[2] );
-                            pt2 = &( *field2 )( 0 );
+                            pt1 = field1->data_device() != nullptr ? &(field1->data_device()[size[2]]) : &( *field1 )( size[2] );
+                            pt2 = field2->data_device() != nullptr ? &(field2->data_device()[0]) : &( *field2 )( 0 );
 
                             const unsigned int outer_last   = nx_ * ny_ * nz_;
                             const unsigned int outer_stride = nz_;
                             const unsigned int inner_last = gsp[2];
 
 #if defined( SMILEI_ACCELERATOR_GPU_OACC )
-                            int ptsize = fields[ifield]->size();
-                            int blabla = size[2];
-                            #pragma acc parallel if (is_memory_on_device) present(pt1[0-blabla:ptsize],pt2[0:ptsize])
+                            #pragma acc parallel if (is_memory_on_device) deviceptr(pt1,pt2)
                             #pragma acc loop worker vector
 #elif defined( SMILEI_ACCELERATOR_GPU_OMP )
-                            #pragma omp target if( is_memory_on_device )
+                            #pragma omp target if( is_memory_on_device ) is_device_ptr(pt1,pt2)
                             #pragma omp teams distribute parallel for collapse( 2 )
 #endif
 

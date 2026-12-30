@@ -144,8 +144,6 @@ void SimWindow::shift( VectorPatch &vecPatches, SmileiMPI *smpi, Params &params,
             vecPatches( ipatch )->EMfields->laserDisabled();
 	}
    
-
-        
 #ifndef _NO_MPI_TM
         #pragma omp for schedule(static) private(mypatch)
 #endif
@@ -158,7 +156,7 @@ void SimWindow::shift( VectorPatch &vecPatches, SmileiMPI *smpi, Params &params,
                 ( patch_particle_created[my_thread] ).push_back( true );
             }
             
-            // Do not sent Xmax conditions
+            // Do not send Xmax conditions
             if( mypatch->isXmax() && mypatch->EMfields->emBoundCond[1] ) {
                 mypatch->EMfields->emBoundCond[1]->disableExternalFields();
             }
@@ -175,6 +173,7 @@ void SimWindow::shift( VectorPatch &vecPatches, SmileiMPI *smpi, Params &params,
                         // The tag is the patch number in the receiver vector of patches 
                         // in order to avoid too large tags not supported by some MPI versions.
 #if defined ( SMILEI_ACCELERATOR_GPU )
+                        //mypatch->copyFieldsFromDeviceToHost(); // only for mpi rank > 0, the left most will be deleted ...
                         for( unsigned int ispec = 0; ispec < mypatch->vecSpecies.size(); ispec++ ) {
                             mypatch->vecSpecies[ispec]->copyParticlesFromDeviceToHost();
                         }
@@ -214,6 +213,23 @@ void SimWindow::shift( VectorPatch &vecPatches, SmileiMPI *smpi, Params &params,
         // The lists of patches to create and patches to update is also complete.
         
         //Creation of new Patches
+
+        // To save allocation / deallocation, we want to simply swap device buffers between the patch to be deleted
+        // and the patches to be created -> ideally they have the same numbers
+        // if they don't ? (ie multiple mpi ranks or load balancing etc)
+        // are the patch to be sent, to be deleted afterwards? -> yes "If my left neighbor does not belong to me ...
+        // Stores pointers to patches to be deleted later"
+
+        // example with 2 mpi ranks, each has 3 patches: [0,1,2] + [3,4,5]
+        // at MW shift time one patch is created: [6], one is to be deleted [0]
+        // meanwhile [3] is sent from rank 1 to rank 0, and received by rank 0
+        // ending up with [1,2,3] + [4,5,6]
+
+        // how are they received? are they copied in a dummy that has been created?
+        // -> yes: "If my right neighbor does not belong to me store it as a patch to
+            // be created later."
+
+
 #ifndef _NO_MPI_TM
     #pragma omp master
     {
@@ -233,6 +249,9 @@ void SimWindow::shift( VectorPatch &vecPatches, SmileiMPI *smpi, Params &params,
                 vecPatches.patches_[patch_to_be_created[thread][j]] = mypatch ;
 #if defined ( SMILEI_ACCELERATOR_GPU )
                 mypatch->allocateFieldsOnDevice();
+                // need to swap buffers with a patch that will be deleted
+                //mypatch->transferDeviceFieldsFromAnotherPatch(delete_patches_[j + thread*patch_to_be_created[thread].size()]);
+		// if load balancing activated , switch to mypatch->allocateFieldsOnDevice(); instead since we cannot guarantee that number of patch de be deleted == patch to be created
 #endif
                 //Receive Patch if necessary
                 if( mypatch->MPI_neighbor_[0][1] != MPI_PROC_NULL ) {
@@ -409,7 +428,8 @@ void SimWindow::shift( VectorPatch &vecPatches, SmileiMPI *smpi, Params &params,
 
 #if defined ( SMILEI_ACCELERATOR_GPU )
                     // Initializes only field data structures, particle data structure are initialized separately
-                    mypatch->allocateAndCopyFieldsOnDevice();
+                    if( mypatch->MPI_neighbor_[0][1] == MPI_PROC_NULL ) mypatch->copyFieldsFromHostToDevice();
+		    // only for the rightmost patches
 #endif
 
                 } // end j loop

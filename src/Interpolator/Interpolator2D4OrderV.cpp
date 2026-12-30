@@ -39,23 +39,6 @@ void Interpolator2D4OrderV::fieldsWrapper(  ElectroMagn *EMfields,
                                             SmileiMPI *smpi,
                                             int *istart, int *iend, int ithread, unsigned int, int ipart_ref )
 {
-    // std::vector<double> *Epart = &( smpi->dynamics_Epart[ithread] );
-    // std::vector<double> *Bpart = &( smpi->dynamics_Bpart[ithread] );
-    // std::vector<int> *iold = &( smpi->dynamics_iold[ithread] );
-    // std::vector<double> *delta = &( smpi->dynamics_deltaold[ithread] );
-    //
-    // //Loop on bin particles
-    // int nparts( particles.numberOfParticles() );
-    // for( int ipart=*istart ; ipart<*iend; ipart++ ) {
-    //     //Interpolation on current particle
-    //     fields( EMfields, particles, ipart, nparts, &( *Epart )[ipart], &( *Bpart )[ipart] );
-    //     //Buffering of iol and delta
-    //     ( *iold )[ipart+0*nparts]  = ip_;
-    //     ( *iold )[ipart+1*nparts]  = jp_;
-    //     ( *delta )[ipart+0*nparts] = deltax;
-    //     ( *delta )[ipart+1*nparts] = deltay;
-    // }
-
 
     // ---------------------------------------------
 
@@ -146,19 +129,6 @@ void Interpolator2D4OrderV::fieldsWrapper(  ElectroMagn *EMfields,
 
             deltaO[0][ipart-ipart_ref+ivect+istart[0]] = delta;
 
-            // std::cerr << "ipart: " << ipart +ivect+istart[0]
-            //           << " x: " << particles.position( 0, ipart+ivect+istart[0] )
-            //           << " y: " << particles.position( 1, ipart+ivect+istart[0] )
-            //           << std::endl;
-            //
-            // std::cerr << " delta: " << delta
-            //           << " coeffxp: " << coeff[0][0][0][ipart]
-            //           << " " << coeff[0][0][1][ipart]
-            //           << " " << coeff[0][0][2][ipart]
-            //           << " " << coeff[0][0][3][ipart]
-            //           << " " << coeff[0][0][4][ipart]
-            //           << std::endl;
-
             // j = 1
 
             // deltax   = delta0 - ( double )idx[0] + 0.5;
@@ -184,16 +154,6 @@ void Interpolator2D4OrderV::fieldsWrapper(  ElectroMagn *EMfields,
             coeff[0][1][2][ipart] = dble_115_ov_192 - dble_5_ov_8   * delta2 + dble_1_ov_4 * delta4;
             coeff[0][1][3][ipart] = dble_19_ov_96   + dble_11_ov_24 * delta  + dble_1_ov_4 * delta2  - dble_1_ov_6  * delta3 - dble_1_ov_6  * delta4;
             coeff[0][1][4][ipart] = dble_1_ov_384   + dble_1_ov_48  * delta  + dble_1_ov_16 * delta2 + dble_1_ov_12 * delta3 + dble_1_ov_24 * delta4;
-
-            // std::cerr
-            //           << " delta: " << delta
-            //           << " coeffxd: " << coeff[0][1][0][ipart]
-            //           << " " << coeff[0][1][1][ipart]
-            //           << " " << coeff[0][1][2][ipart]
-            //           << " " << coeff[0][1][3][ipart]
-            //           << " " << coeff[0][1][4][ipart]
-            //           << std::endl;
-
 
             // i = 1
 
@@ -225,15 +185,6 @@ void Interpolator2D4OrderV::fieldsWrapper(  ElectroMagn *EMfields,
 
             deltaO[1][ipart-ipart_ref+ivect+istart[0]] = delta;
 
-            // std::cerr
-            //           << " delta: " << delta
-            //           << " coeffyp: " << coeff[1][0][0][ipart]
-            //           << " " << coeff[1][0][1][ipart]
-            //           << " " << coeff[1][0][2][ipart]
-            //           << " " << coeff[1][0][3][ipart]
-            //           << " " << coeff[1][0][4][ipart]
-            //           << std::endl;
-
             // j = 1
 
             // deltay   = ypn - ( double )jd_ + 0.5;
@@ -257,20 +208,6 @@ void Interpolator2D4OrderV::fieldsWrapper(  ElectroMagn *EMfields,
             coeff[1][1][2][ipart] = dble_115_ov_192 - dble_5_ov_8   * delta2 + dble_1_ov_4 * delta4;
             coeff[1][1][3][ipart] = dble_19_ov_96   + dble_11_ov_24 * delta  + dble_1_ov_4 * delta2  - dble_1_ov_6  * delta3 - dble_1_ov_6  * delta4;
             coeff[1][1][4][ipart] = dble_1_ov_384   + dble_1_ov_48  * delta  + dble_1_ov_16 * delta2 + dble_1_ov_12 * delta3 + dble_1_ov_24 * delta4;
-
-            // std::cerr
-            //           << " delta: " << delta
-            //           << " coeffyd: " << coeff[1][1][0][ipart]
-            //           << " " << coeff[1][1][1][ipart]
-            //           << " " << coeff[1][1][2][ipart]
-            //           << " " << coeff[1][1][3][ipart]
-            //           << " " << coeff[1][1][4][ipart]
-            //           << std::endl;
-            //
-            // std::cerr << " xpn: " << particles.position( 0, *istart ) * d_inv_[0]
-            //           << " ypn: " << particles.position( 1, *istart ) * d_inv_[1]
-            //           << " idx0[0]: " << idxO[0]
-            //           << " idx0[1]: " << idxO[1] << std::endl;
 
             //!\todo CHECK if this is correct for both primal & dual grids !!!
             // First index for summation
@@ -395,17 +332,6 @@ void Interpolator2D4OrderV::fieldsWrapper(  ElectroMagn *EMfields,
             Bpart[2][ipart-ipart_ref+ivect+istart[0]] = interp_res;
 
         }
-
-        // for( int ipart=0 ; ipart<np_computed; ipart++ ) {
-        //     std::cerr
-        //               << " Ex: " << Epart[0][ipart-ipart_ref+ivect+istart[0]]
-        //               << " Ey: " << Epart[1][ipart-ipart_ref+ivect+istart[0]]
-        //               << " Ez: " << Epart[2][ipart-ipart_ref+ivect+istart[0]]
-        //               << " Bx: " << Bpart[0][ipart-ipart_ref+ivect+istart[0]]
-        //               << " By: " << Bpart[1][ipart-ipart_ref+ivect+istart[0]]
-        //               << " Bz: " << Bpart[2][ipart-ipart_ref+ivect+istart[0]]
-        //               << std::endl;
-        // }
 
     }
 

@@ -74,10 +74,7 @@ Main(
     reference_angular_frequency_SI = omega0,
     # to see the difference with the Yee solver, increase a lot the simulation time
     # and change the maxwell_solver to "Yee"
-    maxwell_solver                 = "Terzani", 
-    
-
-    random_seed                    = smilei_mpi_rank
+    maxwell_solver                 = "Terzani",
 )
 
 ######################### Define the laser pulse

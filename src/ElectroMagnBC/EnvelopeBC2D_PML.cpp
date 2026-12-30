@@ -177,16 +177,6 @@ EnvelopeBC2D_PML::~EnvelopeBC2D_PML()
     }
 }
 
-/*
-void EnvelopeBC2D_PML::save_fields( Field *my_field, Patch *patch )
-{
-}
-
-
-void EnvelopeBC2D_PML::disableExternalFields()
-{
-}
-*/
 
 // ---------------------------------------------------------------------------------------------------------------------
 // Apply Boundary Conditions

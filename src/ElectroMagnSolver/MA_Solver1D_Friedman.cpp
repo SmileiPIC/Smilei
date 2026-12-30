@@ -28,7 +28,6 @@ void MA_Solver1D_Friedman::operator()( ElectroMagn *fields )
     Field1D *Ex1D   = static_cast<Field1D *>( fields->Ex_ );
     Field1D *Ey1D   = static_cast<Field1D *>( fields->Ey_ );
     Field1D *Ez1D   = static_cast<Field1D *>( fields->Ez_ );
-    // Field1D *Bx1D   = static_cast<Field1D *>( fields->Bx_ );
     Field1D *By1D   = static_cast<Field1D *>( fields->By_ );
     Field1D *Bz1D   = static_cast<Field1D *>( fields->Bz_ );
     Field1D *Jx1D   = static_cast<Field1D *>( fields->Jx_ );
@@ -56,7 +55,7 @@ void MA_Solver1D_Friedman::operator()( ElectroMagn *fields )
             // compute the time-filtered field
             ( *Ex_f )( i )    = alpha*( *Ex1D )( i ) + beta*adv + delta*( ( *Ex_m1 )( i )+ftheta*( *Ex_m2 )( i ) );
             // update Ex_m2 and Ex_m1
-            ( *Ex_m2 )( i )   = ( *Ex_m1 )( i ) - ftheta*( *Ex_m2 )( i );
+            ( *Ex_m2 )( i )   = ( *Ex_m1 )( i ) + ftheta*( *Ex_m2 )( i );
             ( *Ex_m1 )( i )   = ( *Ex1D )( i )  - adv;
 
     }
@@ -71,7 +70,7 @@ void MA_Solver1D_Friedman::operator()( ElectroMagn *fields )
             // compute the time-filtered field
             ( *Ey_f )( i )    = alpha*( *Ey1D )( i ) + beta*adv + delta*( ( *Ey_m1 )( i )+ftheta*( *Ey_m2 )( i ) );
             // update Ex_m2 and Ex_m1
-            ( *Ey_m2 )( i )   = ( *Ey_m1 )( i ) - ftheta*( *Ey_m2 )( i ) ;
+            ( *Ey_m2 )( i )   = ( *Ey_m1 )( i ) + ftheta*( *Ey_m2 )( i ) ;
             ( *Ey_m1 )( i )   = ( *Ey1D )( i )  - adv;
 
     }
@@ -87,7 +86,7 @@ void MA_Solver1D_Friedman::operator()( ElectroMagn *fields )
             // compute the time-filtered field
             ( *Ez_f )( i )    = alpha*( *Ez1D )( i ) + beta*adv + delta*( ( *Ez_m1 )( i )+ftheta*( *Ez_m2 )( i ) );
             // update Ex_m2 and Ex_m1
-            ( *Ez_m2 )( i )   = ( *Ez_m1 )( i ) - ftheta * ( *Ez_m2 )( i ) ;
+            ( *Ez_m2 )( i )   = ( *Ez_m1 )( i ) + ftheta * ( *Ez_m2 )( i ) ;
             ( *Ez_m1 )( i )   = ( *Ez1D )( i ) - adv ;
 
     }

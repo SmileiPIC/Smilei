@@ -127,21 +127,6 @@ void Interpolator1DWT2OrderV::fieldsWrapper( ElectroMagn *EMfields, Particles &p
     double * __restrict__ Bpart_y= &( smpi->dynamics_Bpart[ithread][1*nparts] );
     double * __restrict__ Bpart_z= &( smpi->dynamics_Bpart[ithread][2*nparts] );
 
-    // Static cast of the electromagnetic fields
-    // Field1D *Ex1D     = static_cast<Field1D *>( EMfields->Ex_ );
-    // Field1D *Ey1D     = static_cast<Field1D *>( EMfields->Ey_ );
-    // Field1D *Ez1D     = static_cast<Field1D *>( EMfields->Ez_ );
-    // Field1D *Bx1D_m   = static_cast<Field1D *>( EMfields->Bx_m );
-    // Field1D *By1D_m   = static_cast<Field1D *>( EMfields->By_m );
-    // Field1D *Bz1D_m   = static_cast<Field1D *>( EMfields->Bz_m );
-
-    // double * __restrict__ Ex = &Ex1D->data_[0]; //EMfields->Ex_->data();
-    // double * __restrict__ Ey = &Ey1D->data_[0]; // EMfields->Ey_->data();
-    // double * __restrict__ Ez = &Ez1D->data_[0]; //EMfields->Ez_->data();
-    // double * __restrict__ Bx = &Bx1D_m->data_[0]; //EMfields->Bx_m->data();
-    // double * __restrict__ By = &By1D_m->data_[0]; //EMfields->By_m->data();
-    // double * __restrict__ Bz = &Bz1D_m->data_[0]; //EMfields->Bz_m->data();
-
     double * __restrict__ Ex = EMfields->Ex_->data();
     double * __restrict__ Ey = EMfields->Ey_->data();
     double * __restrict__ Ez = EMfields->Ez_->data();
@@ -160,13 +145,8 @@ void Interpolator1DWT2OrderV::fieldsWrapper( ElectroMagn *EMfields, Particles &p
     #pragma omp simd private(xjn, var1, coeffd, coeffpt, idx, ipx)
     for( int ipart=*istart ; ipart<*iend; ipart++ ) {
         //Interpolation on current particle
-
-        //double *ELoc = &( smpi->dynamics_Epart[ithread][ipart] );
-        //double *BLoc = &( smpi->dynamics_Bpart[ithread][ipart] );
-
         // Particle position (in units of the spatial-step)
         xjn = position_x[ipart]*dx_inv_;
-        //xjn = particles.position( 0, ipart )*dx_inv_;
 
         // Dual
         idx      = round( xjn+0.5 );      // index of the central point

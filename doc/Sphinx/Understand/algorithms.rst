@@ -414,6 +414,32 @@ In particular, the binomial filter uses a kernel *K = [0.25,0.5,0.25]* resulting
 
     J_{f,i} = \frac{1}{2} J_i + \frac{J_{i+1}+J_{i-1}}{4}
 
+For a Fourier mode of wavenumber :math:`k` along the filtered direction, one pass multiplies
+the current by the transfer function :math:`\cos^2(k\Delta x/2)`, and :math:`N` passes by
+:math:`\cos^{2N}(k\Delta x/2) \simeq 1 - N (k\Delta x)^2/4`: the long wavelengths are also
+attenuated, to second order in :math:`k\Delta x`.
+If requested, one additional compensation pass (`Vay et al. (2011) <https://www.sciencedirect.com/science/article/pii/S0021999111002270?via%3Dihub>`_)
+follows the :math:`N` binomial passes, with the kernel *K = [-N/4, 1+N/2, -N/4]*:
+
+.. math::
+
+    J_{f,i} = J_i - \frac{N}{4} \left( J_{i-1} - 2 J_i + J_{i+1} \right)
+
+Its transfer function :math:`1 + N\sin^2(k\Delta x/2)` cancels the term in :math:`(k\Delta x)^2`,
+so that the attenuation of the long wavelengths is of fourth order in :math:`k\Delta x`.
+The total transfer function :math:`\cos^{2N}(k\Delta x/2)\,(1 + N\sin^2(k\Delta x/2))` remains
+between 0 and 1, and vanishes at the Nyquist wavelength (:math:`k\Delta x = \pi`).
+The figure below shows the transfer functions with and without the compensation pass.
+
+.. figure:: /_static/binomialFilterCompensation.png
+  :width: 14cm
+
+  Transfer function along one direction of :math:`N` binomial passes (dashed lines),
+  and of the same :math:`N` binomial passes followed by the compensation pass (solid lines).
+
+In ``AMcylindrical`` geometry, along :math:`r`, the compensation pass is the radial pass of the
+binomial filter with the exchange weights between neighbouring rings multiplied by :math:`-N`.
+
 A user-provided FIR kernel must be of length *N* with an odd number of coefficients
 (symmetrical to avoid phase effects).
 The number of ghost cells must be greater than *(N-1)/2*.

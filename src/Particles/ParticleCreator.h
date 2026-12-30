@@ -135,12 +135,21 @@ public:
     //! Pointer toward regular number of particles array
     std::vector<int> regular_number_array_;
 
+    //! Number- and energy-fractions of an non-relativistic, isotropic, kappa-distribution discarded above gamma_max
+    static void kappaLostFractions( double kappa, double theta, double gamma_max, double &fN, double &fE );
+
+    
 private:
 
     //! Provides a Maxwell-Juttner distribution of energies
     static std::vector<double> maxwellJuttner( Species * species, unsigned int npoints, double temperature, Random * rand );
+
+    //! Regularised incomplete beta I_x(p,q); used for the kappa truncation diagnostic
+    static double regIncompleteBeta( double x, double p, double q ); 
+
     //! Array used in the Maxwell-Juttner sampling (see doc)
     static const double lnInvF[1000];
+
     //! Array used in the Maxwell-Juttner sampling (see doc)
     static const double lnInvH[1000];
 };

@@ -123,6 +123,8 @@ The initialized fields will be superimposed to the electromagnetic fields alread
 Remember that the transverse field of a moving charge with relativistic factor :math:`\gamma` is greater than the electrostatic transverse field of that charge, by a factor :math:`\gamma`. 
 This means that for highly relativistic particles, you will need to use a transversely large simulation window to let the field decrease enough to reduce border effects during its propagation. 
 Perfectly Matched Layer boundary conditions may mitigate this need.
+In Cartesian geometries, :math:`\Phi=0` is imposed on the transverse borders of the simulation window.
+In ``AMcylindrical`` geometry, the relativistic Poisson's equation is solved with :math:`\Phi=0` on the borders of the simulation window: the radial field is practically unaffected, since at each :math:`x` it is determined by the enclosed charge, while the longitudinal field is affected if the window is not transversely large enough.
 If the relativistic species propagates in a plasma, these border effects may be partially screened by the plasma.
 
 A relativistic mean velocity in the :math:`x` or :math:`-x` direction and a negligible energy spread are assumed for each species in the hypotheses of this procedure. In particular it is assumed that all :math:`p_x` of the macro-particles of a species are of the same sign. The user must ensure these conditions when defining the species requiring field initialization in the namelist. 
