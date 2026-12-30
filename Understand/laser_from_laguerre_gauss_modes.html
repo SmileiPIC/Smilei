@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Lasers from Laguerre-Gauss modes &#8212; Smilei 5.2 documentation</title>
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="../_static/smilei_theme.css?v=7cb0bd92" />
+    <script src="../_static/documentation_options.js?v=7d0012f7"></script>
+    <script src="../_static/doctools.js?v=9bcbadda"></script>
+    <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script async="async" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <link rel="icon" href="../_static/smileiIcon.ico"/>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Run" href="../Use/run.html" />
+    <link rel="prev" title="Lasers imported from LASY" href="laser_from_lasy.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script type="text/x-mathjax-config">
+  MathJax.Hub.Config({
+    "HTML-CSS": {
+      scale: 95,
+      availableFonts: ["TeX"]
+    }
+  });
+  </script>
+   
+  </head><body>
+
+<div id="smallScreenMenu" class="off">
+
+    
+    <div class="toctree-smilei">
+        <ul>
+            <li class="outer">
+                <a href="../Overview/synopsis.html">Synopsis</a>
+            </li>
+            <li class="outer">
+                <a href="../Overview/highlights.html">Highlights</a>
+            </li>
+            <li class="outer">
+                <a href="../Overview/releases.html">Releases</a>
+            </li>
+            <li class="outer">
+                <a href="../Overview/licence.html">Licence</a>
+            </li>
+            <li class="outer">
+                <a href="../Overview/material.html">Publications</a>
+            </li>
+            <li class="outer">
+                <a href="../Overview/partners.html">Partners</a>
+            </li>
+        </ul>
+        <hr />
+        <ul>
+            <li class="outer">
+                <a href="units.html">Units</a>
+            </li>
+            <li class="outer">
+                <a href="algorithms.html">PIC algorithms</a>
+            </li>
+            <li class="outer">
+                <a href="performances.html">Parallelization & optimization</a>
+            </li>
+            <li class="outer">
+                <a href="physics_modules.html">Physics modules</a>
+            </li>
+            <li class="outer">
+                <a href="numerical_techniques.html">Advanced numerical techniques</a>
+            </li>
+            <li class="outer">
+                <a href="PML.html">Perfectly Matched Layers</a>
+            </li>
+        </ul>
+        <hr />
+        <ul>
+            <li class="outer">
+                <a href="../Use/installation.html">Install</a>
+            </li>
+            <li class="outer">
+                <a href="https://smileipic.github.io/tutorials">Smilei tutorials</a>
+            </li>
+            <li class="outer">
+                <a href="../Use/namelist.html">Write a namelist</a>
+            </li>
+            <li class="outer">
+                <a href="../Use/run.html">Run</a>
+            </li>
+            <li class="outer">
+                <a href="../Use/post-processing.html">Post-process</a>
+            </li>
+            <li class="outer">
+                <a href="../Use/contribute.html">Contribute</a>
+            </li>
+            <li class="outer">
+                <a href="../Use/troubleshoot.html">Troubleshoot</a>
+            </li>
+            <li class="outer">
+                <a href="../Use/GPU_version.html">GPU version</a>
+            </li>
+        </ul>
+        <hr />
+    </div>
+
+</div>
+<div id="hcontainer">
+    <div id="nav_positioner">
+        <div id="nav">
+            <div id="nav_button" onclick="toggleNav()">
+                Sections
+            </div>
+            <div id="nav_list" class="toctree-smilei">
+                <div id="nav_title"><a href="#">Lasers from Laguerre-Gauss modes</a></div>
+                <ul>
+<li><a class="reference internal" href="#">Lasers from Laguerre-Gauss modes</a><ul>
+<li><a class="reference internal" href="#the-laguerre-gauss-modes">The Laguerre-Gauss modes</a></li>
+<li><a class="reference internal" href="#the-coefficients">The coefficients</a></li>
+<li><a class="reference internal" href="#the-injected-laser-field">The injected laser field</a></li>
+</ul>
+</li>
+</ul>
+
+            </div>
+        </div>
+    </div>
+    
+    <div class="headercolor">
+    </div>
+    <div class="hpositioner">
+        <div class="header">
+        <div class="logo">
+            <a href="../index.html">
+                <img class="logo" src="../_static/smileiLogo.svg" alt="Logo" />
+            </a>
+            <!--
+            <div style="height:7mm; position: absolute; top:2mm; left:-32mm; padding: 1mm 2mm 0 2mm; border-radius: 2mm; background-color:#C5DCEA; background-color:var(--header_text);">
+                <a href="https://indico.math.cnrs.fr/e/smilei5">
+                    <img src="../_static/workshopLogo.svg" alt="workshop"
+                        style="height:5mm;padding-top: 1mm;" />
+                </a>
+            </div>
+            -->
+        </div>
+        <div class="menu"
+            id="menu_Overview"
+            
+        >
+            <div id="menuButton_Overview" class="menuButton"
+                 onmouseenter="prepareMenu('menu_Overview')"
+                 onmousedown="event.preventDefault()"
+            >
+                <a href="../overview.html">
+                    <span>Overview</span>
+                </a>
+            </div>
+            <div class="off" onmouseleave="leaveMenu('menu_Overview',this)">
+                <div class="toctree-smilei">
+                    <ul>
+                        <li class="outer">
+                            <a href="../Overview/synopsis.html">Synopsis</a>
+                        </li>
+                        <li class="outer">
+                            <a href="../Overview/highlights.html">Highlights</a>
+                        </li>
+                        <li class="outer">
+                            <a href="../Overview/releases.html">Releases</a>
+                        </li>
+                        <li class="outer">
+                            <a href="../Overview/licence.html">Licence</a>
+                        </li>
+                        <li class="outer">
+                            <a href="../Overview/material.html">Publications</a>
+                        </li>
+                        <li class="outer">
+                            <a href="../Overview/partners.html">Partners</a>
+                        </li>
+        
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <div class="menu"
+            id="menu_Understand"
+            
+        >
+            <div id="menuButton_Understand" class="menuButton"
+                 onmouseenter="prepareMenu('menu_Understand')"
+                 onmousedown="event.preventDefault()"
+            >
+                <a href="../understand.html">
+                    <span>Understand</span>
+                </a>
+            </div>
+            <div class="off" onmouseleave="leaveMenu('menu_Understand',this)">
+                <div class="toctree-smilei">
+                    <ul>
+                        <li class="outer">
+                            <a href="units.html">Units</a>
+                        </li>
+                        <li class="outer">
+                            <a href="algorithms.html">PIC algorithms</a>
+                        </li>
+                        <li class="outer">
+                            <a href="performances.html">Parallelization & optimization</a>
+                        </li>
+                        <li class="outer">
+                            <a href="physics_modules.html">Physics modules</a>
+                        </li>
+                        <li class="outer">
+                            <a href="numerical_techniques.html">Advanced numerical techniques</a>
+                        </li>
+                        <li class="outer">
+                            <a href="PML.html">Perfectly Matched Layers</a>
+                        </li>
+        
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <div class="last menu"
+            id="menu_Use"
+            
+        >
+            <div id="menuButton_Use" class="menuButton"
+                 onmouseenter="prepareMenu('menu_Use')"
+                 onmousedown="event.preventDefault()"
+            >
+                <a href="../use.html">
+                    <span>Use</span>
+                </a>
+            </div>
+            <div class="off" onmouseleave="leaveMenu('menu_Use',this)">
+                <div class="toctree-smilei">
+                    <ul>
+                        <li class="outer">
+                            <a href="../Use/installation.html">Install</a>
+                        </li>
+                        <li class="outer">
+                            <a href="https://smileipic.github.io/tutorials">Smilei tutorials</a>
+                        </li>
+                        <li class="outer">
+                            <a href="../Use/namelist.html">Write a namelist</a>
+                        </li>
+                        <li class="outer">
+                            <a href="../Use/run.html">Run</a>
+                        </li>
+                        <li class="outer">
+                            <a href="../Use/post-processing.html">Post-process</a>
+                        </li>
+                        <li class="outer">
+                            <a href="../Use/contribute.html">Contribute</a>
+                        </li>
+                        <li class="outer">
+                            <a href="../Use/troubleshoot.html">Troubleshoot</a>
+                        </li>
+                        <li class="outer">
+                            <a href="../Use/GPU_version.html">GPU version</a>
+                        </li>
+        
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <script type="text/javascript">
+            var es=document.getElementsByClassName("menuButton"), i=0;
+            var evt = "ontouchend" in document ? "touchend" : "click";
+            for( var i=0; i<es.length; i+=1 ) {
+                es[i].addEventListener(evt, function(a){ return function(){toggleMenu(a)};}(es[i].parentNode.id));
+            }
+        </script>
+        
+        <div id="searchbox" role="search" style="display:none">
+            <form class="search" action="../search.html" method="get">
+              <input type="text" name="q" placeholder="Search" id="searchinput" />
+              <input type="hidden" name="check_keywords" value="yes" />
+              <input type="hidden" name="area" value="default" />
+            </form>
+        </div>
+        
+        <div id="searchicon" onclick="openSearch()" style="display:block">
+            <svg
+               xmlns="http://www.w3.org/2000/svg"
+               viewBox="0 0 80 120">
+              <g transform="translate(0,-932.36216)" >
+                <circle
+                   r="25" cy="977.51044" cx="38.078663"
+                   style="opacity:1;fill:none;stroke:#ffffff;stroke:var(--header_text);stroke-width:10;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" />
+                <rect
+                   transform="matrix(0.36717877,0.93015039,-0.93427297,0.35655858,0,0)"
+                   rx="4.9996676" ry="7.4995141" x="947.6142" y="316.16959"
+                   height="14.117695" width="46.476151"
+                   style="opacity:1;fill:#ffffff;fill:var(--header_text);fill-opacity:1;stroke:none;" />
+                <path
+                   d="m 41.383282,962.25996 a 15,15 0 0 1 11.660107,11.6355"
+                   style="opacity:1;fill:none;stroke:#ffffff;stroke:var(--header_text);stroke-width:3;stroke-linecap:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" />
+              </g>
+            </svg>
+        </div>
+        <div id="closesearchicon" onclick="closeSearch()" style="display:none">
+            <svg
+               xmlns="http://www.w3.org/2000/svg"
+               viewBox="0 0 80 120">
+              <g
+                 transform="translate(0,-932.36216)"
+                 style="fill:none;stroke:#ffffff;stroke:var(--header_text);stroke-width:10;stroke-linecap:round;stroke-linejoin:miter;stroke-opacity:1;stroke-miterlimit:4;stroke-dasharray:none">
+                <path d="m 10,962.36216 60,60.00004" />
+                <path d="M 70,962.36216 10,1022.3622" />
+              </g>
+            </svg>
+        </div>
+        
+        <div id="smallScreenMenuButton" onclick="event.preventDefault(); toggleSmallScreenMenu(event)">
+            <svg xmlns:svg="http://www.w3.org/2000/svg" xmlns="http://www.w3.org/2000/svg"
+               viewBox="-20 -20 140 140">
+              <g  style="fill:#ffffff; fill:var(--header_text);stroke:none;">
+                <circle cx="15" cy="20" r="5" />
+                <circle cx="35" cy="20" r="5" />
+                <circle cx="85" cy="20" r="5" />
+                <rect width="50" height="10" x="35" y="15" rx="0" ry="0" />
+                <circle cx="15" cy="40" r="5" />
+                <circle cx="35" cy="40" r="5" />
+                <circle cx="85" cy="40" r="5" />
+                <rect width="50" height="10" x="35" y="35" rx="0" ry="0" />
+                <circle cx="15" cy="60" r="5" />
+                <circle cx="35" cy="60" r="5" />
+                <circle cx="85" cy="60" r="5" />
+                <rect width="50" height="10" x="35" y="55" rx="0" ry="0" />
+                <circle cx="15" cy="80" r="5" />
+                <circle cx="35" cy="80" r="5" />
+                <circle cx="85" cy="80" r="5" />
+                <rect width="50" height="10" x="35" y="75" rx="0" ry="0" />
+              </g>
+            </svg>
+        </div>
+        
+    </div>
+    
+</div>
+</div>
+
+    <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          <div class="body" role="main">
+            
+  <section id="lasers-from-laguerre-gauss-modes">
+<h1>Lasers from Laguerre-Gauss modes<a class="headerlink" href="#lasers-from-laguerre-gauss-modes" title="Link to this heading">¶</a></h1>
+<p>The transverse field components of a paraxial laser pulse can be modeled as a sum of Laguerre-Gauss (LG) modes,
+each with a complex coefficient.
+The laser profile <code class="docutils literal notranslate"><span class="pre">LaserLaguerreGaussianAM</span></code> injects such a laser from the <code class="docutils literal notranslate"><span class="pre">xmin</span></code> boundary in <code class="docutils literal notranslate"><span class="pre">&quot;AMcylindrical&quot;</span></code> geometry
+(see <a class="reference internal" href="azimuthal_modes_decomposition.html"><span class="doc">Azimuthal modes decomposition</span></a>). It can be used to inject one or few LG modes defined by the user, or for the many LG modes
+of a laser field reconstructed from fluence images, for example by the cylindrical GSA-MD
+(Gerchberg-Saxton algorithm with Mode Decomposition) described in
+<a class="reference external" href="https://doi.org/10.1103/m1lt-wz5hhi">F. Massimo et al., Laser field reconstruction for the modeling of laser-plasma interaction in cylindrical geometry (2026)</a> and implemented in the <a class="reference external" href="https://github.com/GSA-MD/GSA-MD">GSA-MD library</a>.
+Examples of namelists, for the propagation in vacuum and for laser wakefield acceleration
+of a laser reconstructed by the GSA-MD, can be found in the repository
+<a class="reference external" href="https://github.com/SmileiPIC/Smilei_import_GSA_MD_results">Smilei_import_GSA_MD_results</a>.</p>
+<p>This page presents the LG modes, the convention for their coefficients and the equations used
+to compute the injected fields.
+These equations generalize those of Section VII of the article cited above
+to complex time envelopes (see <a class="reference internal" href="#lgcomplextimeenvelope"><span class="std std-ref">below</span></a>).</p>
+<hr class="docutils" />
+<section id="the-laguerre-gauss-modes">
+<h2>The Laguerre-Gauss modes<a class="headerlink" href="#the-laguerre-gauss-modes" title="Link to this heading">¶</a></h2>
+<p>All the quantities are in normalized units (see <a class="reference internal" href="units.html"><span class="doc">Units</span></a>): in particular, lengths are in units of
+<span class="math notranslate nohighlight">\(c/\omega_r\)</span> and the laser angular frequency <span class="math notranslate nohighlight">\(\omega\)</span> is in units of <span class="math notranslate nohighlight">\(\omega_r\)</span>.
+The LG modes propagate along the <code class="docutils literal notranslate"><span class="pre">x</span></code> axis, on the axis <span class="math notranslate nohighlight">\(r=0\)</span>, with a waist <span class="math notranslate nohighlight">\(w_0\)</span>
+at the focal plane <span class="math notranslate nohighlight">\(x=x_f\)</span>. Their waist, the radius of curvature of their wavefront
+and their Gouy phase at the position <span class="math notranslate nohighlight">\(x\)</span> are</p>
+<div class="math notranslate nohighlight" id="equation-lgbeamparameters">
+<span class="eqno">(80)<a class="headerlink" href="#equation-lgbeamparameters" title="Link to this equation">¶</a></span>\[ \begin{align}\begin{aligned}w(x) = w_0\sqrt{1+\left(\frac{x-x_f}{x_R}\right)^2}, \qquad
+\frac{1}{R(x)} = \frac{x-x_f}{(x-x_f)^2+x_R^2},\\\psi_{pl}(x) = (2p+|l|+1)\arctan\left(\frac{x-x_f}{x_R}\right),\end{aligned}\end{align} \]</div>
+<p>where <span class="math notranslate nohighlight">\(x_R = \omega w_0^2/2\)</span> is the Rayleigh length.
+Note: that waist corresponds to the real value of the waist only for the fundamental mode, i.e. the Gaussian beam.</p>
+<p>The LG mode with radial index <span class="math notranslate nohighlight">\(p \geq 0\)</span> and azimuthal index <span class="math notranslate nohighlight">\(l\)</span>
+(the latter can take positive and negative values, or be equal to zero) is</p>
+<div class="math notranslate nohighlight" id="equation-lgmode">
+<span class="eqno">(81)<a class="headerlink" href="#equation-lgmode" title="Link to this equation">¶</a></span>\[ \begin{align}\begin{aligned}LG^{pl}(x,r,\theta) = \mathcal{LG}^{pl}(x,r)\, e^{il\theta},\\\mathcal{LG}^{pl}(x,r) = \sqrt{\frac{2\,p!}{\pi\,(p+|l|)!}}\;\frac{1}{w(x)}
+\left(\frac{\sqrt{2}\,r}{w(x)}\right)^{|l|} L_p^{|l|}\left(\frac{2r^2}{w(x)^2}\right)
+e^{-r^2/w(x)^2}\; e^{i\omega r^2/(2R(x))}\; e^{-i\psi_{pl}(x)},\end{aligned}\end{align} \]</div>
+<p>where <span class="math notranslate nohighlight">\(L_p^{|l|}\)</span> are the generalized Laguerre polynomials.
+With this normalization, <span class="math notranslate nohighlight">\(\int_0^{2\pi}\int_0^{\infty} |LG^{pl}|^2\, r\,dr\,d\theta = 1\)</span> at every position <span class="math notranslate nohighlight">\(x\)</span>.
+These are the helical LG modes of the article cited above (its Eq. 16), with the lengths in normalized units.</p>
+</section>
+<hr class="docutils" />
+<section id="the-coefficients">
+<h2>The coefficients<a class="headerlink" href="#the-coefficients" title="Link to this heading">¶</a></h2>
+<p>The complex envelope of the Cartesian component of the transverse electric field of the laser
+on the polarization direction, not counting its time dependence,
+is the sum <span class="math notranslate nohighlight">\(\sum_{p,l} C_{pl}\, LG^{pl}(x,r,\theta)\)</span>, where the complex coefficients <span class="math notranslate nohighlight">\(C_{pl}\)</span>
+are in normalized units, i.e. such that the field is in units of <span class="math notranslate nohighlight">\(m_e\omega_r c/e\)</span>.</p>
+<p>The coefficients are given to <code class="docutils literal notranslate"><span class="pre">LaserLaguerreGaussianAM</span></code> as a dictionary <code class="docutils literal notranslate"><span class="pre">{(p,</span> <span class="pre">l):</span> <span class="pre">C_pl}</span></code>,
+whose keys are the indices of the LG modes. The modes with a zero coefficient are ignored.
+For example, a single LG mode with <span class="math notranslate nohighlight">\(p=0\)</span> and <span class="math notranslate nohighlight">\(l=1\)</span> is defined by:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">coefficients</span> <span class="o">=</span> <span class="p">{(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">):</span> <span class="mf">50.</span><span class="p">}</span>
+</pre></div>
+</div>
+<p><strong>Coefficients from an array.</strong>
+Mode decompositions often store the coefficients in an array. For example, the GSA-MD library stores
+the coefficient of the mode <span class="math notranslate nohighlight">\((p, l)\)</span> in the element <code class="docutils literal notranslate"><span class="pre">[p,</span> <span class="pre">column]</span></code> of an array of shape
+<code class="docutils literal notranslate"><span class="pre">(max_index_p+1,</span> <span class="pre">2*max_index_l+1)</span></code>, whose columns correspond to <span class="math notranslate nohighlight">\(l = 0, 1, ..., l_{max}, -1, ..., -l_{max}\)</span>.
+The dictionary of the non-zero coefficients can then be built in the namelist with:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">l_of_column</span>           <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">max_index_l</span><span class="o">+</span><span class="mi">1</span><span class="p">))</span> <span class="o">+</span> <span class="nb">list</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="n">max_index_l</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">))</span>
+<span class="n">coefficients_LG_modes</span> <span class="o">=</span> <span class="p">{</span> <span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="n">l</span><span class="p">):</span> <span class="n">coefficients_array</span><span class="p">[</span><span class="n">p</span><span class="p">,</span> <span class="n">column</span><span class="p">]</span>
+                          <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">max_index_p</span><span class="o">+</span><span class="mi">1</span><span class="p">)</span>
+                          <span class="k">for</span> <span class="n">column</span><span class="p">,</span> <span class="n">l</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">l_of_column</span><span class="p">)</span>
+                          <span class="k">if</span> <span class="n">coefficients_array</span><span class="p">[</span><span class="n">p</span><span class="p">,</span> <span class="n">column</span><span class="p">]</span> <span class="o">!=</span> <span class="mf">0.</span> <span class="p">}</span>
+</pre></div>
+</div>
+<p><strong>Units of the modes and of the coefficients.</strong>
+Because of the factor <span class="math notranslate nohighlight">\(1/w(x)\)</span> in Eq. <a class="reference internal" href="#equation-lgmode">(81)</a>, the LG modes have the dimension of the inverse of a length,
+so that their normalization integral <span class="math notranslate nohighlight">\(\int |LG^{pl}|^2\, r\,dr\,d\theta = 1\)</span> is dimensionless.
+Since the electric field is the product of a coefficient and a LG mode, the coefficients have
+the dimension of an electric field multiplied by a length:</p>
+<ul class="simple">
+<li><p>in SI units, the LG modes are in 1/m and the coefficients <span class="math notranslate nohighlight">\(C_{pl}^{SI}\)</span> are in V;</p></li>
+<li><p>in normalized units (see <a class="reference internal" href="units.html"><span class="doc">Units</span></a>), the LG modes are in units of <span class="math notranslate nohighlight">\(\omega_r/c\)</span> and the coefficients <span class="math notranslate nohighlight">\(C_{pl}\)</span>
+are in units of <span class="math notranslate nohighlight">\(E_r\, c/\omega_r = m_e c^2/e\)</span>, where <span class="math notranslate nohighlight">\(E_r = m_e\omega_r c/e\)</span> is the reference electric field
+and <span class="math notranslate nohighlight">\(c/\omega_r\)</span> the reference length.</p></li>
+</ul>
+<p>Note that the unit of the coefficients, <span class="math notranslate nohighlight">\(m_e c^2/e \simeq 511\)</span> kV, does not depend on the reference angular frequency <span class="math notranslate nohighlight">\(\omega_r\)</span>.</p>
+<p><strong>Energy.</strong>
+Since the LG modes are orthonormal, the integral of <span class="math notranslate nohighlight">\(|E|^2\)</span> on a transverse plane is
+<span class="math notranslate nohighlight">\(\sum_{p,l}|C_{pl}|^2\)</span> (Parseval theorem). In SI units, a laser with this transverse field multiplied by a time envelope <span class="math notranslate nohighlight">\(T(t)\)</span>
+has an energy</p>
+<div class="math notranslate nohighlight" id="equation-lgenergy">
+<span class="eqno">(82)<a class="headerlink" href="#equation-lgenergy" title="Link to this equation">¶</a></span>\[U_{laser} = \frac{1}{2}\,\varepsilon_0\, c \left(\sum_{p,l}|C_{pl}^{SI}|^2\right) \int |T(t)|^2\, dt ,\]</div>
+<p>in J, with the coefficients <span class="math notranslate nohighlight">\(C_{pl}^{SI}\)</span> in V and the time <span class="math notranslate nohighlight">\(t\)</span> in s.</p>
+<p>The coefficients are not rescaled by the laser profile: to obtain a given energy, the coefficients must be multiplied
+by the appropriate real factor before being given to <code class="docutils literal notranslate"><span class="pre">LaserLaguerreGaussianAM</span></code>.</p>
+<p><strong>Maximum field.</strong>
+To define a laser with a given maximum value of the normalized vector potential <span class="math notranslate nohighlight">\(a_{max}\)</span>,
+i.e. with a maximum electric field <span class="math notranslate nohighlight">\(a_{max}\,\omega\)</span> in normalized units,
+the coefficient of a single LG mode can be chosen from the maximum of <span class="math notranslate nohighlight">\(|\mathcal{LG}^{pl}|\)</span> at the focal plane
+(for a time envelope with maximum 1 and a linear polarization).
+For <span class="math notranslate nohighlight">\(p=0\)</span>, this maximum is at <span class="math notranslate nohighlight">\(r = w_0\sqrt{|l|/2}\)</span>, which gives</p>
+<div class="math notranslate nohighlight" id="equation-lgmaximumfield">
+<span class="eqno">(83)<a class="headerlink" href="#equation-lgmaximumfield" title="Link to this equation">¶</a></span>\[|C_{0l}| = \frac{a_{max}\,\omega\, w_0}{\sqrt{2/(\pi\,|l|!)}\;(|l|/e)^{|l|/2}},\]</div>
+<p>i.e. <span class="math notranslate nohighlight">\(|C_{00}| = a_{max}\,\omega\,w_0\sqrt{\pi/2}\)</span> for a Gaussian beam (<span class="math notranslate nohighlight">\(l=0\)</span>).
+For <span class="math notranslate nohighlight">\(p&gt;0\)</span>, the maximum can be computed numerically from Eq. <a class="reference internal" href="#equation-lgmode">(81)</a>, for example:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">scipy.special</span><span class="w"> </span><span class="kn">import</span> <span class="n">genlaguerre</span><span class="p">,</span> <span class="n">factorial</span>
+<span class="n">r</span>              <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mf">0.</span><span class="p">,</span> <span class="mi">5</span><span class="o">*</span><span class="n">w0</span><span class="o">*</span><span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">p</span><span class="o">+</span><span class="nb">abs</span><span class="p">(</span><span class="n">l</span><span class="p">)</span><span class="o">+</span><span class="mi">1</span><span class="p">),</span> <span class="mi">200001</span><span class="p">)</span>
+<span class="n">LG_pl_at_focus</span> <span class="o">=</span> <span class="p">(</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mi">2</span><span class="o">*</span><span class="n">factorial</span><span class="p">(</span><span class="n">p</span><span class="p">)</span><span class="o">/</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">pi</span><span class="o">*</span><span class="n">factorial</span><span class="p">(</span><span class="n">p</span><span class="o">+</span><span class="nb">abs</span><span class="p">(</span><span class="n">l</span><span class="p">))))</span> <span class="o">/</span> <span class="n">w0</span>
+                   <span class="o">*</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="o">*</span><span class="n">r</span><span class="o">/</span><span class="n">w0</span><span class="p">)</span><span class="o">**</span><span class="nb">abs</span><span class="p">(</span><span class="n">l</span><span class="p">)</span> <span class="o">*</span> <span class="n">genlaguerre</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="nb">abs</span><span class="p">(</span><span class="n">l</span><span class="p">))(</span><span class="mi">2</span><span class="o">*</span><span class="n">r</span><span class="o">**</span><span class="mi">2</span><span class="o">/</span><span class="n">w0</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span>
+                   <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="n">r</span><span class="o">**</span><span class="mi">2</span><span class="o">/</span><span class="n">w0</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span> <span class="p">)</span>
+<span class="n">C_pl</span>           <span class="o">=</span> <span class="n">a_max</span> <span class="o">*</span> <span class="n">omega</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">LG_pl_at_focus</span><span class="p">))</span>
+</pre></div>
+</div>
+<p>Only the modulus of the coefficient sets the amplitude: its phase is free.
+For a superposition of LG modes, the maximum of the field depends on <span class="math notranslate nohighlight">\(\theta\)</span> and on the relative phases of the coefficients,
+and it is not necessarily at the focal plane: it can be found by evaluating the sum of the modes of Eq. <a class="reference internal" href="#equation-lgmode">(81)</a>
+on a grid of <span class="math notranslate nohighlight">\((r,\theta)\)</span> at different positions <span class="math notranslate nohighlight">\(x\)</span>.</p>
+<p><strong>Conversion from SI units.</strong>
+If the coefficients <span class="math notranslate nohighlight">\(C_{pl}^{SI}\)</span> in V are defined with the LG modes of Eq. <a class="reference internal" href="#equation-lgmode">(81)</a> with the lengths in meters
+(as in the GSA-MD library, after a rescaling of the energy), the coefficients in normalized units are</p>
+<div class="math notranslate nohighlight" id="equation-lgcoefficientsconversion">
+<span class="eqno">(84)<a class="headerlink" href="#equation-lgcoefficientsconversion" title="Link to this equation">¶</a></span>\[C_{pl} = \frac{C_{pl}^{SI}}{E_r\; c/\omega_r} = \frac{e\, C_{pl}^{SI}}{m_e c^2}.\]</div>
+<p>Dividing the coefficients only by <span class="math notranslate nohighlight">\(E_r\)</span> would not be enough, because the numerical values of the LG modes
+also depend on the unit of length: the value of a LG mode in normalized units is its value in SI units
+multiplied by <span class="math notranslate nohighlight">\(c/\omega_r\)</span> in meters, i.e. <span class="math notranslate nohighlight">\(LG^{pl}_{SI}(r) = \frac{\omega_r}{c}\, LG^{pl}\left(\frac{\omega_r}{c}\,r\right)\)</span>,
+with <span class="math notranslate nohighlight">\(r\)</span> and <span class="math notranslate nohighlight">\(c/\omega_r\)</span> in meters.</p>
+</section>
+<hr class="docutils" />
+<section id="the-injected-laser-field">
+<h2>The injected laser field<a class="headerlink" href="#the-injected-laser-field" title="Link to this heading">¶</a></h2>
+<p>The laser is injected from the <code class="docutils literal notranslate"><span class="pre">xmin</span></code> boundary <span class="math notranslate nohighlight">\(x=0\)</span>, by imposing the transverse magnetic field
+<span class="math notranslate nohighlight">\(\mathbf{B}_\perp = \mathbf{e}_x \times \mathbf{E}_\perp\)</span> (in normalized units).
+Its time dependence is given by the time envelope <span class="math notranslate nohighlight">\(T(t)\)</span> (the argument <code class="docutils literal notranslate"><span class="pre">time_envelope</span></code>),
+the carrier at the angular frequency <span class="math notranslate nohighlight">\(\omega\)</span> and the phase offset <span class="math notranslate nohighlight">\(\varphi_0\)</span> (the argument <code class="docutils literal notranslate"><span class="pre">phase_offset</span></code>),
+gathered in the time factor</p>
+<div class="math notranslate nohighlight" id="equation-lgtimefactor">
+<span class="eqno">(85)<a class="headerlink" href="#equation-lgtimefactor" title="Link to this equation">¶</a></span>\[\mathcal{T}(t) = T(t)\; e^{-i\omega t}\; e^{-i\varphi_0}.\]</div>
+<p>The field is then</p>
+<div class="math notranslate nohighlight" id="equation-lginjectedfield">
+<span class="eqno">(86)<a class="headerlink" href="#equation-lginjectedfield" title="Link to this equation">¶</a></span>\[\mathbf{B}_\perp(r,\theta,t) = \mathrm{Re}\left[\sum_{l} U_l(r)\, e^{il\theta}\; \mathcal{T}(t)
+\left( b_y \mathbf{e}_y + b_z \mathbf{e}_z \right) \right],
+\qquad U_l(r) = \sum_p C_{pl}\, \mathcal{LG}^{pl}(0,r),\]</div>
+<p>where <span class="math notranslate nohighlight">\(U_l\)</span> gathers the modes with the same azimuthal index <span class="math notranslate nohighlight">\(l\)</span>.
+The complex amplitudes <span class="math notranslate nohighlight">\((b_y, b_z)\)</span> of the magnetic field components are defined by the arguments <code class="docutils literal notranslate"><span class="pre">polarization_phi</span></code>
+and <code class="docutils literal notranslate"><span class="pre">ellipticity</span></code>, as for the other laser profiles (<span class="math notranslate nohighlight">\(|b_y|^2+|b_z|^2=1\)</span>).
+For a linear polarization of the electric field along <code class="docutils literal notranslate"><span class="pre">y</span></code> (<code class="docutils literal notranslate"><span class="pre">polarization_phi</span> <span class="pre">=</span> <span class="pre">0</span></code> and <code class="docutils literal notranslate"><span class="pre">ellipticity</span> <span class="pre">=</span> <span class="pre">0</span></code>),
+<span class="math notranslate nohighlight">\(b_y = 0\)</span> and <span class="math notranslate nohighlight">\(b_z = 1\)</span>.</p>
+<p><strong>Decomposition in azimuthal modes.</strong>
+As shown in <a class="reference external" href="https://doi.org/10.1103/m1lt-wz5h">F. Massimo et al., Phys. Rev. E. (2026)</a>
+for linear polarization, the LG modes can be injected analytically in <code class="docutils literal notranslate"><span class="pre">&quot;AMcylindrical&quot;</span></code> geometry.
+In this geometry, each cylindrical field component is decomposed as
+<span class="math notranslate nohighlight">\(G(x,r,\theta) = \sum_{m} \mathrm{Re}\left[\tilde{G}^m(x,r)\, e^{-im\theta}\right]\)</span>
+(see <a class="reference internal" href="azimuthal_modes_decomposition.html"><span class="doc">Azimuthal modes decomposition</span></a>).
+The cylindrical components of Eq. <a class="reference internal" href="#equation-lginjectedfield">(86)</a>,
+<span class="math notranslate nohighlight">\(B_r = B_y\cos\theta + B_z\sin\theta\)</span> and <span class="math notranslate nohighlight">\(B_\theta = -B_y\sin\theta + B_z\cos\theta\)</span>, are</p>
+<div class="math notranslate nohighlight" id="equation-lgbrbtheta">
+<span class="eqno">(87)<a class="headerlink" href="#equation-lgbrbtheta" title="Link to this equation">¶</a></span>\[ \begin{align}\begin{aligned}B_r      = \mathrm{Re}\left[\sum_{l} U_l\,\mathcal{T}\left( \beta_r^{+}\, e^{i(l+1)\theta} + \beta_r^{-}\, e^{i(l-1)\theta} \right)\right],
+\qquad \beta_r^{\pm} = \frac{b_y \mp i b_z}{2},\\B_\theta = \mathrm{Re}\left[\sum_{l} U_l\,\mathcal{T}\left( \beta_\theta^{+}\, e^{i(l+1)\theta} + \beta_\theta^{-}\, e^{i(l-1)\theta} \right)\right],
+\qquad \beta_\theta^{\pm} = \frac{b_z \pm i b_y}{2}.\end{aligned}\end{align} \]</div>
+<p>Each LG mode of index <span class="math notranslate nohighlight">\(l\)</span> therefore contributes to the azimuthal modes <span class="math notranslate nohighlight">\(m=|l+1|\)</span> and <span class="math notranslate nohighlight">\(m=|l-1|\)</span>.
+A term <span class="math notranslate nohighlight">\(\mathrm{Re}\left[c\, e^{i(l\pm1)\theta}\right]\)</span> with <span class="math notranslate nohighlight">\(l\pm1 \neq 0\)</span> contributes to the mode <span class="math notranslate nohighlight">\(m=|l\pm1|\)</span> with <span class="math notranslate nohighlight">\(c\)</span> if <span class="math notranslate nohighlight">\(l\pm1&lt;0\)</span>,
+and with its complex conjugate <span class="math notranslate nohighlight">\(c^*\)</span> if <span class="math notranslate nohighlight">\(l\pm1&gt;0\)</span>, since <span class="math notranslate nohighlight">\(\mathrm{Re}[c\,e^{i(l\pm1)\theta}] = \mathrm{Re}[c^*\,e^{-i(l\pm1)\theta}]\)</span>.
+A term with <span class="math notranslate nohighlight">\(l\pm1=0\)</span> (i.e. <span class="math notranslate nohighlight">\(l=\mp1\)</span>) contributes to the mode <span class="math notranslate nohighlight">\(m=0\)</span>, which is the average over <span class="math notranslate nohighlight">\(\theta\)</span> of the field.
+Since the field is real, the mode <span class="math notranslate nohighlight">\(m=0\)</span> is real: the term contributes with <span class="math notranslate nohighlight">\(\mathrm{Re}[c] = (c+c^*)/2\)</span>.
+Note that the relation <span class="math notranslate nohighlight">\(\mathrm{Re}[c] = \mathrm{Re}[\tilde{G}^0]\)</span> alone would not determine the imaginary part of <span class="math notranslate nohighlight">\(\tilde{G}^0\)</span>:
+it is the condition that the mode <span class="math notranslate nohighlight">\(m=0\)</span> is real, assumed in the azimuthal decomposition of real fields, that makes it unique.</p>
+<p id="lgcomplextimeenvelope"><strong>Complex time envelopes.</strong>
+The time envelope <span class="math notranslate nohighlight">\(T(t)\)</span> can be complex, for example to define a chirp or a pulse with a given spectral phase.
+Since <span class="math notranslate nohighlight">\(c = \beta\, U_l\,\mathcal{T}\)</span> for each term, the conjugated terms contain <span class="math notranslate nohighlight">\(\mathcal{T}^*\)</span>, and not <span class="math notranslate nohighlight">\(\mathcal{T}\)</span>.
+Each mode is thus the sum of a term proportional to <span class="math notranslate nohighlight">\(\mathcal{T}\)</span> and of a term proportional to <span class="math notranslate nohighlight">\(\mathcal{T}^*\)</span>:</p>
+<div class="math notranslate nohighlight" id="equation-lgmodes">
+<span class="eqno">(88)<a class="headerlink" href="#equation-lgmodes" title="Link to this equation">¶</a></span>\[ \begin{align}\begin{aligned}\tilde{B}_r^m(r,t)      = C_{r,\mathcal{T}}^m(r)\;\mathcal{T}(t) + C_{r,\mathcal{T}^*}^m(r)\;\mathcal{T}^*(t),\\\tilde{B}_\theta^m(r,t) = C_{\theta,\mathcal{T}}^m(r)\;\mathcal{T}(t) + C_{\theta,\mathcal{T}^*}^m(r)\;\mathcal{T}^*(t),\end{aligned}\end{align} \]</div>
+<p>where the coefficient of the time factor <span class="math notranslate nohighlight">\(C_{r,\mathcal{T}}^m\)</span> is the sum of the terms <span class="math notranslate nohighlight">\(\beta_r^{\pm} U_l\)</span> contributing
+to the mode <span class="math notranslate nohighlight">\(m\)</span> without conjugate, and the coefficient of the conjugate time factor <span class="math notranslate nohighlight">\(C_{r,\mathcal{T}^*}^m\)</span> is the sum of
+the terms <span class="math notranslate nohighlight">\((\beta_r^{\pm} U_l)^*\)</span> contributing to the mode <span class="math notranslate nohighlight">\(m\)</span> with conjugate (the same for <span class="math notranslate nohighlight">\(B_\theta\)</span>).
+For <span class="math notranslate nohighlight">\(m \geq 1\)</span>, these two coefficients are independent, since they are sums of the contributions of different LG modes.
+For <span class="math notranslate nohighlight">\(m=0\)</span>, each term contributes half to each of them, so that <span class="math notranslate nohighlight">\(C_{\mathcal{T}^*}^0 = (C_{\mathcal{T}}^0)^*\)</span>
+and the mode <span class="math notranslate nohighlight">\(m=0\)</span> is real.</p>
+<p>For a linear polarization along <code class="docutils literal notranslate"><span class="pre">y</span></code> (<span class="math notranslate nohighlight">\(\beta_r^{\pm} = \mp i/2\)</span>, <span class="math notranslate nohighlight">\(\beta_\theta^{\pm} = 1/2\)</span>),
+the contributions of a LG mode of index <span class="math notranslate nohighlight">\(l\)</span> are:</p>
+<div class="math notranslate nohighlight" id="equation-lgmodeslinearpolarization">
+<span class="eqno">(89)<a class="headerlink" href="#equation-lgmodeslinearpolarization" title="Link to this equation">¶</a></span>\[\begin{split}l = 0:     &amp; \qquad \tilde{B}_r^{1}         = \frac{i}{2}\left[U_0\,\mathcal{T} + U_0^*\,\mathcal{T}^*\right], \qquad
+                     \tilde{B}_\theta^{1}    = \frac{1}{2}\left[U_0\,\mathcal{T} + U_0^*\,\mathcal{T}^*\right], \\
+l &gt; 0:     &amp; \qquad \tilde{B}_r^{l+1}       = \frac{i}{2}\, U_l^*\,\mathcal{T}^*, \qquad
+                     \tilde{B}_\theta^{l+1}  = \frac{1}{2}\, U_l^*\,\mathcal{T}^*, \\
+l \geq 2:  &amp; \qquad \tilde{B}_r^{l-1}       = -\frac{i}{2}\, U_l^*\,\mathcal{T}^*, \qquad
+                     \tilde{B}_\theta^{l-1}  = \frac{1}{2}\, U_l^*\,\mathcal{T}^*, \\
+l = 1:     &amp; \qquad \tilde{B}_r^{0}         = \mathrm{Re}\left[\frac{i}{2}\, U_1\,\mathcal{T}\right], \qquad
+                     \tilde{B}_\theta^{0}    = \mathrm{Re}\left[\frac{1}{2}\, U_1\,\mathcal{T}\right], \\
+l &lt; 0:     &amp; \qquad \tilde{B}_r^{|l|+1}     = \frac{i}{2}\, U_l\,\mathcal{T}, \qquad
+                     \tilde{B}_\theta^{|l|+1} = \frac{1}{2}\, U_l\,\mathcal{T}, \\
+l \leq -2: &amp; \qquad \tilde{B}_r^{|l|-1}     = -\frac{i}{2}\, U_l\,\mathcal{T}, \qquad
+                     \tilde{B}_\theta^{|l|-1} = \frac{1}{2}\, U_l\,\mathcal{T}, \\
+l = -1:    &amp; \qquad \tilde{B}_r^{0}         = \mathrm{Re}\left[-\frac{i}{2}\, U_{-1}\,\mathcal{T}\right], \qquad
+                     \tilde{B}_\theta^{0}    = \mathrm{Re}\left[\frac{1}{2}\, U_{-1}\,\mathcal{T}\right].\end{split}\]</div>
+<p>For a real time envelope and <span class="math notranslate nohighlight">\(m \geq 1\)</span>, these are Eqs. 40-42 of the article cited above, where <span class="math notranslate nohighlight">\(T\)</span> appears unconjugated
+in all the terms (in the article, <span class="math notranslate nohighlight">\(\mathcal{T}(t)\)</span> at <span class="math notranslate nohighlight">\(x=0\)</span> corresponds to <span class="math notranslate nohighlight">\(T(\xi)\,e^{ik_0\xi}\)</span>, with <span class="math notranslate nohighlight">\(\xi = x-ct\)</span>).
+For a complex time envelope, the conjugated terms must contain <span class="math notranslate nohighlight">\(T^*\)</span>, as in Eq. <a class="reference internal" href="#equation-lgmodeslinearpolarization">(89)</a>:
+otherwise the chirp or the spectral phase would have the opposite sign in the conjugated terms.
+For <span class="math notranslate nohighlight">\(m=0\)</span>, the contributions of the LG modes with <span class="math notranslate nohighlight">\(l=\pm1\)</span> are the real part of those of Eqs. 40-42 of the article,
+which give the same physical field but also have an imaginary part. This imaginary part is not part of the field:
+injected in a simulation, it would propagate in the mode <span class="math notranslate nohighlight">\(m=0\)</span> without acting on the particles,
+and it would be counted in the electromagnetic energy computed from the azimuthal modes (e.g. the scalar <code class="docutils literal notranslate"><span class="pre">Uelm</span></code>).</p>
+<p><strong>Number of azimuthal modes.</strong>
+The LG modes with <span class="math notranslate nohighlight">\(|l| \leq l_{max}\)</span> contribute to the azimuthal modes up to <span class="math notranslate nohighlight">\(m = l_{max}+1\)</span>,
+so that all their contributions are taken into account if <code class="docutils literal notranslate"><span class="pre">number_of_AM</span></code> <span class="math notranslate nohighlight">\(\geq l_{max}+2\)</span>.
+Otherwise, the contributions to the modes <span class="math notranslate nohighlight">\(m \geq\)</span> <code class="docutils literal notranslate"><span class="pre">number_of_AM</span></code> are neglected and a warning is printed.
+The azimuthal modes of the simulation that receive no contribution are set to zero.</p>
+<p><strong>Implementation.</strong>
+The functions of <code class="docutils literal notranslate"><span class="pre">space_time_profile_AM</span></code> are evaluated at every timestep for every radius of the <code class="docutils literal notranslate"><span class="pre">xmin</span></code> boundary.
+To avoid recomputing the LG modes, the coefficients <span class="math notranslate nohighlight">\(C_{\mathcal{T}}^m(r)\)</span> and <span class="math notranslate nohighlight">\(C_{\mathcal{T}^*}^m(r)\)</span>
+of all the functions are computed the first time a radius <span class="math notranslate nohighlight">\(r\)</span> is met and stored in a dictionary.
+Since all the functions are evaluated at the same time <span class="math notranslate nohighlight">\(t\)</span> during a timestep, the time factor <span class="math notranslate nohighlight">\(\mathcal{T}(t)\)</span>
+is computed only when <span class="math notranslate nohighlight">\(t\)</span> changes, and used for all the radii and all the azimuthal modes.
+Each evaluation then requires only the two products of Eq. <a class="reference internal" href="#equation-lgmodes">(88)</a>.</p>
+</section>
+</section>
+
+
+            <div class="clearer"></div>
+          </div>
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+    <div class="footer">
+      <div>
+        <input type="button" id="themebutton"  value="" onclick="switchTheme('')" />
+      </div>
+      <div>
+      <a href="site.html">Site index</a>
+      </div>
+      <div>
+        Last updated on Dec 30, 2026
+      </div>
+      
+      <div>
+      Powered by <a href="http://sphinx-doc.org/">Sphinx 8.2.3</a>
+      </div>
+      
+    </div>
+    
+    <script type="text/javascript">
+        
+        var nav = document.getElementById("nav");
+        var nav_list = document.getElementById("nav_list");
+        var nav_button = document.getElementById("nav_button");
+        var smallScreenMenu = document.getElementById("smallScreenMenu");
+        var smallScreenMenuButton = document.getElementById("smallScreenMenuButton");
+        var searchicon = document.getElementById("searchicon");
+        var searchbox  = document.getElementById("searchbox");
+        var searchinput= document.getElementById("searchinput");
+        var menus = document.getElementsByClassName("menu");
+        for( var i=0; i<menus.length; i++ )
+            menus[i].active = false;
+        
+        // Manage theme
+        var theme="light";
+        function switchTheme(type) {
+            if( type == "dark" || ( ! type && theme == "light" ) ) {
+                theme = "dark";
+                document.documentElement.setAttribute('theme', 'dark');
+                window.name = "dark_theme"
+                localStorage.setItem("_theme","dark")
+            } else {
+                theme = "light";
+                document.documentElement.setAttribute('theme', 'light');
+                window.name = "light_theme"
+                localStorage.setItem("_theme","light")
+            }
+        }
+        if( window.name && window.name == "light_theme" ) {
+            switchTheme("light");
+        } else if ( window.name && window.name == "dark_theme" ) {
+            switchTheme("dark");
+        } else if( stored_theme = localStorage.getItem("_theme") ) {
+            switchTheme(stored_theme);
+        } else if( window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+            switchTheme("dark");
+        }
+        
+        var ul = nav_list.getElementsByTagName("ul")[0], li;
+        var keep_nav = false;
+        if( ul ) {
+            li = ul.firstElementChild;
+            if( li ) {
+                if( li.getElementsByTagName("ul").length > 0 ) keep_nav = true;
+            }
+        }
+        if( keep_nav ) {
+            li.removeChild( li.firstElementChild );
+        } else {
+            document.getElementById("nav_positioner").removeChild( document.getElementById("nav") );
+        }
+        
+        function navOff() {
+            nav_list.style.display = "none";
+            nav_button.className = "";
+            nav.style.overflowY = "visible";
+        }
+        
+        function toggleNav() {
+            for( var i=0; i<menus.length; i++ )
+                menuOff( menus[i] );
+            if( nav_list.style.display != "inline-block" ) {
+                nav_list.style.display = "inline-block";
+                nav_button.className = "pushed";
+                nav.style.overflowY = "auto";
+            } else {
+                navOff();
+            }
+        }
+        
+        function toggleSmallScreenMenu(e) {
+            if( smallScreenMenu.className != "on" ) {
+                smallScreenMenu.className = "on";
+                smallScreenMenuButton.className = "pushed";
+                document.documentElement.style.overflow = "hidden";
+            } else {
+                smallScreenMenu.className = "off";
+                smallScreenMenuButton.className = "";
+                document.documentElement.style.overflow = "";
+            }
+        }
+        
+        if (smallScreenMenuAfterTOC = document.getElementById("smallScreenMenuAfterTOC")) {
+            var smallScreenMenuTOC = smallScreenMenuAfterTOC.previousElementSibling
+                .getElementsByTagName("li")[0].getElementsByTagName("ul")[0].getElementsByTagName("li");
+            for (var i = 0; i < smallScreenMenuTOC.length; i++) {
+                if (smallScreenMenuTOC[i].tagName = "a") {
+                    smallScreenMenuTOC[i].addEventListener("click", function(event){ toggleSmallScreenMenu(event); } );
+                }
+            }
+        }
+        
+        function prepareMenu(menu_id) {
+            var menu = document.getElementById(menu_id);
+            menu.timer1 = setTimeout(function(a){ return function(){thisMenuOnly(a)};}(menu_id), 100);
+            menu.addEventListener("mouseleave", function(a){ return function(){clearTimeout(a.timer1)};}(menu) );
+        }
+        
+        function leaveMenu(menu_id, source) {
+            var menu = document.getElementById(menu_id);
+            menu.timer2 = setTimeout(function(a){ return function(){menuOff(a)};}(menu), 1000);
+            source.addEventListener("mouseenter", function(a){ return function(){clearTimeout(a.timer2)};}(menu) );
+        }
+        
+        function menuOn( menu ) {
+            var divs = menu.getElementsByTagName("div");
+            if(nav_list) navOff();
+            divs[1].className = "on";
+            divs[0].className = "menuButton pushed";
+            menu.active = true;
+        }
+        function menuOff( menu ) {
+            var divs = menu.getElementsByTagName("div");
+            divs[1].className = "off";
+            divs[0].className = "menuButton";
+            menu.active = false;
+        }
+        
+        function thisMenuOnly(menu_id) {
+            var menu = document.getElementById(menu_id);
+            for( var i=0; i<menus.length; i++ )
+                if( i!=menu_id )
+                    menuOff( menus[i] );
+            menuOn( menu );
+        }
+        
+        function toggleMenu(menu_id) {
+            var menu = document.getElementById(menu_id);
+            if( menu.active ) {
+                menuOff( menu );
+            } else {
+                for( var i=0; i<menus.length; i++ )
+                    if( i!=menu_id )
+                        menuOff( menus[i] );
+                menuOn( menu );
+            }
+        }
+        
+        function openSearch() {
+            for( var i=0; i<menus.length; i++ ) {
+                menuOff( menus[i] );
+                menus[i].style.zIndex = "-1";
+            }
+            searchicon.style.display = "none";
+            closesearchicon.style.display = "block";
+            searchbox.style.display = "block";
+            searchinput.focus();
+        }
+        
+        function closeSearch() {
+            searchicon.style.display = "block";
+            closesearchicon.style.display = "none";
+            searchbox .style.display = "none";
+            for( var i=0; i<menus.length; i++ )
+                menus[i].style.zIndex = "0";
+        }
+        
+        
+        var documentDiv = document.getElementsByClassName("document")[0];
+        documentDiv.addEventListener('click', function (event) {
+            if(nav_list) navOff();
+            for( var i=0; i<menus.length; i++ )
+                menuOff( menus[i] );
+        });
+    </script>
+  </body>
+</html>
